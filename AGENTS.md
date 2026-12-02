@@ -5,3 +5,7 @@ for frontend use react + vite
 for backend use express.js server + postgresql, use sql no orm
 
 use npm
+
+to allow collaboration, keep your code modular
+you must read DESIGN.md for styling guidelines
+Use Astryx for UI components, plain CSS for styling, and Lucide for icons

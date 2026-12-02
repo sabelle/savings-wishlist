@@ -1,31 +1,13 @@
-import { useState } from 'react'
+import Bookmark from 'lucide-react/icons/bookmark'
 
-export default function HomePage({ user, onSignOut }) {
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState('')
-
-  async function handleSignOut() {
-    setPending(true)
-    setError('')
-
-    try {
-      await onSignOut()
-    } catch (error) {
-      setError(error.message)
-    } finally {
-      setPending(false)
-    }
-  }
-
+export default function HomePage() {
   return (
     <>
-      <h1>Savings Wishlist</h1>
-      <p>place holder home page</p>
-      <p>Signed in as {user.email}</p>
-      {error && <p className="error" role="alert">{error}</p>}
-      <button type="button" onClick={handleSignOut} disabled={pending}>
-        {pending ? 'Signing out…' : 'Sign out'}
-      </button>
+      <h1 className="page-title wishlist-title">My <em>wishlist</em></h1>
+      <div className="wishlist-empty">
+        <Bookmark size={19} strokeWidth={1.7} aria-hidden="true" />
+        <p>No saved items yet.</p>
+      </div>
     </>
   )
 }

@@ -1,12 +1,18 @@
+import { Banner } from '@astryxdesign/core/Banner'
+import { Button } from '@astryxdesign/core/Button'
+import { TextInput } from '@astryxdesign/core/TextInput'
 import { useState } from 'react'
-import './AuthPage.css'
 
 export default function AuthPage({ isSignUp, onSubmit }) {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
 
   async function handleSubmit(event) {
     event.preventDefault()
+    if (pending) return
+
     setPending(true)
     setError('')
 
@@ -21,34 +27,54 @@ export default function AuthPage({ isSignUp, onSubmit }) {
   }
 
   return (
-    <>
-      <h1>{isSignUp ? 'Create an account' : 'Sign in'}</h1>
-      <form className="auth-form" onSubmit={handleSubmit}>
-        <label htmlFor="email">Email</label>
-        <input id="email" name="email" type="email" autoComplete="email" maxLength={254} required />
+    <div>
+      <h1 className="page-title">{isSignUp ? 'Create an account' : 'Sign in'}</h1>
 
-        <label htmlFor="password">Password</label>
-        <input
-          id="password"
-          name="password"
+      <form className="auth-form" onSubmit={handleSubmit}>
+        <TextInput
+          label="Email"
+          htmlName="email"
+          type="email"
+          autoComplete="email"
+          maxLength={254}
+          required
+          width="100%"
+          size="lg"
+          controlClassName="auth-field-control"
+          value={email}
+          onChange={setEmail}
+        />
+        <TextInput
+          label="Password"
+          htmlName="password"
           type="password"
           autoComplete={isSignUp ? 'new-password' : 'current-password'}
-          aria-describedby={isSignUp ? 'password-hint' : undefined}
+          description={isSignUp ? 'Use 8 to 128 characters.' : undefined}
           minLength={isSignUp ? 8 : undefined}
           maxLength={128}
           required
+          width="100%"
+          size="lg"
+          controlClassName="auth-field-control"
+          value={password}
+          onChange={setPassword}
         />
-        {isSignUp && <small id="password-hint">Use 8 to 128 characters.</small>}
 
-        {error && <p className="error" role="alert">{error}</p>}
-        <button type="submit" disabled={pending}>
-          {pending ? 'Please wait…' : isSignUp ? 'Sign up' : 'Sign in'}
-        </button>
+        {error && <Banner status="error" title={error} role="alert" />}
+        <Button
+          type="submit"
+          label={isSignUp ? 'Sign up' : 'Sign in'}
+          variant="primary"
+          size="lg"
+          width="100%"
+          isLoading={pending}
+        />
       </form>
-      <p>
+
+      <p className="auth-alternate">
         {isSignUp ? 'Already have an account? ' : 'Need an account? '}
         <a href={isSignUp ? '/sign-in' : '/sign-up'}>{isSignUp ? 'Sign in' : 'Sign up'}</a>
       </p>
-    </>
+    </div>
   )
 }

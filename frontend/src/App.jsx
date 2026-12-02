@@ -1,8 +1,8 @@
 import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
 import { Spinner } from '@astryxdesign/core/Spinner'
-import { useEffect } from 'react'
 import RotateCw from 'lucide-react/icons/rotate-cw'
+import { Navigate, Route, Routes } from 'react-router'
 import Navbar from './components/Navbar.jsx'
 import Wordmark from './components/Wordmark.jsx'
 import AccountPage from './features/account/AccountPage.jsx'
@@ -12,18 +12,21 @@ import HomePage from './features/home/HomePage.jsx'
 
 function App() {
   const { user, sessionError, signIn, signUp, signOut } = useAuth()
-  const pathname = window.location.pathname
-  const isSignUp = pathname === '/sign-up'
-  const isAccount = pathname === '/account'
 
-  useEffect(() => {
-    if (user === undefined) return
-
-    const authPath = isSignUp ? '/sign-up' : '/sign-in'
-    const signedInPath = isAccount ? '/account' : '/'
-    const path = user ? signedInPath : authPath
-    if (pathname !== path) window.history.replaceState(null, '', path)
-  }, [user, pathname, isSignUp, isAccount])
+  if (user) {
+    return (
+      <>
+        <Navbar onSignOut={signOut} />
+        <main className="app-content">
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/account" element={<AccountPage user={user} />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </main>
+      </>
+    )
+  }
 
   let page
   if (sessionError) {
@@ -42,20 +45,21 @@ function App() {
     page = (
       <Spinner label="Checking your session…" size="sm" />
     )
-  } else if (user) {
-    page = isAccount ? <AccountPage user={user} /> : <HomePage />
   } else {
-    page = <AuthPage isSignUp={isSignUp} onSubmit={isSignUp ? signUp : signIn} />
+    page = (
+      <Routes>
+        <Route path="/sign-in" element={<AuthPage key="sign-in" onSubmit={signIn} />} />
+        <Route path="/sign-up" element={<AuthPage key="sign-up" isSignUp onSubmit={signUp} />} />
+        <Route path="*" element={<Navigate to="/sign-in" replace />} />
+      </Routes>
+    )
   }
 
   return (
-    <>
-      {user && <Navbar isAccount={isAccount} onSignOut={signOut} />}
-      <main className={user ? 'app-content' : 'auth-content'}>
-        {!user && <div className="auth-letterhead"><Wordmark /></div>}
-        {page}
-      </main>
-    </>
+    <main className="auth-content">
+      <div className="auth-letterhead"><Wordmark /></div>
+      {page}
+    </main>
   )
 }
 

@@ -2,6 +2,7 @@ import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { useState } from 'react'
+import { Link } from 'react-router'
 
 export default function AuthPage({ isSignUp, onSubmit }) {
   const [email, setEmail] = useState('')
@@ -73,7 +74,7 @@ export default function AuthPage({ isSignUp, onSubmit }) {
 
       <p className="auth-alternate">
         {isSignUp ? 'Already have an account? ' : 'Need an account? '}
-        <a href={isSignUp ? '/sign-in' : '/sign-up'}>{isSignUp ? 'Sign in' : 'Sign up'}</a>
+        <Link to={isSignUp ? '/sign-in' : '/sign-up'}>{isSignUp ? 'Sign in' : 'Sign up'}</Link>
       </p>
     </div>
   )

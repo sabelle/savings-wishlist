@@ -6,7 +6,7 @@ const router = express.Router();
 
 // Keep in sync with CATEGORIES in frontend/src/features/items/categories.js.
 const CATEGORIES = ['Clothes', 'Shoes', 'Bags', 'Beauty', 'Tech', 'Home', 'Books & media', 'Sports & outdoors', 'Toys & games', 'Other'];
-// The 10,000,000-cent price cap, 120-character name and 2048-character URLs match
+// The 100,000,000-cent ($1,000,000) price cap, 120-character name and 2048-character URLs match
 // frontend/src/features/items/ItemForm.jsx. Keep them in sync.
 const MAX_PRICE_CENTS = 100_000_000;
 

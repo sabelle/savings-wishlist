@@ -12,7 +12,7 @@ const MAX_PRICE_CENTS = 100_000_000;
 
 const ITEM_COLUMNS = `
   id, name, price_cents AS "priceCents", link, image_url AS "imageUrl",
-  category, created_at AS "createdAt"
+  category, created_at AS "createdAt", position
 `;
 
 function isWebAddress(text) {
@@ -88,7 +88,7 @@ router.get('/', async (req, res) => {
   const { rows: items } = await pool.query(
     `SELECT ${ITEM_COLUMNS} FROM items
      WHERE user_id = $1 AND deleted_at IS NULL
-     ORDER BY created_at DESC, id DESC`,
+     ORDER BY position, id`,
     [req.user.id],
   );
   res.json({ items });
@@ -99,8 +99,11 @@ router.post('/', async (req, res) => {
   if (error) return res.status(400).json({ error });
 
   const { rows: [created] } = await pool.query(`
-    INSERT INTO items (user_id, name, price_cents, link, image_url, category)
-    VALUES ($1, $2, $3, $4, $5, $6)
+    INSERT INTO items (user_id, name, price_cents, link, image_url, category, position)
+    VALUES ($1, $2, $3, $4, $5, $6, (
+      -- New items go to the bottom of the ranking.
+      SELECT COALESCE(MAX(position), 0) + 1 FROM items WHERE user_id = $1 AND deleted_at IS NULL
+    ))
     RETURNING ${ITEM_COLUMNS}
   `, [req.user.id, item.name, item.priceCents, item.link, item.imageUrl, item.category]);
 

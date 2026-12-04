@@ -5,6 +5,7 @@ import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog'
 import { useMediaQuery } from '@astryxdesign/core/hooks'
 import { Selector } from '@astryxdesign/core/Selector'
 import { TextInput } from '@astryxdesign/core/TextInput'
+import { VisuallyHidden } from '@astryxdesign/core/VisuallyHidden'
 import { useState } from 'react'
 import { ItemImage } from './ItemCard.jsx'
 import { CATEGORIES } from './categories.js'
@@ -68,9 +69,9 @@ function validate(values) {
   }
 }
 
-// Shows the item the way its card will look, using the same card styles.
-// Hidden from screen readers because it repeats what is in the fields.
-function ItemPreview({ values, imageUrl, onImageError }) {
+// Shows the item the way its card will look, using the same card styles, including the
+// "Added" date. Hidden from screen readers because it repeats what is in the fields.
+function ItemPreview({ values, addedDate, imageUrl, onImageError }) {
   const name = values.name.trim()
   const priceCents = readPriceCents(values.price)
 
@@ -80,7 +81,7 @@ function ItemPreview({ values, imageUrl, onImageError }) {
       <div>
         <p className="item-name">{name || 'Your item'}</p>
         <p className="item-price">{priceCents === null ? '—' : formatPrice(priceCents)}</p>
-        <p className="item-meta">{values.category}</p>
+        <p className="item-meta">{values.category} · Added {addedDate}</p>
       </div>
     </div>
   )
@@ -88,6 +89,8 @@ function ItemPreview({ values, imageUrl, onImageError }) {
 
 export default function ItemForm({ item, onSave, onClose }) {
   const isEditing = item.id !== undefined
+  // A new item's date is set when it's saved, so "today".
+  const addedDate = isEditing ? formatAddedDate(item.createdAt) : 'today'
   const [initialValues] = useState(() => toFormValues(item))
   const [values, setValues] = useState(initialValues)
   const [errors, setErrors] = useState({})
@@ -159,14 +162,15 @@ export default function ItemForm({ item, onSave, onClose }) {
     >
       <DialogHeader
         title={isEditing ? <>Edit <em>item</em></> : <>Add an <em>item</em></>}
-        subtitle={isEditing ? `Added ${formatAddedDate(item.createdAt)}` : undefined}
         onOpenChange={handleOpenChange}
       />
 
       <form className="item-form" onSubmit={handleSubmit} noValidate>
         <div className="item-form-layout">
+          {isEditing && <VisuallyHidden as="p">Added {addedDate}.</VisuallyHidden>}
           <ItemPreview
             values={values}
+            addedDate={addedDate}
             imageUrl={shownImageUrl}
             onImageError={() => setFailedImageUrl(previewUrl)}
           />

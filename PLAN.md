@@ -204,6 +204,12 @@ CREATE INDEX IF NOT EXISTS items_user_id_idx ON items (user_id);
 - After code review: any 401 from the items API returns the app to sign-in with "Your session ended. Sign in again." Before, an expired session left the wishlist stuck on an error that Try again could not fix.
 - Categories: "Shoes & bags" is now two categories, "Shoes" and "Bags" (10 in total). Existing "Shoes & bags" items moved to "Shoes" through `npm run db:init:items`.
 
+- Edit form: the "Added" date moved from under the dialog title into the preview's meta
+  line ("Clothes · Added Dec 3"), the same place as on the card. Under the title it read as
+  a note about the dialog. The add form's preview says "Added today". Screen readers still
+  hear the date in edit mode. Dialog titles now line up with the content below (Astryx
+  padded the header 16px more than the body); this applies to every dialog.
+
 ## Status
 
 All 10 steps are built. Checked with Playwright in headless Chrome at 1280px and 375px.

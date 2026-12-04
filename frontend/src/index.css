@@ -443,6 +443,12 @@ body {
   text-underline-offset: 0.15em;
 }
 
+/* Dialog headers: line the title (and the close button) up with the content below.
+   Astryx pads the header 16px more than the body on each side. */
+.astryx-dialog .astryx-layout-header > div {
+  padding-inline: 0;
+}
+
 /* Add/edit form: the title matches the page title, a live card preview sits beside the fields. */
 .astryx-dialog-header-title-block h2 {
   color: var(--color-text-accent);

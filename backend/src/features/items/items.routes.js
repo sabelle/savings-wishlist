@@ -64,6 +64,17 @@ function validateItem(body) {
 
 const MAX_ITEM_ID = 2147483647; // Largest Postgres integer.
 
+// The user's active items in rank order. GET / and PUT /order both return this list.
+async function listItems(userId) {
+  const { rows } = await pool.query(
+    `SELECT ${ITEM_COLUMNS} FROM items
+     WHERE user_id = $1 AND deleted_at IS NULL
+     ORDER BY position, id`,
+    [userId],
+  );
+  return rows;
+}
+
 router.use((req, res, next) => {
   res.set('Cache-Control', 'no-store');
   if ((req.method === 'POST' || req.method === 'PUT') && !req.is('application/json')) {
@@ -85,13 +96,7 @@ router.param('id', (req, res, next, value) => {
 });
 
 router.get('/', async (req, res) => {
-  const { rows: items } = await pool.query(
-    `SELECT ${ITEM_COLUMNS} FROM items
-     WHERE user_id = $1 AND deleted_at IS NULL
-     ORDER BY position, id`,
-    [req.user.id],
-  );
-  res.json({ items });
+  res.json({ items: await listItems(req.user.id) });
 });
 
 router.post('/', async (req, res) => {
@@ -101,13 +106,53 @@ router.post('/', async (req, res) => {
   const { rows: [created] } = await pool.query(`
     INSERT INTO items (user_id, name, price_cents, link, image_url, category, position)
     VALUES ($1, $2, $3, $4, $5, $6, (
-      -- New items go to the bottom of the ranking.
+      -- New items go to the bottom of the ranking, so adding never changes the goal.
       SELECT COALESCE(MAX(position), 0) + 1 FROM items WHERE user_id = $1 AND deleted_at IS NULL
     ))
     RETURNING ${ITEM_COLUMNS}
   `, [req.user.id, item.name, item.priceCents, item.link, item.imageUrl, item.category]);
 
   res.status(201).json({ item: created });
+});
+
+// Saves a new ranking. The body lists every active item id, top first.
+// Must stay above PUT /:id, or "order" would be read as an item id.
+router.put('/order', async (req, res) => {
+  const { ids } = req.body ?? {};
+  const isValidId = (id) => Number.isInteger(id) && id > 0 && id <= MAX_ITEM_ID;
+  if (!Array.isArray(ids) || !ids.every(isValidId) || new Set(ids).size !== ids.length) {
+    return res.status(400).json({ error: 'Send ids as a list of item ids with no repeats.' });
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    // Lock the user's active items, so an add or delete can't land in the middle of the save.
+    const { rows: current } = await client.query(
+      'SELECT id FROM items WHERE user_id = $1 AND deleted_at IS NULL FOR UPDATE',
+      [req.user.id],
+    );
+    const sentIds = new Set(ids);
+    if (current.length !== ids.length || !current.every((row) => sentIds.has(row.id))) {
+      await client.query('ROLLBACK');
+      return res.status(409).json({ error: 'Your wishlist changed since you opened this.' });
+    }
+
+    // Number the items 1, 2, 3… in the order sent.
+    await client.query(`
+      UPDATE items SET position = new_order.n
+      FROM unnest($2::int[]) WITH ORDINALITY AS new_order(id, n)
+      WHERE items.id = new_order.id AND items.user_id = $1
+    `, [req.user.id, ids]);
+    await client.query('COMMIT');
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw error;
+  } finally {
+    client.release();
+  }
+
+  res.json({ items: await listItems(req.user.id) });
 });
 
 router.put('/:id', async (req, res) => {

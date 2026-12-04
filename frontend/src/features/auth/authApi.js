@@ -32,3 +32,10 @@ export const authApi = {
     return request('logout', { body: {} })
   },
 }
+
+// Other API modules call this when the server answers 401, so the app returns to sign-in.
+export const SESSION_ENDED_EVENT = 'session-ended'
+
+export function endSession() {
+  window.dispatchEvent(new Event(SESSION_ENDED_EVENT))
+}

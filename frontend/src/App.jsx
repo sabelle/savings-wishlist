@@ -11,7 +11,7 @@ import { useAuth } from './features/auth/useAuth.js'
 import HomePage from './features/home/HomePage.jsx'
 
 function App() {
-  const { user, sessionError, signIn, signUp, signOut } = useAuth()
+  const { user, sessionError, hasSessionEnded, signIn, signUp, signOut } = useAuth()
 
   if (user) {
     return (
@@ -31,7 +31,7 @@ function App() {
   let page
   if (sessionError) {
     page = (
-      <div className="session-error">
+      <div className="error-retry">
         <Banner status="error" title={sessionError} role="alert" />
         <Button
           label="Retry"
@@ -48,7 +48,16 @@ function App() {
   } else {
     page = (
       <Routes>
-        <Route path="/sign-in" element={<AuthPage key="sign-in" onSubmit={signIn} />} />
+        <Route
+          path="/sign-in"
+          element={(
+            <AuthPage
+              key="sign-in"
+              notice={hasSessionEnded ? 'Your session ended. Sign in again.' : ''}
+              onSubmit={signIn}
+            />
+          )}
+        />
         <Route path="/sign-up" element={<AuthPage key="sign-up" isSignUp onSubmit={signUp} />} />
         <Route path="*" element={<Navigate to="/sign-in" replace />} />
       </Routes>

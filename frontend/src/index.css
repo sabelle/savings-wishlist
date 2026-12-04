@@ -207,8 +207,12 @@ body {
   background: var(--color-butter);
 }
 
+.auth-notice {
+  margin-block-end: 1.25rem;
+}
+
 .auth-form,
-.session-error {
+.error-retry {
   display: grid;
   gap: 1rem;
 }
@@ -236,7 +240,7 @@ body {
   text-underline-offset: 0.15em;
 }
 
-.session-error button {
+.error-retry button {
   justify-self: start;
 }
 

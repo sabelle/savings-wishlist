@@ -19,7 +19,10 @@ async function request(path, { method = 'GET', body, signal } = {}) {
 
   const data = await response.json().catch(() => null)
   if (!response.ok) {
-    throw new Error(data?.error || 'Something went wrong. Try again.')
+    // status lets callers tell cases apart, like 409 when the ranking changed elsewhere.
+    const error = new Error(data?.error || 'Something went wrong. Try again.')
+    error.status = response.status
+    throw error
   }
   return data
 }
@@ -47,4 +50,10 @@ export async function deleteItem(id) {
 export async function restoreItem(id) {
   const data = await request(`/${id}/restore`, { method: 'POST', body: {} })
   return data.item
+}
+
+// Saves a new ranking. ids lists every item id, top first. Returns the items in their new order.
+export async function saveOrder(ids) {
+  const data = await request('/order', { method: 'PUT', body: { ids } })
+  return data.items
 }

@@ -10,8 +10,9 @@ import { useEffect, useRef, useState } from 'react'
 import ItemCard from '../items/ItemCard.jsx'
 import ItemForm from '../items/ItemForm.jsx'
 import ItemToolbar from '../items/ItemToolbar.jsx'
+import RankDialog from '../items/RankDialog.jsx'
 import { CATEGORIES } from '../items/categories.js'
-import { createItem, deleteItem, listItems, restoreItem, updateItem } from '../items/itemsApi.js'
+import { createItem, deleteItem, listItems, restoreItem, saveOrder, updateItem } from '../items/itemsApi.js'
 
 // How long toasts stay up. Keep in sync with the toast timer bar animation in index.css.
 const TOAST_DURATION_MS = 6000
@@ -20,35 +21,19 @@ function newestFirst(a, b) {
   return new Date(b.createdAt) - new Date(a.createdAt) || b.id - a.id
 }
 
+// Ranking order: position 1 is the top. Ties (rare) go to the older item.
+function byRank(a, b) {
+  return a.position - b.position || a.id - b.id
+}
+
 const SORT_OPTIONS = [
+  { value: 'rank', label: 'Ranking (default)', compare: byRank },
   { value: 'newest', label: 'Newest first', compare: newestFirst },
   { value: 'oldest', label: 'Oldest first', compare: (a, b) => newestFirst(b, a) },
   { value: 'price-low', label: 'Price: low to high', compare: (a, b) => a.priceCents - b.priceCents },
   { value: 'price-high', label: 'Price: high to low', compare: (a, b) => b.priceCents - a.priceCents },
   { value: 'name', label: 'Name A–Z', compare: (a, b) => a.name.localeCompare(b.name) },
 ]
-
-// Shows the "Deleted" toast with an Undo button and returns the function that closes it.
-function showUndoToast(showToast, item, { onUndo, onHide }) {
-  let dismissToast = null
-  dismissToast = showToast({
-    body: `Deleted “${item.name}”.`,
-    autoHideDuration: TOAST_DURATION_MS,
-    endContent: (
-      <Button
-        label="Undo"
-        variant="ghost"
-        className="toast-undo"
-        onClick={() => {
-          dismissToast()
-          onUndo()
-        }}
-      />
-    ),
-    onHide,
-  })
-  return dismissToast
-}
 
 function itemsWord(count) {
   return count === 1 ? 'item' : 'items'
@@ -61,6 +46,8 @@ function countByCategory(items) {
 }
 
 export default function HomePage() {
+  // Always in rank order: the server sends items by position, new items go at the end,
+  // and putItemBack sorts by rank. So items[0] is the goal and an item's rank is its index + 1.
   const [items, setItems] = useState([])
   const [loadState, setLoadState] = useState('loading')
   const [loadAttempt, setLoadAttempt] = useState(0)
@@ -68,12 +55,17 @@ export default function HomePage() {
   const [formItem, setFormItem] = useState(null)
   const [highlightedId, setHighlightedId] = useState(null)
   const [categoryFilter, setCategoryFilter] = useState('All')
-  const [sortOrder, setSortOrder] = useState('newest')
+  const [sortOrder, setSortOrder] = useState('rank')
   // The button that opened the form, so focus can go back to it when the form closes.
   const formOpenerRef = useRef(null)
+  const [isRankOpen, setIsRankOpen] = useState(false)
+  // The Rank items button, so focus can go back to it when the dialog closes.
+  const rankOpenerRef = useRef(null)
   const addButtonRef = useRef(null)
-  // Close functions for open undo toasts by item id, so they can be closed when this page closes.
-  const undoToastsRef = useRef(new Map())
+  // Closes the one open Undo toast. Only the latest change can be undone: adding an item,
+  // deleting one, or saving a ranking closes the previous Undo toast, because undoing an
+  // older change after a newer one would undo the wrong thing.
+  const closeUndoToastRef = useRef(null)
   const showToast = useToast()
 
   useEffect(() => {
@@ -92,14 +84,86 @@ export default function HomePage() {
   }, [loadAttempt])
 
   useEffect(() => {
-    if (formItem === null) formOpenerRef.current?.focus()
+    // preventScroll keeps the page on a just-saved card that scrolled into view.
+    if (formItem === null) formOpenerRef.current?.focus({ preventScroll: true })
   }, [formItem])
 
-  // Leaving the wishlist (for example signing out) closes undo toasts, so none linger on other pages.
+  // Leaving the wishlist (for example signing out) closes the Undo toast, so it doesn't linger.
   useEffect(() => {
-    const undoToasts = undoToastsRef.current
-    return () => undoToasts.forEach((dismissToast) => dismissToast())
+    const closeUndoToast = closeUndoToastRef
+    return () => closeUndoToast.current?.()
   }, [])
+
+  // Shows a toast with an Undo button for the latest change (a delete or a ranking save),
+  // closing the previous one. Returns its close function.
+  function showLatestUndo(message, onUndo) {
+    closeUndoToastRef.current?.()
+    const dismissToast = showToast({
+      body: message,
+      autoHideDuration: TOAST_DURATION_MS,
+      endContent: (
+        <Button
+          label="Undo"
+          variant="ghost"
+          className="toast-undo"
+          onClick={() => {
+            dismissToast()
+            onUndo()
+          }}
+        />
+      ),
+    })
+    closeUndoToastRef.current = dismissToast
+    return dismissToast
+  }
+
+  useEffect(() => {
+    // preventScroll keeps the page on the goal card, which scrolls into view when it changes.
+    if (!isRankOpen) rankOpenerRef.current?.focus({ preventScroll: true })
+  }, [isRankOpen])
+
+  function openRanking(opener) {
+    rankOpenerRef.current = opener
+    setIsRankOpen(true)
+  }
+
+  // Saves a new ranking from the dialog. If it fails, the error goes back to the dialog,
+  // which stays open with the user's order.
+  async function saveRanking(ids) {
+    const previousIds = items.map((item) => item.id)
+    const saved = await saveOrder(ids)
+    setItems(saved)
+    setIsRankOpen(false)
+
+    const newGoal = saved[0]
+    const isNewGoal = newGoal.id !== previousIds[0]
+    if (isNewGoal) setHighlightedId(newGoal.id)
+
+    showLatestUndo(
+      isNewGoal ? `Ranking saved. Your new goal is ${newGoal.name}.` : 'Ranking saved.',
+      () => undoRanking(previousIds, newGoal.id),
+    )
+  }
+
+  // Puts the ranking back the way it was before the last save. savedGoalId is the goal
+  // that save set, so the goal card glows if Undo changes it back.
+  function undoRanking(previousIds, savedGoalId) {
+    saveOrder(previousIds).then(
+      (restored) => {
+        setItems(restored)
+        if (restored[0].id !== savedGoalId) setHighlightedId(restored[0].id)
+        showToast({ body: 'Ranking restored.', autoHideDuration: TOAST_DURATION_MS })
+      },
+      () => showToast({ body: "Couldn't undo that. Try again.", type: 'error' }),
+    )
+  }
+
+  // Loads the latest items, for when the ranking changed somewhere else (a 409 on save).
+  async function reloadItems() {
+    const fresh = await listItems()
+    setItems(fresh)
+    return fresh
+  }
 
   function openForm(item, opener) {
     formOpenerRef.current = opener
@@ -110,7 +174,7 @@ export default function HomePage() {
   function putItemBack(item) {
     setItems((current) => current.some((other) => other.id === item.id)
       ? current
-      : [...current, item].sort(newestFirst))
+      : [...current, item].sort(byRank))
   }
 
   function removeFromList(item) {
@@ -127,14 +191,16 @@ export default function HomePage() {
     const nextFocus = neighbor?.querySelector('a, button') ?? addButtonRef.current
     nextFocus?.focus()
 
+    // Deleting the goal makes the next item the goal, so say which one.
+    const [goal, nextGoal] = items
+    const message = goal.id === item.id && nextGoal
+      ? `Deleted “${item.name}”. Your new goal is ${nextGoal.name}.`
+      : `Deleted “${item.name}”.`
+
     removeFromList(item)
     const deleted = deleteItem(item.id)
 
-    const dismissToast = showUndoToast(showToast, item, {
-      onUndo: () => undoDelete(item, deleted),
-      onHide: () => undoToastsRef.current.delete(item.id),
-    })
-    undoToastsRef.current.set(item.id, dismissToast)
+    const dismissToast = showLatestUndo(message, () => undoDelete(item, deleted))
 
     deleted.catch(() => {
       dismissToast()
@@ -167,9 +233,12 @@ export default function HomePage() {
 
     setItems((current) => isEditing
       ? current.map((item) => (item.id === saved.id ? saved : item))
-      : [saved, ...current])
+      // New items go to the bottom of the ranking.
+      : [...current, saved])
     setFormItem(null)
     setHighlightedId(saved.id)
+    // A new item ends any earlier Undo (see closeUndoToastRef).
+    if (!isEditing) closeUndoToastRef.current?.()
     // If a category tab would hide the saved item, switch to its category so it stays in view.
     if (activeCategory !== 'All' && saved.category !== activeCategory) setCategoryFilter(saved.category)
     showToast({
@@ -183,6 +252,11 @@ export default function HomePage() {
   const activeCategory = categoryCounts.some(({ category }) => category === categoryFilter)
     ? categoryFilter
     : 'All'
+  // Each item's overall rank (1 is the top). Cards show it even when filtered or sorted another way.
+  const rankById = new Map(items.map((item, index) => [item.id, index + 1]))
+  // The goal (rank 1) gets the big full-width card, but only in the full ranking view.
+  // Under a filter or another sort it is a normal card that keeps its "★ 1" rank tab.
+  const isRankingView = sortOrder === 'rank' && activeCategory === 'All'
   const { compare } = SORT_OPTIONS.find((option) => option.value === sortOrder)
   const visibleItems = items
     .filter((item) => activeCategory === 'All' || item.category === activeCategory)
@@ -212,7 +286,7 @@ export default function HomePage() {
         <Bookmark size={19} strokeWidth={1.7} aria-hidden="true" />
         <div>
           <p className="wishlist-empty-title">Nothing here yet.</p>
-          <p>Saw something you want? Save it here and decide later.</p>
+          <p>Add your first item to set a goal.</p>
         </div>
       </div>
     )
@@ -223,24 +297,40 @@ export default function HomePage() {
           totalCount={items.length}
           categoryCounts={categoryCounts}
           activeCategory={activeCategory}
-          onCategoryChange={setCategoryFilter}
+          onCategoryChange={(category) => {
+            setCategoryFilter(category)
+            // A glow for a card the old tab hid would otherwise play (and scroll) much later.
+            setHighlightedId(null)
+          }}
           sortOptions={SORT_OPTIONS}
           sortOrder={sortOrder}
           onSortChange={setSortOrder}
+          onRank={items.length >= 2 ? openRanking : undefined}
         />
         <VisuallyHidden as="p" aria-live="polite">{filterMessage}</VisuallyHidden>
         <ul className="item-grid">
-          {visibleItems.map((item) => (
-            <li key={item.id}>
-              <ItemCard
-                item={item}
-                isHighlighted={item.id === highlightedId}
-                onHighlightEnd={() => setHighlightedId(null)}
-                onEdit={openForm}
-                onDelete={deleteWithUndo}
-              />
-            </li>
-          ))}
+          {visibleItems.map((item) => {
+            const rank = rankById.get(item.id)
+            const isFeatured = isRankingView && rank === 1
+            return (
+              <li key={item.id} className={isFeatured ? 'is-featured' : undefined}>
+                <ItemCard
+                  item={item}
+                  rank={rank}
+                  rankTotal={items.length}
+                  isFeatured={isFeatured}
+                  isHighlighted={item.id === highlightedId}
+                  onHighlightEnd={() => setHighlightedId(null)}
+                  onEdit={openForm}
+                  onDelete={deleteWithUndo}
+                />
+                {/* Labels the rest of the list. Hidden from screen readers, which hear each rank. */}
+                {isFeatured && visibleItems.length > 1 && (
+                  <p className="up-next-label" aria-hidden="true">Up next</p>
+                )}
+              </li>
+            )
+          })}
         </ul>
       </>
     )
@@ -267,6 +357,15 @@ export default function HomePage() {
         )}
       </header>
       {content}
+
+      {isRankOpen && (
+        <RankDialog
+          items={items}
+          onSave={saveRanking}
+          onReload={reloadItems}
+          onClose={() => setIsRankOpen(false)}
+        />
+      )}
 
       {formItem && (
         <ItemForm item={formItem} onSave={saveItem} onClose={() => setFormItem(null)} />

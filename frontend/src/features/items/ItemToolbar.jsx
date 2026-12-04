@@ -1,4 +1,6 @@
+import { Button } from '@astryxdesign/core/Button'
 import { Selector } from '@astryxdesign/core/Selector'
+import ListOrdered from 'lucide-react/icons/list-ordered'
 
 function CategoryTab({ label, count, isActive, onSelect }) {
   return (
@@ -9,6 +11,7 @@ function CategoryTab({ label, count, isActive, onSelect }) {
 }
 
 // categoryCounts is a list of { category, count } for categories that have items.
+// onRank opens the ranking dialog; leave it out to hide the Rank items button.
 export default function ItemToolbar({
   totalCount,
   categoryCounts,
@@ -17,6 +20,7 @@ export default function ItemToolbar({
   sortOptions,
   sortOrder,
   onSortChange,
+  onRank,
 }) {
   return (
     <div className="item-toolbar">
@@ -38,14 +42,24 @@ export default function ItemToolbar({
         ))}
       </div>
 
-      <Selector
-        label="Sort items"
-        isLabelHidden
-        variant="secondary"
-        options={sortOptions}
-        value={sortOrder}
-        onChange={onSortChange}
-      />
+      <div className="item-toolbar-actions">
+        <Selector
+          label="Sort items"
+          isLabelHidden
+          variant="secondary"
+          options={sortOptions}
+          value={sortOrder}
+          onChange={onSortChange}
+        />
+        {onRank && (
+          <Button
+            label="Rank items"
+            variant="secondary"
+            icon={<ListOrdered size={16} aria-hidden="true" />}
+            onClick={(event) => onRank(event.currentTarget)}
+          />
+        )}
+      </div>
     </div>
   )
 }

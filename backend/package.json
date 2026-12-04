@@ -7,6 +7,8 @@
     "start": "node --env-file-if-exists=.env src/index.js",
     "db:init": "node --env-file=.env src/db/init-test-table.js",
     "db:init:auth": "node --env-file-if-exists=.env src/db/init-auth.js",
+    "db:init:items": "node --env-file-if-exists=.env src/db/init-items.js",
+    "db:seed:demo": "node --env-file-if-exists=.env src/db/seed-demo-items.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

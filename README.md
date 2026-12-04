@@ -10,12 +10,21 @@ Start PostgreSQL from the repo root with `docker compose up -d db`. Create
 DATABASE_URL=postgresql://myapp:1234@127.0.0.1:5432/myapp
 ```
 
-From `backend`, install dependencies, create the auth tables, and start Express.
+From `backend`, install dependencies, create the tables, and start Express.
 
 ```sh
 npm install
 npm run db:init:auth
+npm run db:init:items
 npm start
+```
+
+To try the purchase-decision flow without waiting 14 days, sign up in the app,
+then fill that account with sample items in every state (waiting, ready,
+purchased, passed):
+
+```sh
+npm run db:seed:demo -- you@example.com
 ```
 
 In another terminal, run the frontend from `frontend`.

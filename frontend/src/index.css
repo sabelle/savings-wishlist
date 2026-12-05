@@ -169,7 +169,7 @@ body {
 }
 
 .app-content {
-  padding-block: clamp(2.25rem, 6vw, 4.25rem);
+  padding-block: clamp(1.125rem, 3vw, 2.125rem) clamp(2.25rem, 6vw, 4.25rem);
 }
 
 .page-title {
@@ -220,6 +220,12 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+.item-category-filter {
+  flex: 0 1 18rem;
+  min-inline-size: 0;
+  max-inline-size: 100%;
 }
 
 .category-tabs {
@@ -922,13 +928,20 @@ body {
   background: var(--color-butter);
 }
 
-.ready-note > svg {
-  flex: none;
-  color: var(--color-accent);
+.ready-note-message {
+  display: flex;
+  flex: 1 1 16rem;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-inline-size: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
-.ready-note p {
-  flex: 1 1 16rem;
+.ready-note-message > svg {
+  flex: none;
+  margin-block-start: 0.125rem;
+  color: var(--color-accent);
 }
 
 .ready-note .astryx-button {
@@ -1227,11 +1240,8 @@ body {
     width: 100%;
   }
 
-  .category-tabs {
-    flex-wrap: nowrap;
-    width: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
+  .item-category-filter {
+    flex-basis: 100%;
   }
 
   .item-form-row {

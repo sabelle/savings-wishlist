@@ -415,15 +415,14 @@ export default function HomePage() {
       <>
         {readyItems.length > 0 && (
           <div className="ready-note">
-            <Clock size={18} aria-hidden="true" />
-            <p>
-              <strong>
+            <div className="ready-note-message">
+              <Clock size={18} aria-hidden="true" />
+              <p>
                 {readyItems.length === 1
                   ? `“${readyItems[0].name}” is ready for a decision.`
                   : `${readyItems.length} items are ready for a decision.`}
-              </strong>{' '}
-              {readyItems.length === 1 ? 'Its wait is over.' : 'Their waits are over.'}
-            </p>
+              </p>
+            </div>
             <Button
               label={readyItems.length === 1 ? 'Decide now' : 'Start with the top one'}
               variant="secondary"

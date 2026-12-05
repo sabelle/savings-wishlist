@@ -32,3 +32,25 @@ WHERE items.id = ranked.id AND items.position IS NULL;
 
 ALTER TABLE items ALTER COLUMN position SET NOT NULL;
 CREATE INDEX IF NOT EXISTS items_user_position_idx ON items (user_id, position);
+
+-- Purchase decisions. Only 'considering' items are on the wishlist and in the ranking.
+-- Bought and passed items leave the ranking but keep their old position, so Undo can put them back.
+ALTER TABLE items ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'considering'
+  CHECK (status IN ('considering', 'purchased', 'passed'));
+
+-- Waiting period: 14 days from when the item was added. Waiting longer restarts it.
+-- Existing items start their wait from the date they were added.
+ALTER TABLE items ADD COLUMN IF NOT EXISTS wait_started_at timestamptz;
+ALTER TABLE items ADD COLUMN IF NOT EXISTS wait_until timestamptz;
+UPDATE items SET wait_started_at = created_at, wait_until = created_at + interval '14 days'
+WHERE wait_started_at IS NULL OR wait_until IS NULL;
+ALTER TABLE items
+  ALTER COLUMN wait_started_at SET DEFAULT CURRENT_TIMESTAMP,
+  ALTER COLUMN wait_started_at SET NOT NULL,
+  ALTER COLUMN wait_until SET DEFAULT CURRENT_TIMESTAMP + interval '14 days',
+  ALTER COLUMN wait_until SET NOT NULL;
+
+-- Set when the user buys or passes. decided_price_cents keeps the price at that moment,
+-- so totals don't change if the item is edited later.
+ALTER TABLE items ADD COLUMN IF NOT EXISTS decided_at timestamptz;
+ALTER TABLE items ADD COLUMN IF NOT EXISTS decided_price_cents integer;

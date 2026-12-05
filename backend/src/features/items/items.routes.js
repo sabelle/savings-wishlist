@@ -9,11 +9,18 @@ const CATEGORIES = ['Clothes', 'Shoes', 'Bags', 'Beauty', 'Tech', 'Home', 'Books
 // The 100,000,000-cent ($1,000,000) price cap, 120-character name and 2048-character URLs match
 // frontend/src/features/items/ItemForm.jsx. Keep them in sync.
 const MAX_PRICE_CENTS = 100_000_000;
+// "Wait longer" choices, in days. Keep in sync with WAIT_OPTIONS in frontend/src/features/items/decisions.js.
+const WAIT_OPTIONS = [3, 7, 14, 30];
 
 const ITEM_COLUMNS = `
   id, name, price_cents AS "priceCents", link, image_url AS "imageUrl",
-  category, created_at AS "createdAt", position
+  category, created_at AS "createdAt", position, status,
+  wait_started_at AS "waitStartedAt", wait_until AS "waitUntil",
+  decided_at AS "decidedAt", decided_price_cents AS "decidedPriceCents"
 `;
+
+// Items on the wishlist: not deleted and not yet bought or passed on. Only these are ranked.
+const ACTIVE = `deleted_at IS NULL AND status = 'considering'`;
 
 function isWebAddress(text) {
   try {
@@ -68,7 +75,7 @@ const MAX_ITEM_ID = 2147483647; // Largest Postgres integer.
 async function listItems(userId) {
   const { rows } = await pool.query(
     `SELECT ${ITEM_COLUMNS} FROM items
-     WHERE user_id = $1 AND deleted_at IS NULL
+     WHERE user_id = $1 AND ${ACTIVE}
      ORDER BY position, id`,
     [userId],
   );
@@ -99,6 +106,17 @@ router.get('/', async (req, res) => {
   res.json({ items: await listItems(req.user.id) });
 });
 
+// Bought and passed-on items, newest decision first. Totals are added up from these on the client.
+router.get('/decided', async (req, res) => {
+  const { rows } = await pool.query(
+    `SELECT ${ITEM_COLUMNS} FROM items
+     WHERE user_id = $1 AND deleted_at IS NULL AND status <> 'considering'
+     ORDER BY decided_at DESC, id DESC`,
+    [req.user.id],
+  );
+  res.json({ items: rows });
+});
+
 router.post('/', async (req, res) => {
   const { item, error } = validateItem(req.body);
   if (error) return res.status(400).json({ error });
@@ -107,7 +125,7 @@ router.post('/', async (req, res) => {
     INSERT INTO items (user_id, name, price_cents, link, image_url, category, position)
     VALUES ($1, $2, $3, $4, $5, $6, (
       -- New items go to the bottom of the ranking, so adding never changes the goal.
-      SELECT COALESCE(MAX(position), 0) + 1 FROM items WHERE user_id = $1 AND deleted_at IS NULL
+      SELECT COALESCE(MAX(position), 0) + 1 FROM items WHERE user_id = $1 AND ${ACTIVE}
     ))
     RETURNING ${ITEM_COLUMNS}
   `, [req.user.id, item.name, item.priceCents, item.link, item.imageUrl, item.category]);
@@ -129,7 +147,7 @@ router.put('/order', async (req, res) => {
     await client.query('BEGIN');
     // Lock the user's active items, so an add or delete can't land in the middle of the save.
     const { rows: current } = await client.query(
-      'SELECT id FROM items WHERE user_id = $1 AND deleted_at IS NULL FOR UPDATE',
+      `SELECT id FROM items WHERE user_id = $1 AND ${ACTIVE} FOR UPDATE`,
       [req.user.id],
     );
     const sentIds = new Set(ids);
@@ -162,7 +180,7 @@ router.put('/:id', async (req, res) => {
   const { rows: [updated] } = await pool.query(`
     UPDATE items
     SET name = $3, price_cents = $4, link = $5, image_url = $6, category = $7
-    WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL
+    WHERE id = $1 AND user_id = $2 AND ${ACTIVE}
     RETURNING ${ITEM_COLUMNS}
   `, [req.itemId, req.user.id, item.name, item.priceCents, item.link, item.imageUrl, item.category]);
 
@@ -191,6 +209,60 @@ router.post('/:id/restore', async (req, res) => {
 
   if (!restored) return res.status(404).json({ error: 'That item was not found.' });
   res.json({ item: restored });
+});
+
+// Record a decision: bought it, passed on it, or wait longer. Only wishlist items can be decided,
+// and they can be decided before the wait is over.
+router.post('/:id/decision', async (req, res) => {
+  const { decision, days } = req.body ?? {};
+  let sql;
+  const params = [req.itemId, req.user.id];
+
+  if (decision === 'purchased' || decision === 'passed') {
+    // Keep the price at decision time (see decided_price_cents in items.sql).
+    sql = `
+      UPDATE items SET status = $3, decided_at = CURRENT_TIMESTAMP, decided_price_cents = price_cents
+      WHERE id = $1 AND user_id = $2 AND ${ACTIVE}
+      RETURNING ${ITEM_COLUMNS}`;
+    params.push(decision);
+  } else if (decision === 'wait') {
+    if (!WAIT_OPTIONS.includes(days)) {
+      return res.status(400).json({ error: `Choose a waiting period of ${WAIT_OPTIONS.join(', ')} days.` });
+    }
+    sql = `
+      UPDATE items SET wait_started_at = CURRENT_TIMESTAMP,
+                       wait_until = CURRENT_TIMESTAMP + make_interval(days => $3)
+      WHERE id = $1 AND user_id = $2 AND ${ACTIVE}
+      RETURNING ${ITEM_COLUMNS}`;
+    params.push(days);
+  } else {
+    return res.status(400).json({ error: 'Choose purchased, passed, or wait.' });
+  }
+
+  const { rows: [item] } = await pool.query(sql, params);
+  if (!item) return res.status(404).json({ error: 'That item is no longer on your wishlist.' });
+  res.json({ item });
+});
+
+// Undo a decision: the item goes back on the wishlist. It returns to its old place in the
+// ranking if that place is still free, otherwise to the bottom, so two items never share a rank.
+router.post('/:id/move-back', async (req, res) => {
+  const { rows: [item] } = await pool.query(`
+    UPDATE items SET status = 'considering', decided_at = NULL, decided_price_cents = NULL,
+      position = CASE
+        WHEN EXISTS (
+          SELECT 1 FROM items AS other
+          WHERE other.user_id = $2 AND other.deleted_at IS NULL AND other.status = 'considering' AND other.position = items.position
+        )
+        THEN (SELECT COALESCE(MAX(position), 0) + 1 FROM items AS other WHERE other.user_id = $2 AND other.deleted_at IS NULL AND other.status = 'considering')
+        ELSE position
+      END
+    WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL AND status <> 'considering'
+    RETURNING ${ITEM_COLUMNS}
+  `, [req.itemId, req.user.id]);
+
+  if (!item) return res.status(404).json({ error: 'That item is already on your wishlist.' });
+  res.json({ item });
 });
 
 router.use((error, req, res, next) => {

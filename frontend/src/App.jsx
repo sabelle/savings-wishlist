@@ -9,6 +9,7 @@ import Wordmark from './components/Wordmark.jsx'
 import AccountPage from './features/account/AccountPage.jsx'
 import AuthPage from './features/auth/AuthPage.jsx'
 import CategoriesPage from './features/categories/CategoriesPage.jsx'
+import SessionDataProvider from './features/auth/SessionDataProvider.jsx'
 import HistoryPage from './features/history/HistoryPage.jsx'
 import { useAuth } from './features/auth/useAuth.js'
 import HomePage from './features/home/HomePage.jsx'
@@ -20,7 +21,7 @@ function App() {
 
   if (user) {
     return (
-      <>
+      <SessionDataProvider key={user.id}>
         <Navbar onSignOut={signOut} />
         <main className="app-content">
           <Routes>
@@ -39,7 +40,7 @@ function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
-      </>
+      </SessionDataProvider>
     )
   }
 

@@ -6,19 +6,22 @@ import { VisuallyHidden } from '@astryxdesign/core/VisuallyHidden'
 import NotebookPen from 'lucide-react/icons/notebook-pen'
 import RotateCw from 'lucide-react/icons/rotate-cw'
 import Undo2 from 'lucide-react/icons/undo-2'
-import { useEffect, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { useSessionData, useSessionResource } from '../auth/useSessionResource.js'
 import { categoryLabel } from '../categories/categoryLabel.js'
 import { ItemImage } from '../items/ItemCard.jsx'
 import { decisionTotals } from '../items/decisions.js'
 import { formatAddedDate, formatAmount } from '../items/itemFormat.js'
-import { listDecided, moveBackItem } from '../items/itemsApi.js'
+import { restoreRankedItem } from '../items/itemRank.js'
+import { moveBackItem } from '../items/itemsApi.js'
 
 const FILTERS = [
   { value: 'all', label: 'All' },
   { value: 'passed', label: 'Passed on' },
   { value: 'purchased', label: 'Bought' },
 ]
+const EMPTY_DECISIONS = []
 
 function itemsWord(count) {
   return count === 1 ? 'item' : 'items'
@@ -62,26 +65,14 @@ function HistoryRow({ item, isMoving, onMoveBack }) {
 // A record of every purchase decision: what, how much, and when, with the totals on top.
 // "Move back" corrects an accidental decision (DESIGN.md: allow users to correct decisions).
 export default function HistoryPage() {
-  const [decided, setDecided] = useState([])
-  const [loadState, setLoadState] = useState('loading')
-  const [loadAttempt, setLoadAttempt] = useState(0)
+  const { data, error, update: setDecided, reload } = useSessionResource('decisions')
+  const { items } = useSessionData()
+  const decided = data ?? EMPTY_DECISIONS
+  const loadState = data ? 'ready' : error ? 'error' : 'loading'
   const [filter, setFilter] = useState('all')
   const [movingIds, setMovingIds] = useState(() => new Set())
   const firstFilterRef = useRef(null)
   const showToast = useToast()
-
-  useEffect(() => {
-    const controller = new AbortController()
-    listDecided(controller.signal)
-      .then((items) => {
-        setDecided(items)
-        setLoadState('ready')
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setLoadState('error')
-      })
-    return () => controller.abort()
-  }, [loadAttempt])
 
   function setMoving(id, isMoving) {
     setMovingIds((current) => {
@@ -94,8 +85,9 @@ export default function HistoryPage() {
 
   async function moveBack(item, button) {
     setMoving(item.id, true)
+    let restored
     try {
-      await moveBackItem(item.id)
+      restored = await moveBackItem(item.id)
     } catch (error) {
       setMoving(item.id, false)
       showToast({ body: `Couldn't move that back. ${error.message}`, type: 'error' })
@@ -104,15 +96,16 @@ export default function HistoryPage() {
 
     // The row is about to disappear, so move focus to the next row (or the filters).
     const row = button.closest('li')
-    const neighbor = row.nextElementSibling ?? row.previousElementSibling
+    const neighbor = row?.nextElementSibling ?? row?.previousElementSibling
     ;(neighbor?.querySelector('button') ?? firstFilterRef.current)?.focus()
 
     setMoving(item.id, false)
     setDecided((current) => current.filter((other) => other.id !== item.id))
+    items.update((current) => restoreRankedItem(current, restored))
     showToast({ body: `“${item.name}” is back on your wishlist.`, autoHideDuration: 6000 })
   }
 
-  const { passed, purchased, passedCents, spentCents } = decisionTotals(decided)
+  const { passed, purchased, passedCents, spentCents } = useMemo(() => decisionTotals(decided), [decided])
   const counts = { all: decided.length, passed: passed.length, purchased: purchased.length }
   const visible = filter === 'all' ? decided : decided.filter((item) => item.status === filter)
 
@@ -126,10 +119,7 @@ export default function HistoryPage() {
         <Button
           label="Try again"
           icon={<RotateCw size={16} aria-hidden="true" />}
-          onClick={() => {
-            setLoadState('loading')
-            setLoadAttempt((attempt) => attempt + 1)
-          }}
+          onClick={reload}
         />
       </div>
     )

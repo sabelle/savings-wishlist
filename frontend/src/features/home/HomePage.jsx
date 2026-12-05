@@ -7,8 +7,9 @@ import Bookmark from 'lucide-react/icons/bookmark'
 import Clock from 'lucide-react/icons/clock'
 import Plus from 'lucide-react/icons/plus'
 import RotateCw from 'lucide-react/icons/rotate-cw'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { useSessionResource } from '../auth/useSessionResource.js'
 import DecisionDialog from '../items/DecisionDialog.jsx'
 import ItemCard from '../items/ItemCard.jsx'
 import ItemForm from '../items/ItemForm.jsx'
@@ -17,11 +18,11 @@ import RankDialog from '../items/RankDialog.jsx'
 import { categoryLabel } from '../categories/categoryLabel.js'
 import { decisionTotals, goalPercent, waitInfo, wishlistValue } from '../items/decisions.js'
 import { formatAmount } from '../items/itemFormat.js'
+import { byRank, restoreRankedItem } from '../items/itemRank.js'
 import {
   createItem,
   decideItem,
   deleteItem,
-  listDecided,
   listItems,
   moveBackItem,
   restoreItem,
@@ -35,11 +36,6 @@ const TOAST_DURATION_MS = 6000
 
 function newestFirst(a, b) {
   return new Date(b.createdAt) - new Date(a.createdAt) || b.id - a.id
-}
-
-// Ranking order: position 1 is the top. Ties (rare) go to the older item.
-function byRank(a, b) {
-  return a.position - b.position || a.id - b.id
 }
 
 const SORT_OPTIONS = [
@@ -64,6 +60,7 @@ function neighborCardControl(element) {
 }
 
 const ALL_CATEGORIES = Symbol('all categories')
+const EMPTY_ITEMS = []
 
 function countByCategory(items) {
   const counts = new Map()
@@ -75,17 +72,21 @@ function countByCategory(items) {
 export default function HomePage() {
   // Always in rank order: the server sends items by position, new items go at the end,
   // and putItemBack sorts by rank. So items[0] is the goal and an item's rank is its index + 1.
-  const [items, setItems] = useState([])
+  const itemResource = useSessionResource('items')
+  const { data: cachedItems, update: setItems } = itemResource
+  const items = cachedItems ?? EMPTY_ITEMS
   // Bought and passed-on items. The wishlist only needs them for the passed-on value.
-  const [decided, setDecided] = useState([])
+  const decisionResource = useSessionResource('decisions')
+  const { data: cachedDecisions, update: setDecided } = decisionResource
+  const decided = cachedDecisions ?? EMPTY_ITEMS
   // The item in the decision dialog, or null when it is closed.
   const [decisionItem, setDecisionItem] = useState(null)
   // The button that opened the decision dialog, and where focus goes if that button is gone.
   const decisionOpenerRef = useRef(null)
   const decisionFocusFallbackRef = useRef(null)
   const now = useNow()
-  const [loadState, setLoadState] = useState('loading')
-  const [loadAttempt, setLoadAttempt] = useState(0)
+  const hasError = (!cachedItems && itemResource.error) || (!cachedDecisions && decisionResource.error)
+  const loadState = hasError ? 'error' : cachedItems && cachedDecisions ? 'ready' : 'loading'
   // null when the form is closed, {} when adding, or the item being edited.
   const [formItem, setFormItem] = useState(null)
   const [highlightedId, setHighlightedId] = useState(null)
@@ -102,22 +103,6 @@ export default function HomePage() {
   // older change after a newer one would undo the wrong thing.
   const closeUndoToastRef = useRef(null)
   const showToast = useToast()
-
-  useEffect(() => {
-    const controller = new AbortController()
-
-    Promise.all([listItems(controller.signal), listDecided(controller.signal)])
-      .then(([items, decided]) => {
-        setItems(items)
-        setDecided(decided)
-        setLoadState('ready')
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setLoadState('error')
-      })
-
-    return () => controller.abort()
-  }, [loadAttempt])
 
   useEffect(() => {
     // preventScroll keeps the page on a just-saved card that scrolled into view.
@@ -197,7 +182,7 @@ export default function HomePage() {
 
     decisionFocusFallbackRef.current = neighborCardControl(decisionOpenerRef.current)
     removeFromList(item)
-    setDecided((current) => [saved, ...current])
+    setDecided((current) => [saved, ...current.filter((other) => other.id !== saved.id)])
     setDecisionItem(null)
     if (isNewGoal) setHighlightedId(goalAfter.id)
 
@@ -276,11 +261,8 @@ export default function HomePage() {
     setFormItem(item)
   }
 
-  // Adds the item back to the list. Does nothing if it is already there.
   function putItemBack(item) {
-    setItems((current) => current.some((other) => other.id === item.id)
-      ? current
-      : [...current, item].sort(byRank))
+    setItems((current) => restoreRankedItem(current, item))
   }
 
   function removeFromList(item) {
@@ -319,7 +301,7 @@ export default function HomePage() {
     putItemBack(item)
     // Wait for the delete to finish first, so the restore can't arrive before it.
     deleted.then(
-      () => restoreItem(item.id).catch(() => {
+      () => restoreItem(item.id).then(putItemBack).catch(() => {
         removeFromList(item)
         showToast({ body: "Couldn't undo that delete.", type: 'error' })
       }),
@@ -329,18 +311,15 @@ export default function HomePage() {
   }
 
   function retryLoading() {
-    setLoadState('loading')
-    setLoadAttempt((attempt) => attempt + 1)
+    if (!cachedItems) itemResource.reload()
+    if (!cachedDecisions) decisionResource.reload()
   }
 
   async function saveItem(values) {
     const isEditing = formItem.id !== undefined
     const saved = isEditing ? await updateItem(formItem.id, values) : await createItem(values)
 
-    setItems((current) => isEditing
-      ? current.map((item) => (item.id === saved.id ? saved : item))
-      // New items go to the bottom of the ranking.
-      : [...current, saved])
+    setItems((current) => restoreRankedItem(current, saved))
     setFormItem(null)
     setHighlightedId(saved.id)
     // A new item ends any earlier Undo (see closeUndoToastRef).
@@ -353,23 +332,24 @@ export default function HomePage() {
     })
   }
 
-  const { passedCents } = decisionTotals(decided)
+  const { passedCents } = useMemo(() => decisionTotals(decided), [decided])
   // Ready items in rank order, for the "ready to decide" note.
   const readyItems = items.filter((item) => waitInfo(item, now).isReady)
-  const categoryCounts = countByCategory(items)
+  const categoryCounts = useMemo(() => countByCategory(items), [items])
   // If the chosen category has no items left, show everything.
   const activeCategory = categoryCounts.some(({ category }) => category === categoryFilter)
     ? categoryFilter
     : ALL_CATEGORIES
   // Each item's overall rank (1 is the top). Cards show it even when filtered or sorted another way.
-  const rankById = new Map(items.map((item, index) => [item.id, index + 1]))
+  const rankById = useMemo(() => new Map(items.map((item, index) => [item.id, index + 1])), [items])
   // The goal (rank 1) gets the big full-width card, but only in the full ranking view.
   // Under a filter or another sort it is a normal card that keeps its "★ 1" rank tab.
   const isRankingView = sortOrder === 'rank' && activeCategory === ALL_CATEGORIES
   const { compare } = SORT_OPTIONS.find((option) => option.value === sortOrder)
-  const visibleItems = items
+  const visibleItems = useMemo(() => items
     .filter((item) => activeCategory === ALL_CATEGORIES || item.category === activeCategory)
-    .sort(compare)
+    .sort(compare), [items, activeCategory, compare])
+  const totalValue = useMemo(() => wishlistValue(items), [items])
   const itemWord = itemsWord(visibleItems.length)
   const filterMessage = activeCategory === ALL_CATEGORIES
     ? `Showing all ${visibleItems.length} ${itemWord}.`
@@ -484,7 +464,7 @@ export default function HomePage() {
         <header className="wishlist-header">
           <p className="wishlist-count">
             {items.length} {itemsWord(items.length)}
-            {items.length > 0 && ` · ${formatAmount(wishlistValue(items))} in total`}
+              {items.length > 0 && ` · ${formatAmount(totalValue)} in total`}
           </p>
           <Button
             ref={addButtonRef}

@@ -23,6 +23,16 @@ npm run dev
 `npm run dev` restarts the server when a backend file changes. Use `npm start`
 to run it without restarting.
 
+Run `npm run db:init:items` again after pulling changes to the items table. It
+only adds what is missing and keeps existing items.
+
+To try purchase decisions without waiting 14 days, sign up in the app, then load
+sample items (some ready to decide, some already bought or passed on):
+
+```sh
+npm run db:seed:demo -- you@example.com
+```
+
 In another terminal, run the frontend from `frontend`.
 
 ```sh

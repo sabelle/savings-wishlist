@@ -10,6 +10,7 @@ export default function Navbar({ onSignOut }) {
           <Wordmark />
           <div className="site-nav-links">
             <NavLink to="/" end className="site-nav-link">Wishlist</NavLink>
+            <NavLink to="/history" className="site-nav-link">History</NavLink>
           </div>
         </div>
         <AccountMenu onSignOut={onSignOut} />

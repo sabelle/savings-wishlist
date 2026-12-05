@@ -1,10 +1,14 @@
+import { Button } from '@astryxdesign/core/Button'
 import { IconButton } from '@astryxdesign/core/IconButton'
 import { VisuallyHidden } from '@astryxdesign/core/VisuallyHidden'
 import ExternalLink from 'lucide-react/icons/external-link'
+import Hourglass from 'lucide-react/icons/hourglass'
 import Pencil from 'lucide-react/icons/pencil'
 import Star from 'lucide-react/icons/star'
 import Trash2 from 'lucide-react/icons/trash-2'
 import { useEffect, useRef, useState } from 'react'
+import GoalProgress from './GoalProgress.jsx'
+import { daysLeftText, waitInfo } from './decisions.js'
 import { formatAddedDate, formatPrice } from './itemFormat.js'
 
 function getHostname(link) {
@@ -38,8 +42,47 @@ export function GoalStar() {
   return <Star className="goal-star" strokeWidth={1.75} aria-hidden="true" />
 }
 
-// isFeatured: show the goal as the big full-width card at the top of the ranking.
-export default function ItemCard({ item, rank, rankTotal, isFeatured, isHighlighted, onHighlightEnd, onEdit, onDelete }) {
+// The waiting period and the way into the decision dialog. Before the wait is over it says
+// how long is left and still lets the user decide early. After, it invites a decision.
+// The button stays the same element in both states, so focus stays on it after "wait longer".
+function WaitRow({ item, now, onDecide }) {
+  const wait = waitInfo(item, now)
+
+  return (
+    <div className={wait.isReady ? 'item-wait is-ready' : 'item-wait'}>
+      {!wait.isReady && (
+        <span className="item-wait-text">
+          <Hourglass size={14} aria-hidden="true" />
+          {daysLeftText(wait.daysLeft)}
+        </span>
+      )}
+      <Button
+        label={wait.isReady ? `Ready to decide on ${item.name}` : `Decide on ${item.name} early`}
+        variant={wait.isReady ? 'secondary' : 'ghost'}
+        className="item-decide"
+        onClick={(event) => onDecide(item, event.currentTarget)}
+      >
+        {wait.isReady ? 'Ready to decide' : 'Decide'}
+      </Button>
+    </div>
+  )
+}
+
+// isFeatured: show the goal as the big full-width card at the top of the ranking, with its progress.
+// now: the current time, for the waiting period. passedCents: passed-on value, for goal progress.
+export default function ItemCard({
+  item,
+  rank,
+  rankTotal,
+  isFeatured,
+  isHighlighted,
+  now,
+  passedCents,
+  onHighlightEnd,
+  onEdit,
+  onDelete,
+  onDecide,
+}) {
   const [failedImageUrl, setFailedImageUrl] = useState(null)
   const hostname = item.link && getHostname(item.link)
   const cardRef = useRef(null)
@@ -94,6 +137,8 @@ export default function ItemCard({ item, rank, rankTotal, isFeatured, isHighligh
         {item.category}
         <span className="item-meta-date"> · Added {formatAddedDate(item.createdAt)}</span>
       </p>
+      <WaitRow item={item} now={now} onDecide={onDecide} />
+      {isFeatured && <GoalProgress goal={item} passedCents={passedCents} />}
 
       <div className="item-actions">
         {hostname && (

@@ -1,0 +1,3437 @@
+ ▐▛███▛█   Claude Code v2.1.332
+▝▜██████▀  Opus 5.5 · Claude Pro
+ ▝▝   ▝▝   ~/cs409/savings-wishlist/frontend
+
+
+❯ help me understand the structure of savings-wishlist                          
+
+  Ran 4 shell commands (ctrl+o to expand)
+
+⏺ savings-wishlist is a small full-stack JavaScript app. The idea is a wishlist
+  where items you decide not to buy count as "saved" money. Right now it's
+  mostly an auth skeleton: you can sign up, sign in and out, and see an empty
+  wishlist page. None of the wishlist features exist yet.
+
+  Top level
+
+  savings-wishlist/
+  ├── README.md            how to run it locally
+  ├── AGENTS.md            rules for AI agents and contributors (stack choices, 
+  keep it simple, modular)
+  ├── DESIGN.md            ~290-line design guide (look and feel, wording, 
+  planned screens)
+  ├── docker-compose.yml   Postgres 18 only (user/db "myapp", localhost:5432)
+  ├── backend/             Express + pg (plain SQL, no ORM)
+  └── frontend/            React 19 + Vite + React Router + Astryx UI + Lucide 
+  icons
+
+  Backend (backend/src/)
+
+  index.js          starts the server, adds a /health endpoint, listens on PORT 
+  (default 3000)
+  app.js            creates the Express app and mounts /api/auth
+  db/
+    client.js       shared pg Pool; stops at startup if DATABASE_URL isn't set
+    auth.sql        users + auth_sessions tables
+    init-auth.js    runs auth.sql      (npm run db:init:auth)
+    test-table.sql  connection_test table (just checks the database connection)
+    init-test-table.js                 (npm run db:init)
+  features/auth/
+    auth.routes.js  POST /register, POST /login, GET /me, POST /logout
+    passwords.js    scrypt hashing with a salt, timing-safe compare
+
+  How login works:
+  - Each session gets a random 32-byte token, sent to the browser in an httpOnly
+    cookie named savings_session.
+  - The database stores only the SHA-256 hash of the token
+    (auth_sessions.token_hash), with a 7-day expiry.
+  - Expired sessions are deleted when someone logs in.
+  - The router rejects POSTs that aren't JSON (415), caps request bodies at 4kb,
+    and sets Cache-Control: no-store on every response.
+
+  The features/<name>/ folder pattern is where new backend modules (wishlist
+  items, goals and so on) are meant to go. Each one gets mounted in app.js.
+
+  Frontend (frontend/src/)
+
+  main.jsx          Astryx Theme → BrowserRouter → App
+  App.jsx           picks which routes to show based on login state
+  index.css         plain CSS
+  components/       Navbar, AccountMenu, Wordmark (shared UI)
+  features/
+    auth/
+      authApi.js    fetch wrapper for /api/auth/*
+      useAuth.js    hook holding user / sessionError, plus signIn/signUp/signOut
+      AuthPage.jsx  one form used for both sign-in and sign-up (isSignUp prop)
+    home/HomePage.jsx       "My wishlist" placeholder with an empty state
+    account/AccountPage.jsx
+
+  How App.jsx routes:
+  - While the session is being checked (user === undefined), it shows a spinner.
+  - If the session check fails (sessionError), it shows an error banner and a
+    Retry button.
+  - When logged out (user === null), only /sign-in and /sign-up exist. Any other
+    path redirects to /sign-in.
+  - When logged in, you get the Navbar plus / (HomePage) and /account. Any other
+    path redirects to /.
+
+  As AGENTS.md asks, login state lives in useAuth at the top of App, above the
+  routes, so every page can use it.
+
+  How the two halves connect
+
+  When the frontend calls /api/..., the Vite dev server forwards the request to
+  http://127.0.0.1:3000. You can change that target with the BACKEND_URL
+  environment variable. Because of this the browser sees a single origin, which
+  is why the cookie works without any CORS setup.
+
+  Where to look next
+
+  - To add a feature: create backend/src/features/<name>/<name>.routes.js plus a
+    .sql file and init script, mount the routes in app.js, then add
+    frontend/src/features/<name>/ with an api.js and a page component. Register
+    the page's route in App.jsx.
+  - For product intent: section 7 of DESIGN.md describes the planned screens:
+    wishlist, add/edit items, waiting period, decision history and goal
+    tracking.
+  - One gap: /api/auth/me is the only way to identify the current user from a
+    cookie. New protected routes will need a shared "require auth" middleware,
+    which could be pulled out of the /me handler.
+
+  I can go deeper on any part, such as the full auth flow or DESIGN.md.
+
+✻ Crunched for 31s · done 2:22 PM
+
+※ recap: You asked me to explain how savings-wishlist is structured, and I walked through it: an Express/Postgres backend with only login built so far, plus a React/Vite frontend. Next, tell me which part you want to dig into or build first. (turn off recaps in /config)
+
+❯ ok i want to add a feature to the wishlist app. here are the project          
+  instructions:                                                                 
+  Final Project: Your Own Web App!                                              
+  Overview                                                                      
+  Your goal is to create a database-backed web application which utilizes a     
+  RESTful API with the following constraints:                                   
+                                                                                
+  Your team may only consist of 3-5 people, with each person having a specific  
+  role.                                                                         
+  Your project must be a web application that has a frontend, an API,           
+  JavaScript backend, and at least one database.                                
+  Your project needs to have user authentication.                               
+  Your project needs to have a heuristic evaluation with at least one revision. 
+  Make sure you plan time for this.                                             
+  Your project must have a strong focus on design, primarily in user experience 
+  (UX), user interface (UI), and responsiveness.                                
+  Part A: Proposal                                                              
+  DUE - Oct 27th, 11:59PM CT                                                    
+                                                                                
+  Fill out this Google Form with your team's information and proposals.         
+                                                                                
+  You cannot use your late days for proposal submissions.                       
+                                                                                
+  Requirements:                                                                 
+  Team Name                                                                     
+  Team Members (Names and NetIDs)                                               
+  At least one project proposal with the following:                             
+  Problem Statement + Motivation                                                
+  User problems you are solving                                                 
+  Basic interactions your app will support in service of goal                   
+  Other apps that are similar                                                   
+  How your app is different                                                     
+  There is no length requirement for the proposals, but they should cover all   
+  the information above.                                                        
+                                                                                
+  You should upload a single PDF file with at least one proposal in it.         
+                                                                                
+  Part B: Functional Prototypes and Heuristic Evaluation                        
+  DUE - Nov 17th, In Class                                                      
+                                                                                
+  Requirements:                                                                 
+  Prototypes should capture at least three of the key interactions in your      
+  team’s web app.                                                               
+  Prototypes should be done digitally by using software like PowerPoint,        
+  Keynote, Balsamiq, etc.                                                       
+  During the online class Zoom meeting each group will share their prototypes   
+  with other groups, giving mouse control.                                      
+  Teams will perform heuristic evaluations of each other’s prototypes and give  
+  feedback.                                                                     
+  Part C: Final Submission                                                      
+  DUE - Dec 8th, 11:59PM CT                                                     
+                                                                                
+  Fill out this Google Form for your final submissions.                         
+                                                                                
+  You cannot use your late days for final submissions.                          
+                                                                                
+  Your overall deliverables are:                                                
+                                                                                
+  Link to GitHub Repo -- You'll need to add uiucwp as a reporter.               
+  Link to Hosted Project --'ll need to host your project either on GitLab or    
+  through other means.                                                          
+  Link to a video detailing your web app’s purpose, design, and functionality.  
+  An explanation of your design decisions and heuristic evaluation.             
+  Video Requirements:                                                           
+  Should be at most 3 minutes of length.                                        
+  Should focus on showcasing the design and the functionality of your app.      
+  Should demonstrate important user flows.                                      
+  Voice-over should tell a concrete story consisting of the target users, the   
+  problem, and how your app solves it.                                          
+  Communicate the motivation behind design decisions (e.g. how did heuristic    
+  evaluation play a role in changes that were made to the interface?)           
+  Grading Breakdown:                                                            
+  Proposal/Prototypes -- 10%                                                    
+  Video -- 15%                                                                  
+  Design (UX, UI, Responsiveness, Heuristic Evaluation) -- 35%                  
+  Frontend Implementation -- 15%                                                
+  Backend Implementation -- 15%                                                 
+  User Authentication -- 10%                                                    
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Declined to answer Claude's questions:
+  ⎿  · The app has login and an empty wishlist page so far, but no items. The 
+     final submission is due Dec 8 (5 days away). Which feature should I build? 
+     (Wishlist items CRUD (Recommended) / Waiting period + decisions / Ranking +
+     goal tracking / Decision history / overview)
+
+⏺ What would you like to clarify? If you already have a feature in mind,
+  describe it and I'll get started from there.
+
+  Here's where things stand, in case it helps:
+  - What works: sign-up, sign-in and sign-out, plus an empty "My wishlist" page.
+  - What's missing: there's no table or API for wishlist items yet, so the other
+    features in DESIGN.md need that first. Those are the waiting period,
+    buy/pass decisions, ranking and goal tracking, and decision history.
+  - Deadline: final submission is due Dec 8. Design (UX, UI, responsiveness and
+    the heuristic evaluation revision) is worth 35% of the grade, so polish
+    counts as much as having every feature.
+
+✻ Cooked for 11s · done 2:50 PM
+
+❯ this is our proposal:                                                         
+  Project Proposal #2: Girl Math Wishlist                                       
+  Problem Statement + Motivation                                                
+  Consumer culture encourages people to constantly want new things. It can be   
+  easy to make impulse purchases or accumulate things we do not really need,    
+  leading to overspending and unnecessary consumption. For example, someone     
+  might frequently make small impulse purchases online without realizing how    
+  those purchases add up or how they compete with something they genuinely      
+  want. While traditional wishlist apps help users keep track of things they    
+  want to buy, they don’t encourage users to reconsider their purchasing        
+  decisions.                                                                    
+                                                                                
+  Our project is a wishlist tracker with a twist: users can track both the      
+  things they want to buy and the things they decide not to buy. Inspired by    
+  the pop culture idea of “girl math,” where money saved feels like money       
+  “earned,” the app makes choosing not to purchase something a rewarding        
+  experience. By tracking the listed prices of things they pass on, users can   
+  see how much they have “earned”  goal is to make intentional spending more    
+  engaging for college students and young adults who shop often on a limited    
+  budget.                                                                       
+                                                                                
+  User Problems We Are Solving                                                  
+  Wishlist organization: Users need one place to keep track of items they are   
+  considering buying instead of saving them across different websites or        
+  platforms.                                                                    
+  Impulse buying and overspending: Users may purchase items in the moment       
+  without considering whether they really want or need them. Our app encourages 
+  users to pause and reconsider these purchases by giving each item a waiting   
+  period before they decide.                                                    
+  Purchase tracking: Users need a way to track which wishlist items they        
+  eventually purchase and which they decide not to buy.                         
+  Purchase prioritization: Users may struggle to distinguish between items they 
+  want immediately and items that matter more to them in the long run. Ranking  
+  items on the wishlist helps them identify their priorities.                   
+  Financial motivation: Users may find it difficult to recognize the cumulative 
+  value of small purchase decisions they choose to skip. Showing the listed     
+  value of items they pass on as money “earned” makes these decisions more      
+  visible and engaging.                                                         
+                                                                                
+  Basic App Interactions                                                        
+  Create an account: Users can sign up and log in to keep a private wishlist    
+  that saves across devices.                                                    
+  Create and manage a wishlist: Users can add, edit, and delete items,          
+  including each item’s name, price, link, image, and date added.               
+  Rank wishlist items: Users can rank items based on how much they want them,   
+  with their top-ranked item representing their biggest wishlist goal. Users    
+  can update their rankings as their priorities change.                         
+  Organize with categories: Users can tag items with a category, such as        
+  clothes, tech, or home, and filter their wishlist by category.                
+  Track purchase decisions: Users can mark items as still considering,          
+  purchased, or decided not to buy. These statuses help users keep track of     
+  their decisions and determine which items contribute to their spending        
+  summaries.                                                                    
+  Each new item starts with a waiting period, such as 14 days it ends, the app  
+  asks users if they still want the item, and they can make a decision or       
+  extend the wait.                                                              
+  View spending summaries: Users can see the total listed value of their        
+  wishlist items and the total amount spent on items they purchased.            
+  Track money “earned”: Users can see the total listed value of items they      
+  decided not to buy, presented as money “earned” as a playful reference to     
+  girl math. They can also see how many items they have passed on.              
+  Set and track goals: Users can compare their accumulated money “earned” from  
+  passed on purchases with the price of their top-ranked wishlist item. A       
+  progress indicator shows how close their total comes to the item’s price,     
+  making it easier to connect smaller purchasing decisions to a larger personal 
+  goal.                                                                         
+                                                                                
+  Other Apps That Are Similar                                                   
+  WishListTracker (https://wishlisttracker.com/): Allows users to create and    
+  organize wishlists of items they want. Our app shares this core wishlist      
+  functionality but extends it by tracking items users decide not t connecting  
+  those decisions to personal goals.                                            
+  Elfster (https://www.elfster.com/): Helps users create and share wishlists,   
+  particularly for gift exchanges and special occasions. Our app differs in its 
+  focus on personal purchasing decisions rather than primarily organizing and   
+  sharing gift ideas.                                                           
+                                                                                
+  These apps cover wishlist organization and sharing wishlists. Our project     
+  builds on the wishlist concept, but shifts the focus toward users’ purchasing 
+  decisions and spending habits.                                                
+                                                                                
+  How Our App Is Different                                                      
+  Unlike traditional wishlist apps that focus on helping users remember what    
+  they want to buy, our app encourages users to reconsider purchases and        
+  celebrates the items they decide not to buy. Using the playful concept of     
+  “girl math,” it presents the listed values of these items as money “earned,”  
+  making mindful spending more engaging and rewarding. Each item also gets a    
+  waiting period, so users have time to decide if they really want it.          
+                                                                                
+  The app also connects avoided purchases to a user’s top wisRather than simply 
+  watching a savings counter increase, users can see how passing on smaller     
+  purchases brings something they truly want within reach. By combining         
+  wishlist ranking, a running total of money “earned,” and progress toward a    
+  personal milestone goal, our app helps users make more mindful purchases.     
+  They can focus on what they genuinely want, avoid overspending, and make      
+  fewer impulse purchases.                                                      
+  .                                                                             
+
+⏺ The proposal still doesn't pick one feature, so I'll build the one everything
+  else depends on: wishlist items. That means add, edit, delete and browse, with
+  name, price, link, image, category and date added, plus filtering by
+  category. Ranking, waiting periods and decisions all need items to exist
+  first. First I'll read the rest of the code so the new feature follows the
+  same patterns.
+
+  Listed 1 directory, ran 5 shell commands (ctrl+o to expand)
+
+⏺ I've finished reading the codebase and DESIGN.md and am checking the UI
+  component APIs. Next I'll build the wishlist items feature: the table, the
+  REST routes, and add/edit/delete/filter on the home page. · summary
+
+  Did not run 1 call (ctrl+o to expand)
+  ⎿  $ node /private/tmp/claude-501/-Users-jchung-cs409/f16984b1-b31d-4a2b-9163-9f421b74fa9e/scratchpad/props.mjs $PWD/TextInput/TextInput.doc.mjs $PWD/SegmentedControl/SegmentedControl.doc.mjs $PWD/SegmentedControl/SegmentedControlItem.doc.mjs 2>&1 | grep -E "^##|^ (label|type|status|isOptional|isRequi…
+  ⎿  Interrupted · What should Claude do instead?
+
+❯ create a plan for add, edit, delete, and browse with name, price, link,       
+  image, category, and date added first. read the agents.md and design.md file  
+  first before creating the plan                                                
+  ⎿  ⧉ Selected 1 lines from ../../../../../AGENTS.md in Cursor
+
+  Read 2 files (ctrl+o to expand)
+
+⏺ I've read AGENTS.md and all of DESIGN.md. Here's the plan. It sticks to the
+  existing patterns and keeps things simple, as AGENTS.md asks.
+
+  Plan: wishlist items (add, edit, delete, browse)
+
+  Scope
+
+  Each item has a name, price, link, image, category and date added. This plan
+  doesn't cover ranking, waiting periods, decisions or totals. The table is
+  built so those can be added later as new columns.
+
+  Database
+
+  New file backend/src/db/items.sql:
+
+  CREATE TABLE IF NOT EXISTS items (
+    id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    user_id integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name text NOT NULL,
+    price_cents integer NOT NULL CHECK (price_cents >= 0),
+    link text,
+    image_url text,
+    category text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+  CREATE INDEX IF NOT EXISTS items_user_id_idx ON items (user_id);
+
+  - Prices are stored as whole cents, so there are no rounding errors when
+    totals are added later.
+  - The date added is set automatically and can't be edited.
+  - A new init-items.js and a npm run db:init:items script follow the same
+    pattern as init-auth.js. I'll add a line about them to the README.
+
+  Backend
+
+  1. features/auth/sessions.js: move cookieName, hashToken and readSessionHash
+     out of auth.routes.js into this file, so login and item routes share the
+     same session code.
+  2. features/auth/requireAuth.js: middleware that looks up the session cookie
+     the same way /me does. It sets req.user, or returns 401.
+  3. features/items/items.routes.js, mounted at /api/items in app.js:
+
+  | Method | Path           | Does                           |
+  |--------|----------------|--------------------------------|
+  | GET    | /api/items     | the user's items, newest first |
+  | POST   | /api/items     | create → 201                   |
+  | PATCH  | /api/items/:id | update → 200                   |
+  | DELETE | /api/items/:id | delete → 204                   |
+     - Every query includes WHERE user_id = $n, so someone else's item returns
+       404 and wishlists stay private.
+     - Responses use camelCase: { id, name, priceCents, link, imageUrl, 
+       category, createdAt }.
+     - Validation:
+       - Name: required, 1–120 characters after trimming.
+       - Price: required, 0 to 1,000,000.
+       - Link and image: optional, http(s) URLs only, up to 2048 characters.
+       - Category: must be one of the fixed list.
+       - Errors come back as { error } messages, like the auth routes.
+     - JSON-only POST/PATCH, a small body limit and an error handler work the
+       same way as in auth.routes.js.
+
+  Frontend
+
+  All new code goes in frontend/src/features/items/:
+
+  ┌────────────────┬─────────────────────────────────────────────────────────┐
+  │      File      │                         Purpose                         │
+  ├────────────────┼─────────────────────────────────────────────────────────┤
+  │ categories.js  │ fixed list: Clothes, Shoes & bags, Beauty, Tech, Home,  │
+  │                │ Books & media, Other                                    │
+  ├────────────────┼─────────────────────────────────────────────────────────┤
+  │ itemsApi.js    │ fetch wrapper, same style as authApi.js                 │
+  ├────────────────┼─────────────────────────────────────────────────────────┤
+  │ useItems.js    │ holds the item list, loading and error state, plus      │
+  │                │ create, update and remove                               │
+  ├────────────────┼─────────────────────────────────────────────────────────┤
+  │ ItemCard.jsx   │ one item in the grid                                    │
+  ├────────────────┼─────────────────────────────────────────────────────────┤
+  │ ItemDialog.jsx │ Astryx Dialog with the form, shared by add and edit     │
+  └────────────────┴─────────────────────────────────────────────────────────┘
+
+  HomePage.jsx is rewritten to show the list.
+
+  Browse layout. The home page should look like a curated product collection,
+  not a table:
+  - Header: "My wishlist" (the current title) with an item count and an Add item
+    button.
+  - Category filter: a row of plain text buttons (All, Clothes, Tech…) that
+    wraps onto more lines on mobile. It only shows categories the user actually
+    has items in, because DESIGN.md forbids filters that do nothing. Filtering
+    happens in the browser, since lists are small.
+  - Grid: 3–4 columns on desktop, 2 on mobile. Each card has:
+    - a square image with object-fit: contain on cream, so mismatched product
+      photos stay intact
+    - the name (cut off after 2 lines)
+    - the price in the serif heading font
+    - "Tech · Added Dec 3"
+  - Missing image: the item's first letter in italic serif on butter yellow, not
+    stock art.
+  - Card actions:
+    - a "View at store" link that opens in a new tab with rel="noopener 
+      noreferrer"
+    - Edit and Delete as small ghost icon buttons with labels for screen
+      readers, so they're reachable without hovering
+
+  Add and edit form:
+  - Fields: Name (required), Price (required, $), Category (required, default
+    "Other"), Link (optional), Image URL (optional, with a small live preview).
+  - If saving fails, the dialog stays open with everything the user typed and
+    shows an error banner.
+
+  Delete: an Astryx AlertDialog asks "Delete name? This can't be undone."
+  Section 6 discourages unnecessary confirmations, but deletion is permanent, so
+  I think this one is justified.
+
+  States covered:
+  - loading (spinner)
+  - load failed (error banner + Retry)
+  - empty wishlist (the current empty state + Add item)
+  - filter with no matches
+  - long names
+  - broken image URLs (fall back to the letter placeholder)
+
+  Styling is plain CSS in index.css, reusing the existing color variables.
+  Microcopy stays plain on labels and errors, with at most one light line in the
+  empty state.
+
+  Verification
+
+  - npm run lint and npm run build in frontend.
+  - Exercise the API with curl using a test account:
+    - all four endpoints
+    - validation errors
+    - another user's item returns 404
+    - a request with no cookie returns 401
+  - I can't check the rendered UI by eye from here unless you want me to try a
+    headless screenshot. Otherwise you'll need to click through it in the
+    browser.
+
+  Decisions for you
+
+  1. Image as a URL instead of a file upload. Uploads would need file storage
+     that also works on your hosted deployment, which adds real complexity. I
+     recommend URL only.
+  2. Category list. Is the 7-item fixed list above OK, or do you want different
+     ones?
+  3. Future columns. Since there are no migrations, teammates adding rank,
+     status or waiting periods later will need ALTER TABLE statements. Want me
+     to add those columns now (unused, with defaults) to save a step later, or
+     leave them out?
+
+  Say go, with any changes, and I'll build it. I won't commit unless you ask.
+
+✻ Crunched for 39s · done 2:52 PM
+
+❯ You already made a plan for this feature. Please revise that plan with a      
+  stronger                                                                      
+  focus on design, using the steps below. Keep any parts of the old plan that   
+  still                                                                         
+  fit, and tell me what you changed and why.                                    
+  I'm working on our CS409 final project, "Wishlist": a wishlist tracker for    
+  college                                                                       
+  students and young adults who shop often. When a user skips buying something, 
+  that                                                                          
+  money counts as "earned" toward their top-ranked wishlist item.               
+                                                                                
+  Design is 35% of our grade (UX, UI, responsiveness, heuristic evaluation), so 
+  I want                                                                        
+  this feature designed with care, not just built.                              
+                                                                                
+  Feature (building this first, since the rest of the app depends on it):       
+  Users can add, edit, delete, and browse wishlist items. Each item has:        
+  - name                                                                        
+  - price                                                                       
+  - link (to the product page)                                                  
+  - image                                                                       
+  - category                                                                    
+  - date added (set automatically)                                              
+                                                                                
+  Heuristic evaluation feedback we got about this area: [paste feedback, or     
+  "none"]                                                                       
+                                                                                
+  Please make a design plan only. Do not write or change any code yet.          
+                                                                                
+  Step 1: Understand what exists                                                
+  - Read the frontend and backend: pages, components, styles, models, routes,   
+  auth.                                                                         
+  - Summarize our current design patterns (colors, fonts, spacing, buttons,     
+  forms,                                                                        
+    loading and error handling) so the new feature matches them.                
+  - Point out anything inconsistent in the current UI that this feature         
+  touches.                                                                      
+                                                                                
+  Step 2: Understand the user                                                   
+  - Restate the feature from the user's point of view: who they are, what they  
+  are                                                                           
+    trying to do, and when they would add or browse items.                      
+  - Ask me clarifying questions before going further. For example:              
+    - Is image an uploaded file or an image URL? What if there is no image?     
+    - Are categories fixed or user-made?                                        
+    - Which fields are required?                                                
+    - Can the item be filled in from the link, or is it all typed by hand?      
+                                                                                
+  Step 3: Design the experience                                                 
+  For each action (add, edit, delete, browse):                                  
+  - User flow: each step from entry point to finish.                            
+  - Every screen state: empty (no items yet), loading, normal, error, success.  
+  - Feedback: how the user knows it worked.                                     
+  - Error prevention: required field hints, price and link validation, confirm  
+  or                                                                            
+    undo on delete, no lost work if they close the form by accident.            
+  - Fewer steps: smart defaults, fewest fields needed to save an item.          
+                                                                                
+  For browsing specifically:                                                    
+  - How items are shown (cards or list) and what each item shows at a glance.   
+  - Sorting (date added, price, name) and filtering by category.                
+  - Search, if it is worth the effort.                                          
+  - Image fallback when an image is missing or broken.                          
+  - Price formatting and long names or links that might break the layout.       
+                                                                                
+  Copy: draft button labels, form labels, placeholders, empty state text, and   
+  error                                                                         
+  messages. Keep them short and friendly.                                       
+                                                                                
+  Step 4: Design the layout                                                     
+  - Desktop and mobile (around 375px wide) layouts for the browse page and the  
+    add/edit form. Say what stacks, hides, or moves on small screens.           
+  - Add/edit as a modal, side panel, or separate page? Recommend one and        
+  explain why.                                                                  
+  - Visual hierarchy: what the user should notice first, second, third.         
+  - Reuse our existing components and styles. List any new ones and why.        
+  - Accessibility: color contrast, focus states, keyboard use, tap target size, 
+    form labels, alt text for item images.                                      
+                                                                                
+  Step 5: Tie it to heuristics                                                  
+  - For each major design choice, name the Nielsen heuristic it supports and    
+  explain                                                                       
+    why in one sentence. We need this for our design write-up and video.        
+  - If we got evaluation feedback, show how this design fixes it (before vs     
+  after).                                                                       
+                                                                                
+  Step 6: Build plan                                                            
+  - Only after the design is approved:                                          
+    - Backend: item model, REST endpoints (method, path, request, response,     
+  status                                                                        
+      codes), and checks that users can only see and change their own items.    
+    - Frontend: components, state, and API calls.                               
+    - Small steps I can build and test one at a time.                           
+                                                                                
+  Rules:                                                                        
+  - Do not add UI libraries unless you explain why.                             
+  - Keep the scope small. This is due Dec 8.                                    
+  - Write in plain, short sentences.                                            
+                                                                                
+  Wait for my approval on the design before planning code.                      
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Your steps say to ask clarifying questions before designing, so this revision
+  stops after Step 2. Steps 3–5 come next, once you answer. Step 6 waits until
+  you approve the design.
+
+  What changed from the old plan, and why
+
+  Old plan: Started with tables and routes
+  Revised: Starts with the user, user flows and screen states. Backend moves
+    to Step 6.
+  Why: Design is 35% of the grade, and you want code planned only after design
+    approval.
+  ────────────────────────────────────────
+  Old plan: I made assumptions (image URL, fixed categories, delete confirm)
+  Revised: They're now questions for you, each with my recommendation
+  Why: Your steps say to ask first.
+  ────────────────────────────────────────
+  Old plan: Delete always asked "Are you sure?"
+  Revised: I'm also offering undo instead of a confirm (question 5)
+  Why: Undo gives users more control with fewer steps. DESIGN.md also says to
+    avoid unnecessary confirmations.
+  ────────────────────────────────────────
+  Old plan: Browse had a filter only
+  Revised: Sorting and search will be considered
+  Why: You asked for them. Each needs a reason to exist.
+  ────────────────────────────────────────
+  Old plan: No heuristics
+  Revised: Every major choice will name a Nielsen heuristic
+  Why: You need this for the write-up and video.
+  ────────────────────────────────────────
+  Old plan: Kept from old plan
+  Revised: Product grid, letter placeholder for missing images, prices in
+    cents, shared login check, add/edit form in one component
+  Why: These still fit.
+
+  Step 1: What exists
+
+  Pages: sign in, sign up, home ("My wishlist", empty) and account. The navbar
+  has the wordmark, a "Home" link and an account menu.
+
+  Backend: Express with /api/auth (register, login, me, logout). Sessions use an
+  httpOnly cookie. There's a users table and no items table yet.
+
+  Current design patterns (all from frontend/src/index.css and the components):
+
+  - Colors:
+    - cream background #fdf9ee, lighter surface #fffcf4
+    - ink text #252620, secondary text #5b5549
+    - cobalt accent #193bbb, butter yellow #f8e492
+    - tan border #d5ccba, error red #a8202b
+  - Fonts:
+    - Headings use a serif (Georgia) at weight 400 with tight letter spacing.
+    - The word "wishlist" in the title is italic with a butter yellow highlight
+      under it.
+    - Small uppercase labels are used in the wordmark.
+    - Body text uses the Astryx neutral theme font.
+  - Spacing: content is at most 60rem wide. Side gutters and page padding scale
+    with screen width. Form fields sit 1rem apart. Corners are barely rounded
+    (4–6px).
+  - Sections: a cobalt rule on top and a tan rule below, with no card boxes.
+    Both the empty wishlist and the account details use this.
+  - Buttons: Astryx Button. The main action is primary, size lg, at least 44px
+    tall.
+  - Forms: Astryx TextInput, size lg, full width, label above. Hints go in
+    description. Inputs use a 1rem font so iOS doesn't zoom in.
+  - Loading: a small Spinner with a text label, and isLoading on buttons while
+    saving.
+  - Errors: an Astryx Banner with role="alert" above the submit button. Messages
+    are plain sentences from the server. A page-level failure shows a banner
+    plus a Retry button.
+  - Focus: a 2px cobalt outline on nav links and the auth links.
+
+  Inconsistencies this feature touches:
+  1. The nav says "Home", but the page says "My wishlist". The labels should
+     match. I'd rename the link "Wishlist".
+  2. The empty state has no action. It says "No saved items yet." with nothing
+     to click, so the page has no primary action.
+  3. Custom focus styles only cover a few links. The account avatar shows its
+     outline on hover, so hover and focus look the same there. New controls need
+     a clear focus style everywhere.
+  4. There's no success feedback anywhere yet. Auth just redirects. This feature
+     needs a "saved" or "deleted" pattern, and it will become the app's
+     standard.
+
+  Step 2: The user
+
+  Who: a college student or young adult on a tight budget who shops online
+  often.
+
+  When they add: usually on their phone, in the moment. They see a jacket on
+  Instagram or a shop site. Instead of buying it now, they save it. This has to
+  be fast, ideally under 30 seconds. If saving is slow, they'll just buy the
+  thing.
+
+  When they browse: later, often with more time. They look over what they saved,
+  compare items, update a price that dropped, and delete things they no longer
+  want. Browsing should feel like flipping through a personal collection, not
+  managing a spreadsheet.
+
+  What they want: to put the urge somewhere safe, then decide calmly later.
+
+  Questions before I design Steps 3–5
+
+  1. Heuristic evaluation feedback: the template still says "[paste feedback, or
+     'none']". Please paste the feedback you got about this area, or say none.
+  2. Image: an uploaded file or an image URL?
+     - My recommendation: URL only.
+     - Uploads need file storage that also works on your hosted site, which is a
+       lot for Dec 8.
+     - Some shop images block linking from other sites, so a URL can break. We'd
+       show the letter placeholder when that happens.
+  3. Categories: fixed or user-made?
+     - My recommendation: fixed. Clothes, Shoes & bags, Beauty, Tech, Home,
+       Books & media, Other.
+     - A fixed list keeps the filter clean and avoids typos like "tech" vs
+       "Tech".
+  4. Required fields:
+     - My recommendation: only name and price are required.
+     - Category defaults to "Other".
+     - Link and image are optional. A $0 price is allowed (for free items).
+  5. Delete: confirm dialog or undo?
+     - My recommendation: undo. The item disappears at once, and a toast says
+       "Deleted. Undo" for a few seconds.
+     - It's one tap instead of two and still safe.
+     - The confirm dialog is simpler to build if time is tight.
+  6. Fill in from the link (paste a link, and the name, price and image appear)?
+     - My recommendation: no. Shop pages block or vary too much, it needs
+       server-side fetching with security checks, and it won't be reliable in 5
+       days.
+     - It could be a "future work" line in the write-up.
+  7. Currency: USD only? I'd assume yes.
+
+  You can answer just the ones you care about and say "use your recommendations"
+  for the rest. Then I'll write Steps 3–5.
+
+✻ Cooked for 46s · done 2:59 PM
+
+❯ Use your recommendations                                                      
+
+⏺ With the recommendations applied, the decisions are:
+  - image is a URL, with a letter placeholder when it's missing or broken
+  - fixed categories
+  - only name and price are required
+  - undo instead of a delete confirm
+  - no autofill from the link
+  - USD only
+
+  I had no recommendation for the heuristic feedback question, so I'm treating
+  it as none.
+
+  Design plan: wishlist items
+
+  Step 3: The experience
+
+  Add
+
+  Flow:
+  1. Tap Add item (top of the page, or in the empty state).
+  2. The form opens with the cursor in Name.
+  3. Type the name and price. Everything else is optional, and category starts
+     on "Other".
+  4. Tap Add to wishlist.
+  5. The form closes. The new item appears first in the grid with a soft butter
+     yellow glow, and a toast says "Added to your wishlist."
+
+  States:
+  - Saving: the button shows a spinner. Fields lock, and tapping again does
+    nothing.
+  - Server error: an error banner shows inside the form. The form stays open and
+    everything typed is kept.
+  - Success: the form closes, the item appears with the glow, and the toast
+    shows.
+
+  Error prevention:
+  - Only 2 fields are required. The optional ones say "(optional)".
+  - Price accepts digits only and can't go below $0. It shows as $ + amount.
+  - If someone types www.shop.com as the link, we quietly add https://. Anything
+    that still isn't a web address gets a field message.
+  - The image URL shows a live preview. If it won't load, a hint says so, but
+    saving is not blocked.
+  - Clicking outside the form does not close it.
+  - Closing it (Esc, ×, or Cancel) after typing asks "Discard this item?" with
+    Keep editing and Discard.
+
+  Fewer steps: 2 required fields and a default category. Enter submits the form.
+
+  Edit
+
+  Flow:
+  1. Tap the pencil on a card.
+  2. The same form opens, filled in, with the title "Edit item".
+  3. Change what you need and tap Save changes.
+  4. The form closes, the card updates in place with the glow, and a toast says
+     "Changes saved."
+
+  States and error prevention are the same as Add. The date added is shown in
+  the form as read-only text ("Added Dec 3, 2026"), so it can't be changed by
+  accident.
+
+  Delete
+
+  Flow:
+  1. Tap the trash icon on a card.
+  2. The card disappears right away.
+  3. A toast says "Deleted 'Linen shirt'." with an Undo button, for about 6
+     seconds.
+  4. Undo puts the item back in the same spot, with the same date added.
+
+  States:
+  - Delete failed: the item comes back and the toast says "Couldn't delete that.
+    Try again."
+  - Last item in a category deleted while filtered: the filter switches back to
+    All.
+
+  Browse
+
+  What each card shows, in order:
+  1. A square product image
+  2. The name, cut off after 2 lines
+  3. The price
+  4. A meta line, such as "Tech · Added Dec 3"
+  5. Actions: the store link, edit, delete
+
+  Layout: cards in a grid, not a list. Items are visual, and DESIGN.md asks for
+  a curated collection feel. The cards have no box around them. The image sits
+  on a light surface tint, and the text is plain underneath.
+
+  Filter:
+  - A row of category tabs: "All 12 · Clothes 4 · Tech 3 …".
+  - Only categories you actually have appear, each with its count, so no filter
+    ever leads to an empty page.
+  - The tabs look like the navbar's current-page style (butter yellow with a
+    cobalt underline).
+
+  Sort:
+  - One compact dropdown: Newest first (default), Oldest first, Price: low to
+    high, Price: high to low, Name A–Z.
+  - It always shows the current choice.
+  - Sort and filter last until the page is reloaded.
+
+  Search: skipped. Most wishlists have fewer than ~30 items, so filter plus sort
+  covers browsing. We can add it later if evaluators ask for it.
+
+  Images:
+  - object-fit: contain, so oddly shaped product photos aren't cropped.
+  - Missing or broken image: the item's first letter in large italic serif,
+    cobalt on butter yellow. It's on-brand, and no stock art is used.
+
+  Prices:
+  - US dollar format with thousands separators.
+  - Cents are hidden when they're zero: $45, $19.99, $1,250.
+  - $0 shows as "Free".
+
+  Long text:
+  - Names cut off after 2 lines. The full name is shown in the edit form.
+  - Links are never shown raw. The card shows the shop's domain instead, like
+    "zara.com ↗", cut off with "…" if long.
+
+  Dates: "Added Dec 3". The year is shown only when it isn't the current year.
+
+  Page states:
+  - Loading: spinner with "Loading your wishlist…". This matches the existing
+    session spinner.
+  - Load error: banner "Couldn't load your wishlist." with a Try again button.
+    This matches the existing session error.
+  - Empty: the existing ruled empty block, with new text and an Add button.
+  - Normal: the grid.
+
+  Copy
+
+  ┌──────────────┬──────────────────────────────────────────────────────────┐
+  │    Where     │                           Text                           │
+  ├──────────────┼──────────────────────────────────────────────────────────┤
+  │ Nav link     │ Wishlist                                                 │
+  ├──────────────┼──────────────────────────────────────────────────────────┤
+  │ Primary      │ Add item                                                 │
+  │ button       │                                                          │
+  ├──────────────┼──────────────────────────────────────────────────────────┤
+  │ Form title   │ Add an item / Edit item                                  │
+  ├──────────────┼──────────────────────────────────────────────────────────┤
+  │ Fields       │ Name · Price · Category · Link (optional) · Image URL    │
+  │              │ (optional)                                               │
+  ├──────────────┼──────────────────────────────────────────────────────────┤
+  │ Placeholders │ "Linen shirt" · "0.00" · "https://…" · "Right-click the  │
+  │              │ product photo → Copy image address"                      │
+  ├──────────────┼──────────────────────────────────────────────────────────┤
+  │ Hints        │ Link: "The product page, so you can find it later."      │
+  ├──────────────┼──────────────────────────────────────────────────────────┤
+  │ Submit       │ Add to wishlist / Save changes                           │
+  ├──────────────┼──────────────────────────────────────────────────────────┤
+  │ Cancel       │ Cancel                                                   │
+  ├──────────────┼──────────────────────────────────────────────────────────┤
+  │ Discard      │ "Discard this item?" · "What you typed won't be saved."  │
+  │ prompt       │ · Keep editing / Discard                                 │
+  ├──────────────┼──────────────────────────────────────────────────────────┤
+  │ Empty state  │ "Nothing here yet." · "Saw something you want? Save it   │
+  │              │ here and decide later."                                  │
+  ├──────────────┼──────────────────────────────────────────────────────────┤
+  │ Toasts       │ "Added to your wishlist." · "Changes saved." · "Deleted  │
+  │              │ 'Name'." [Undo]                                          │
+  ├──────────────┼──────────────────────────────────────────────────────────┤
+  │              │ "Add a name." · "Add a price." · "Enter a price of $0 or │
+  │ Field errors │  more." · "Enter a web address, like                     │
+  │              │ https://shop.com/item."                                  │
+  ├──────────────┼──────────────────────────────────────────────────────────┤
+  │ Image hint   │ "Couldn't load this image. We'll show a placeholder      │
+  │              │ instead."                                                │
+  ├──────────────┼──────────────────────────────────────────────────────────┤
+  │ Server       │ "Couldn't save. Check your connection and try again." ·  │
+  │ errors       │ "Couldn't load your wishlist."                           │
+  ├──────────────┼──────────────────────────────────────────────────────────┤
+  │ Store link   │ "zara.com ↗". Its screen-reader label is "View Linen     │
+  │              │ shirt at zara.com (opens in new tab)".                   │
+  └──────────────┴──────────────────────────────────────────────────────────┘
+
+  The empty state is the only place with brand voice. Labels and errors stay
+  plain, as DESIGN.md §8 asks.
+
+  Step 4: Layout
+
+  Browse, desktop (60rem content width)
+
+  Girl Math WISHLIST   [Wishlist]                               (avatar)
+  ────────────────────────────────────────────────────────────────────
+  My wishlist                                          [ + Add item ]
+  12 items
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  cobalt 
+  rule
+   All 12   Clothes 4   Tech 3   Home 5                Sort: Newest ▾
+  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐
+  │  image   │ │  image   │ │    L     │ │  image   │   4 columns
+  └──────────┘ └──────────┘ └──────────┘ └──────────┘
+  Linen shirt   Desk lamp     Lego set     Headphones
+  $45           $89.99        Free         $1,250
+  Clothes · Dec 3  …
+  zara.com ↗  ✎ 🗑
+
+  Browse, mobile (375px)
+
+  Girl Math WISHLIST  [Wishlist]  (avatar)
+  My wishlist
+  12 items
+  [ + Add item              ]   full width
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  All 12  Clothes 4  Tech 3 →   scrolls sideways in its own row
+  Sort: Newest ▾
+  ┌───────┐ ┌───────┐           2 columns
+  │ image │ │ image │
+  └───────┘ └───────┘
+  Linen     Desk
+  shirt     lamp
+  $45       $89.99
+  ↗  ✎  🗑   ↗  ✎  🗑            all 44px tap targets
+
+  What changes at 375px:
+  - The Add button moves under the title and goes full width.
+  - The category row scrolls sideways inside itself. The page itself never
+    scrolls sideways.
+  - Sort drops to its own line.
+  - The grid goes to 2 columns.
+  - The store link turns from "zara.com ↗" text into an icon button with a label
+    for screen readers. Three 44px buttons fit in a ~165px card.
+  - The meta line shortens to just the category. The date is still in the edit
+    form.
+
+  Add/edit: a modal
+
+  I recommend a modal (Astryx Dialog). On phones it becomes full screen.
+  - Why a modal:
+    - You stay on your wishlist, so adding feels quick.
+    - There's no page change to undo.
+    - The same component works for add and edit.
+  - Why not a side panel: it's a new pattern the app doesn't use anywhere, and
+    it gets cramped at 375px.
+  - Why not a separate page: it adds navigation and back-button questions for a
+    5-field form.
+  - Why full screen on phones: a full-screen form is the normal mobile pattern.
+    It also gives the keyboard room.
+
+  Desktop dialog (~28rem)          Mobile (full screen)
+  ┌ Add an item          × ┐       × Add an item
+  │ Name                   │       Name
+  │ [Linen shirt        ]  │       [                    ]
+  │ Price       Category   │       Price
+  │ [$ 45.00 ] [Clothes ▾] │       [$                   ]
+  │ Link (optional)        │       Category
+  │ [https://…          ]  │       [Other             ▾]
+  │ Image URL (optional)   │       Link (optional)  …
+  │ [https://…  ] [thumb]  │       Image URL (optional) + preview
+  │        Cancel  [Add ▸] │       [ Add to wishlist          ]
+  └────────────────────────┘       Cancel
+  On mobile, Price and Category stack, and the buttons go full width at the
+  bottom.
+
+  Visual hierarchy
+
+  1. Product images. They are the collection.
+  2. Name and price. Price uses the serif heading font so it reads like a price
+     tag.
+  3. Add item. It's the only filled cobalt button on the page.
+  4. Filter and sort.
+  5. Meta line and card actions, in secondary text with small icons.
+
+  Components (all already installed, no new libraries)
+
+  - Already used in the app: Button, TextInput, Banner, Spinner.
+  - New to the app, but from Astryx, which is already installed:
+    - Dialog: the form
+    - AlertDialog: the discard prompt
+    - NumberInput: price, with built-in number checks
+    - Selector: category and sort
+    - IconButton: card actions, with built-in labels and tooltips
+    - Toast: success messages and undo
+  - Lucide icons: Plus, Pencil, Trash2, ExternalLink.
+  - New CSS: item grid, item card, letter placeholder, filter tabs and the save
+    glow. It all uses the existing color variables.
+
+  Accessibility
+
+  - Contrast: I'll check every text/background pair with a contrast checker
+    while building. This includes cobalt on butter yellow and secondary text on
+    cream. The target is WCAG AA (4.5:1 for text).
+  - Focus: a 2px cobalt outline on every control, matching the nav links. It
+    won't depend on hover.
+  - Keyboard:
+    - Tab order: Add → filter tabs → sort → each card's actions.
+    - The filter tabs are buttons with aria-pressed.
+    - Esc closes the form, with the discard check.
+    - Focus returns to the button that opened it.
+  - Tap targets: at least 44px, the same as the existing buttons.
+  - Forms: visible labels. Errors are linked to their fields. The first invalid
+    field gets focus when submitting fails.
+  - Images: alt="", because the item name sits right below the image. Screen
+    readers would otherwise read the name twice. The image preview in the form
+    uses alt="Preview of the item image".
+  - Announcements:
+    - Toasts are read out.
+    - Changing the filter reads "Showing 3 Tech items."
+  - Motion: the save glow and dialog animations turn off for users who choose
+    reduced motion.
+
+  Step 5: Heuristics (Nielsen's 10)
+
+  Design choice: Spinners, button loading, toasts, save glow, item counts
+  Heuristic: 1. Visibility of system status
+  Why: The user always sees that something is loading, saved or deleted.
+  ────────────────────────────────────────
+  Design choice: "Wishlist" nav label, "zara.com ↗", "$45", "Added Dec 3",
+    everyday category names
+  Heuristic: 2. Match between system and real world
+  Why: It uses shopper words and formats, not database terms or raw URLs.
+  ────────────────────────────────────────
+  Design choice: Undo on delete, Cancel, discard prompt, Esc to close
+  Heuristic: 3. User control and freedom
+  Why: Every action has an easy way back.
+  ────────────────────────────────────────
+  Design choice: Same rules, buttons, banners and spinner as the auth and
+    account pages; filter styled like the nav; one form for add and edit
+  Heuristic: 4. Consistency and standards
+  Why: Users learn a pattern once and it works everywhere.
+  ────────────────────────────────────────
+  Design choice: Only 2 required fields, auto https://, price can't go below
+    $0, image preview, no closing on outside click
+  Heuristic: 5. Error prevention
+  Why: Common mistakes are stopped before they happen.
+  ────────────────────────────────────────
+  Design choice: Product images, category counts, visible current sort,
+    pre-filled edit form
+  Heuristic: 6. Recognition rather than recall
+  Why: Users see their options and data instead of remembering them.
+  ────────────────────────────────────────
+  Design choice: Quick 2-field add, Enter to submit, sort and filter for long
+    lists
+  Heuristic: 7. Flexibility and efficiency of use
+  Why: A fast save for in-the-moment use, and more tools when browsing.
+  ────────────────────────────────────────
+  Design choice: No search, no boxed cards, only categories in use, no totals
+    on this page yet
+  Heuristic: 8. Aesthetic and minimalist design
+  Why: Every element on screen has a job.
+  ────────────────────────────────────────
+  Design choice: Plain error messages that say how to fix it; typed data kept
+    on failure
+  Heuristic: 9. Help users recognize, diagnose and recover from errors
+  Why: Errors explain the next step, and nothing is lost.
+  ────────────────────────────────────────
+  Design choice: Field hints like "The product page, so you can find it later"
+    and the image URL tip
+  Heuristic: 10. Help and documentation
+  Why: Help appears exactly where it's needed.
+
+  Evaluation feedback: none yet, so there's no before/after for this feature.
+  Your rubric requires at least one revision from a heuristic evaluation. I
+  suggest a quick evaluation of this feature once it's built: a teammate or
+  classmate tries it for 10 minutes. Then fix one or two issues and record a
+  screenshot before and after. That gives you a real revision story for the
+  video.
+
+  Step 6: Build plan
+
+  Waiting for your approval of this design. Once you approve it (or tell me what
+  to change), I'll write the build plan:
+  - backend: table, endpoints with status codes, and checks that users only
+    touch their own items
+  - frontend: components, state and API calls
+  - small steps you can build and test one at a time
+
+  I can also publish this design plan as a page your team can share and reuse in
+  the write-up.
+
+✻ Cooked for 1m 22s · done 3:02 PM
+
+❯ Rules:                                                                        
+  - Do not add UI libraries unless you explain why.                             
+  - Keep the scope small. This is due Dec 8.                                    
+  - Keep the code simple, clean, and easy to read. No overengineering.          
+  - Write the simplest code that works. No extra layers, abstractions, or       
+  helper                                                                        
+    files unless they clearly make the code easier to read.                     
+  - Use clear names for variables, functions, and components.                   
+  - Keep components and functions small and focused on one job.                 
+  - Do not build for features we have not asked for.                            
+  - If you are unsure between a simple way and a "proper" way, pick the simple  
+  way                                                                           
+    and mention the other option in one line.                                   
+  - Write in plain, short sentences.                                            
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ I'm reading these rules as approval of the design, so here is the Step 6 build
+  plan. No code yet. Where the rules called for a simpler approach, I picked it
+  and named the other option in one line.
+
+  Step 6: Build plan
+
+  Backend
+
+  Table: backend/src/db/items.sql
+
+  CREATE TABLE IF NOT EXISTS items (
+    id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    user_id integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name text NOT NULL,
+    price_cents integer NOT NULL CHECK (price_cents >= 0),
+    link text,
+    image_url text,
+    category text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+  - Prices are stored in cents, so later totals have no rounding errors.
+  - created_at is set by the database.
+  - init-items.js is a copy of init-auth.js that runs this file, plus an npm run
+    db:init:items script. Other option: one init.js that runs every .sql file.
+
+  Login check: backend/src/features/auth/session.js (new)
+
+  - hashToken and readSessionHash move here from auth.routes.js. Both routes
+    files need them.
+  - New requireAuth(req, res, next): it looks up the session the same way /me
+    does. It sets req.user or replies 401 "Sign in to continue."
+  - auth.routes.js imports these helpers. Its behavior doesn't change.
+
+  Routes: backend/src/features/items/items.routes.js
+
+  Mounted at /api/items in app.js. router.use(requireAuth) covers every route.
+
+  ┌────────┬────────────────┬─────────────────────┬───────────────┬─────────┐
+  │ Method │      Path      │    Request body     │    Success    │ Errors  │
+  ├────────┼────────────────┼─────────────────────┼───────────────┼─────────┤
+  │        │                │                     │ 200 { items:  │         │
+  │ GET    │ /api/items     │ none                │ [...] },      │ 401     │
+  │        │                │                     │ newest first  │         │
+  ├────────┼────────────────┼─────────────────────┼───────────────┼─────────┤
+  │        │                │ { name, priceCents, │               │ 400,    │
+  │ POST   │ /api/items     │  link, imageUrl,    │ 201 { item }  │ 401     │
+  │        │                │ category }          │               │         │
+  ├────────┼────────────────┼─────────────────────┼───────────────┼─────────┤
+  │        │                │                     │               │ 400,    │
+  │ PUT    │ /api/items/:id │ same as POST        │ 200 { item }  │ 401,    │
+  │        │                │                     │               │ 404     │
+  ├────────┼────────────────┼─────────────────────┼───────────────┼─────────┤
+  │ DELETE │ /api/items/:id │ none                │ 204           │ 401,    │
+  │        │                │                     │               │ 404     │
+  └────────┴────────────────┴─────────────────────┴───────────────┴─────────┘
+
+  - Item shape: { id, name, priceCents, link, imageUrl, category, createdAt }.
+  - PUT instead of PATCH: the form always sends every field, so a full replace
+    is simpler. Other option: PATCH for partial updates.
+  - Only your own items:
+    - Every query includes AND user_id = $n with req.user.id.
+    - Someone else's item returns 404, the same as a missing one, so nobody can
+      learn which ids exist.
+    - An id that isn't a number also returns 404.
+  - One validateItem(body) function. It returns either the cleaned item or an
+    error message.
+    - Name: 1–120 characters after trimming. Otherwise "Add a name."
+    - Price: a whole number of cents, from 0 to 10,000,000. Otherwise "Enter a
+      price of $0 or more."
+    - Link and image: optional. Empty becomes null. If given, they must be an
+      http(s) URL of up to 2048 characters.
+    - Category: must be in the list. It's typed out in the backend and again in
+      the frontend. Other option: a GET /api/categories endpoint.
+  - The JSON-only check, the 16kb body limit and the error handler are copied
+    from auth.routes.js.
+
+  Frontend
+
+  Files
+
+  File: features/items/itemsApi.js
+  Job: listItems, createItem, updateItem, deleteItem: fetch wrappers in the
+    same style as authApi.js
+  ────────────────────────────────────────
+  File: features/home/HomePage.jsx
+  Job: loads items, holds the list and the filter/sort state, handles delete
+    with undo, renders the page states
+  ────────────────────────────────────────
+  File: features/items/ItemCard.jsx
+  Job: one card: image or letter, name, price, meta line, actions. It also
+    holds the small formatPrice, formatAddedDate and getHostname functions,
+    since only the card uses them.
+  ────────────────────────────────────────
+  File: features/items/ItemForm.jsx
+  Job: the add/edit dialog: fields, validation, discard prompt. It exports
+    CATEGORIES.
+
+  State (all in HomePage)
+
+  - Data: items, loadState ('loading' | 'error' | 'ready'), categoryFilter,
+    sortOrder.
+  - Form: formItem. It's null when the form is closed, {} for a new item, or the
+    item being edited.
+  - Glow: highlightedId, the card to glow after saving. It clears when the
+    animation ends.
+  - Filtering and sorting happen in the browser, inside the render function.
+    Other option: query parameters on GET.
+
+  Delete with undo
+
+  1. Remove the item from items right away.
+  2. Show a toast with an Undo button.
+  3. When the toast closes (onHide): if Undo wasn't pressed, call deleteItem. If
+     that fails, put the item back and show an error toast.
+  4. Undo puts the item back at its old position.
+
+  - Closing the tab within those ~6 seconds keeps the item. That's fine for this
+    project.
+  - Other option: a deleted_at column (soft delete).
+
+  Astryx pieces
+
+  - Dialog (full screen on phones, using Astryx's useMediaQuery)
+  - AlertDialog, NumberInput, Selector, IconButton
+  - useToast. It needs a ToastViewport added once in main.jsx, or it warns in
+    development.
+  - No new libraries.
+
+  Build order (test each step before the next)
+
+  #: 1
+  Step: items.sql, init-items.js, npm script, README line
+  How to test: Run the script. \d items in psql shows the table.
+  ────────────────────────────────────────
+  #: 2
+  Step: session.js with requireAuth; auth.routes.js uses it
+  How to test: Sign in, refresh, sign out. All still work.
+  ────────────────────────────────────────
+  #: 3
+  Step: items.routes.js, mounted in app.js
+  How to test: curl: 401 without a cookie; create, list, update, delete; bad
+    price returns 400; another user's item returns 404.
+  ────────────────────────────────────────
+  #: 4
+  Step: itemsApi.js; HomePage with loading, error, empty and a plain list; nav
+    link renamed "Wishlist"
+  How to test: Add an item with curl and see it in the browser. Stop the
+    backend and see the error banner.
+  ────────────────────────────────────────
+  #: 5
+  Step: ItemCard with the full design: grid CSS, letter fallback, broken-image
+    fallback, price/date/domain formatting
+  How to test: Try a long name, $0, $1,250 and a broken image URL. Check at
+    375px and on desktop.
+  ────────────────────────────────────────
+  #: 6
+  Step: ItemForm for adding: required fields, link auto-https://, image
+    preview, saving state, error banner, toast, glow
+  How to test: Add with only a name and price. Submit empty. Stop the backend
+    and submit; typed data is kept.
+  ────────────────────────────────────────
+  #: 7
+  Step: Editing with the same form; discard prompt
+  How to test: Edit and save. Type something, press Esc, and see the prompt.
+  ────────────────────────────────────────
+  #: 8
+  Step: Delete with undo
+  How to test: Delete then Undo, and the item returns. Delete and wait, then
+    refresh, and it's gone.
+  ────────────────────────────────────────
+  #: 9
+  Step: Category tabs with counts, sort dropdown, "Showing 3 Tech items"
+    announcement
+  How to test: Switch filters and sorts. Delete the last item in a filtered
+    category and it switches back to All.
+  ────────────────────────────────────────
+  #: 10
+  Step: Finishing: focus styles, contrast check, reduced motion, npm run lint,
+    npm run build
+  How to test: Tab through the page with the keyboard. Check contrast.
+
+  I can't look at the page myself. For steps 5–10 you'll need to check the
+  screen, or I can try headless screenshots if you want. I won't commit unless
+  you ask.
+
+  Say go and I'll start with step 1.
+
+✻ Churned for 57s · done 3:03 PM
+
+❯ When the plan is done:                                                        
+  1. Save it as PLAN.md in the root of the repo.                                
+  2. Then start implementing it, one step at a time, in the order the plan      
+  lists.                                                                        
+  3. After each step, tell me what you changed and how I can test it, then move 
+     on to the next step.                                                       
+  4. If you need to change the plan while building, update PLAN.md and tell me  
+  why.                                                                          
+
+⏺ Write(~/cs409/savings-wishlist/PLAN.md)
+  ⎿  Wrote 187 lines to ~/cs409/savings-wishlist/PLAN.md
+       1 # Plan: Wishlist items (add, edit, delete, browse)
+       2 
+       3 Users can add, edit, delete, and browse wishlist items. Each ite
+         m has a name,
+       4 price, link, image, category, and date added (set automatically)
+         .
+       5 
+       6 ## Decisions
+       7 
+       8 - Image is an image URL, not an upload. Missing or broken images
+     … +180 lines (~11 KB) (ctrl+o to expand)
+
+⏺ Step 1: the table.
+
+⏺ Write(~/cs409/savings-wishlist/backend/src/db/items.sql)
+  ⎿  Wrote 12 lines to ~/cs409/savings-wishlist/backend/src/db/items.sql
+       1 CREATE TABLE IF NOT EXISTS items (
+       2   id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+       3   user_id integer NOT NULL REFERENCES users(id) ON DELETE CASCAD
+         E,
+       4   name text NOT NULL,
+       5   price_cents integer NOT NULL CHECK (price_cents >= 0),
+       6   link text,
+       7   image_url text,
+       8   category text NOT NULL,
+       9   created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP
+     … +3 lines (ctrl+o to expand)
+⏺ Write(~/cs409/savings-wishlist/backend/src/db/init-items.js)
+  ⎿  Wrote 18 lines to
+     ~/cs409/savings-wishlist/backend/src/db/init-items.js
+       1 const { readFile } = require('node:fs/promises');
+       2 const path = require('node:path');
+       3 const pool = require('./client');
+       4 
+       5 async function initItems() {
+       6   try {
+       7     const sql = await readFile(path.join(__dirname, 'items.sql')
+         , 'utf8');
+       8     await pool.query(sql);
+       9     console.log('Items table is ready.');
+     … +9 lines (ctrl+o to expand)
+
+⏺ Update(~/cs409/savings-wishlist/backend/package.json)
+  ⎿  Added 1 line
+       7      "start": "node --env-file-if-exists=.env src/index.js",
+       8      "db:init": "node --env-file=.env src/db/init-test-table.js"
+          ,
+       9      "db:init:auth": "node --env-file-if-exists=.env src/db/init
+          -auth.js",
+      10 +    "db:init:items": "node --env-file-if-exists=.env src/db/ini
+         +t-items.js",                                                   
+      11      "test": "echo \"Error: no test specified\" && exit 1"
+      12    },
+      13    "keywords": [],
+
+⏺ Update(~/cs409/savings-wishlist/README.md)
+  ⎿  Added 3 lines, removed 1 line
+      10  DATABASE_URL=postgresql://myapp:1234@127.0.0.1:5432/myapp
+      11  ```
+      12 
+      13 -From `backend`, install dependencies, create the auth tables, a
+         -nd start Express.                                              
+      13 +From `backend`, install dependencies, create the tables, and st
+         +art Express.                                                   
+      14 +Run `db:init:auth` before `db:init:items`, because items belong
+         + to users.                                                     
+      15 
+      16  ```sh
+      17  npm install
+      18  npm run db:init:auth
+      19 +npm run db:init:items                                          
+      20  npm start
+      21  ```
+      22 
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Update(~/cs409/savings-wishlist/PLAN.md)
+  ⎿  Added 1 line
+      132    category text NOT NULL,
+      133    created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP
+      134  );
+      135 +CREATE INDEX IF NOT EXISTS items_user_id_idx ON items (user_id
+          +);                                                            
+      136  ```
+      137 
+      138  `init-items.js` copies `init-auth.js`. Script: `npm run db:ini
+           t:items`.
+
+⏺ Step 1 is finished: I added the items table SQL and init script, plus a
+  user_id index, and confirmed the table has its 8 columns, price check and
+  users link. Step 2 is next. · summary
+
+⏺ Write(~/cs409/savings-wishlist/backend/src/features/auth/session.js)
+  ⎿  Wrote 36 lines to
+     ~/cs409/savings-wishlist/backend/src/features/auth/session.js
+       1 const { createHash } = require('node:crypto');
+       2 const pool = require('../../db/client');
+       3 
+       4 const cookieName = 'savings_session';
+       5 
+       6 function hashToken(token) {
+       7   return createHash('sha256').update(token).digest('hex');
+       8 }
+       9 
+      10 function readSessionHash(req) {
+     … +26 lines (ctrl+o to expand)
+
+⏺ Update(~/cs409/savings-wishlist/backend/src/features/auth/auth.routes.js)
+  ⎿  Added 2 lines, removed 2 lines
+       1  const express = require('express');
+       2 -const { createHash, randomBytes } = require('node:crypto');    
+       2 +const { randomBytes } = require('node:crypto');                
+       3  const pool = require('../../db/client');
+       4  const { hashPassword, matchesPassword } = require('./passwords'
+          );
+       5 +const { cookieName, hashToken, readSessionHash, findSessionUser
+         + } = require('./session');                                     
+       6 
+       7  const router = express.Router();
+       7 -const cookieName = 'savings_session';                          
+       8  const sessionLifetime = 7 * 24 * 60 * 60 * 1000;
+       9  const cookieOptions = {
+      10    httpOnly: true,
+
+⏺ Update(~/cs409/savings-wishlist/backend/src/features/auth/auth.routes.js)
+  ⎿  Removed 9 lines
+      13    path: '/',
+      14  };
+      15 
+      16 -function hashToken(token) {                                    
+      17 -  return createHash('sha256').update(token).digest('hex');     
+      18 -}                                                              
+      19 -                                                               
+      16  function newSession() {
+      17    const token = randomBytes(32).toString('hex');
+      18    return { token, tokenHash: hashToken(token), expiresAt: new D
+          ate(Date.now() + sessionLifetime) };
+      19  }
+      20 
+      25 -function readSessionHash(req) {                                
+      26 -  const match = req.headers.cookie?.match(/(?:^|;\s*)savings_se
+         -ssion=([a-f0-9]{64})(?=;|$)/);                                 
+      27 -  return match ? hashToken(match[1]) : null;                   
+      28 -}                                                              
+      29 -                                                               
+      21  function readCredentials(body) {
+      22    const email = typeof body?.email === 'string' ? body.email.tr
+          im().toLowerCase() : '';
+      23    const password = typeof body?.password === 'string' ? body.pa
+          ssword : '';
+
+⏺ Update(~/cs409/savings-wishlist/backend/src/features/auth/auth.routes.js)
+  ⎿  Added 1 line, removed 7 lines
+       92  router.get('/me', async (req, res) => {
+       93    const tokenHash = readSessionHash(req);
+       94    if (tokenHash) {
+       95 -    const { rows: [user] } = await pool.query(`               
+       96 -      SELECT users.id, users.email                            
+       97 -      FROM auth_sessions                                      
+       98 -      JOIN users ON users.id = auth_sessions.user_id          
+       99 -      WHERE token_hash = $1 AND expires_at > CURRENT_TIMESTAMP
+      100 -    `, [tokenHash]);                                          
+      101 -                                                              
+       95 +    const user = await findSessionUser(tokenHash);            
+       96      if (user) {
+       97        return res.json({ user });
+       98      }
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Step 2 is finished: the session code now lives in its own module and both the
+  auth routes and /me use it. I've left a local test user behind from the curl
+  checks. Next I'm starting step 3. · summary
+
+⏺ Write(~/cs409/savings-wishlist/backend/src/features/items/items.routes.js)
+  ⎿  Wrote 142 lines to
+     ~/cs409/savings-wishlist/backend/src/features/items/items.routes.js
+      1 const express = require('express');
+      2 const pool = require('../../db/client');
+      3 const { requireAuth } = require('../auth/session');
+      4 
+      5 const router = express.Router();
+      6 
+      7 // Keep in sync with CATEGORIES in frontend/src/features/items/It
+        emForm.jsx.
+      8 const CATEGORIES = ['Clothes', 'Shoes & bags', 'Beauty', 'Tech',
+        'Home', 'Books & media', 'Other'];
+     … +134 lines (ctrl+o to expand)
+
+⏺ Update(~/cs409/savings-wishlist/backend/src/app.js)
+  ⎿  Added 2 lines
+       1  const express = require('express');
+       2  const authRoutes = require('./features/auth/auth.routes');
+       3 +const itemsRoutes = require('./features/items/items.routes');  
+       4 
+       5  const app = express();
+       6 
+       7  app.use('/api/auth', authRoutes);
+       8 +app.use('/api/items', itemsRoutes);                            
+       9 
+      10  module.exports = app;
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Step 3 is done: the items routes are in place and all the curl checks passed,
+  but I accidentally stopped any backend process on port 3000, so you'll need to
+  restart it with npm start in backend. Moving on to step 4 now. · summary
+
+⏺ Write(src/features/items/itemsApi.js)
+  ⎿  Wrote 41 lines to src/features/items/itemsApi.js
+       1 async function request(path, { method = 'GET', body, signal } = 
+         {}) {
+       2   let response
+       3   try {
+       4     response = await fetch(`/api/items${path}`, {
+       5       method,
+       6       headers: body ? { 'Content-Type': 'application/json' } : u
+         ndefined,
+       7       body: body ? JSON.stringify(body) : undefined,
+       8       signal,
+     … +33 lines (ctrl+o to expand)
+
+⏺ Write(src/features/home/HomePage.jsx)
+  ⎿  Added 70 lines, removed 4 lines
+       1 +import { Banner } from '@astryxdesign/core/Banner'             
+       2 +import { Button } from '@astryxdesign/core/Button'             
+       3 +import { Spinner } from '@astryxdesign/core/Spinner'           
+       4  import Bookmark from 'lucide-react/icons/bookmark'
+       5 +import RotateCw from 'lucide-react/icons/rotate-cw'            
+       6 +import { useEffect, useState } from 'react'                    
+       7 +import { listItems } from '../items/itemsApi.js'               
+       8 
+       9  export default function HomePage() {
+       4 -  return (                                                     
+       5 -    <>                                                         
+       6 -      <h1 className="page-title wishlist-title">My <em>wishlist
+         -</em></h1>                                                     
+      10 +  const [items, setItems] = useState([])                       
+      11 +  const [loadState, setLoadState] = useState('loading')        
+      12 +  const [loadAttempt, setLoadAttempt] = useState(0)            
+      13 +                                                               
+      14 +  useEffect(() => {                                            
+      15 +    const controller = new AbortController()                   
+      16 +                                                               
+      17 +    listItems(controller.signal)                               
+      18 +      .then((items) => {                                       
+      19 +        setItems(items)                                        
+      20 +        setLoadState('ready')                                  
+      21 +      })                                                       
+      22 +      .catch(() => {                                           
+      23 +        if (!controller.signal.aborted) setLoadState('error')  
+      24 +      })                                                       
+      25 +                                                               
+      26 +    return () => controller.abort()                            
+      27 +  }, [loadAttempt])                                            
+      28 +                                                               
+      29 +  function retryLoading() {                                    
+      30 +    setLoadState('loading')                                    
+      31 +    setLoadAttempt((attempt) => attempt + 1)                   
+      32 +  }                                                            
+      33 +                                                               
+      34 +  let content                                                  
+      35 +  if (loadState === 'loading') {                               
+      36 +    content = <Spinner label="Loading your wishlist…" size="sm"
+         + />                                                            
+      37 +  } else if (loadState === 'error') {                          
+      38 +    content = (                                                
+      39 +      <div className="wishlist-error">                         
+      40 +        <Banner status="error" title="Couldn't load your wishli
+         +st." role="alert" />                                           
+      41 +        <Button                                                
+      42 +          label="Try again"                                    
+      43 +          icon={<RotateCw size={16} aria-hidden="true" />}     
+      44 +          onClick={retryLoading}                               
+      45 +        />                                                     
+      46 +      </div>                                                   
+      47 +    )                                                          
+      48 +  } else if (items.length === 0) {                             
+      49 +    content = (                                                
+      50        <div className="wishlist-empty">
+      51          <Bookmark size={19} strokeWidth={1.7} aria-hidden="true
+          " />
+       9 -        <p>No saved items yet.</p>                             
+      52 +        <div>                                                  
+      53 +          <p className="wishlist-empty-title">Nothing here yet.
+         +</p>                                                           
+      54 +          <p>Saw something you want? Save it here and decide la
+         +ter.</p>                                                       
+      55 +        </div>                                                 
+      56        </div>
+      57 +    )                                                          
+      58 +  } else {                                                     
+      59 +    content = (                                                
+      60 +      <ul className="item-grid">                               
+      61 +        {items.map((item) => <li key={item.id}>{item.name}</li>
+         +)}                                                             
+      62 +      </ul>                                                    
+      63 +    )                                                          
+      64 +  }                                                            
+      65 +                                                               
+      66 +  return (                                                     
+      67 +    <>                                                         
+      68 +      <header className="wishlist-header">                     
+      69 +        <div>                                                  
+      70 +          <h1 className="page-title wishlist-title">My <em>wish
+         +list</em></h1>                                                 
+      71 +          {loadState === 'ready' && (                          
+      72 +            <p className="wishlist-count">{items.length === 1 ?
+         + '1 item' : `${items.length} items`}</p>                       
+      73 +          )}                                                   
+      74 +        </div>                                                 
+      75 +      </header>                                                
+      76 +      {content}                                                
+      77      </>
+      78    )
+      79  }
+
+⏺ Update(src/components/Navbar.jsx)
+  ⎿  Added 1 line, removed 1 line
+       9          <div className="site-nav-group">
+      10            <Wordmark />
+      11            <div className="site-nav-links">
+      12 -            <NavLink to="/" end className="site-nav-link">Home<
+         -/NavLink>                                                      
+      12 +            <NavLink to="/" end className="site-nav-link">Wishl
+         +ist</NavLink>                                                  
+      13            </div>
+      14          </div>
+      15          <AccountMenu onSignOut={onSignOut} />
+
+⏺ Update(src/index.css)
+  ⎿  Added 31 lines
+      155    box-shadow: inset 0 -0.22em var(--color-butter);
+      156  }
+      157 
+      158 +.wishlist-header {                                            
+      159 +  display: flex;                                              
+      160 +  flex-wrap: wrap;                                            
+      161 +  align-items: flex-end;                                      
+      162 +  justify-content: space-between;                             
+      163 +  gap: 1rem;                                                  
+      164 +  margin-block-end: 1.25rem;                                  
+      165 +}                                                             
+      166 +                                                              
+      167 +.wishlist-header .wishlist-title {                            
+      168 +  margin-block-end: 0.25rem;                                  
+      169 +}                                                             
+      170 +                                                              
+      171 +.wishlist-count {                                             
+      172 +  color: var(--color-text-secondary);                         
+      173 +}                                                             
+      174 +                                                              
+      175 +.wishlist-error {                                             
+      176 +  display: grid;                                              
+      177 +  gap: 1rem;                                                  
+      178 +}                                                             
+      179 +                                                              
+      180 +.wishlist-error button {                                      
+      181 +  justify-self: start;                                        
+      182 +}                                                             
+      183 +                                                              
+      184 +.wishlist-empty-title {                                       
+      185 +  color: var(--color-text-primary);                           
+      186 +  font-weight: 600;                                           
+      187 +}                                                             
+      188 +                                                              
+      189  .wishlist-empty {
+      190    display: flex;
+      191    align-items: center;
+
+⏺ Update(src/index.css)
+  ⎿  Added 1 line, removed 1 line
+      181    justify-self: start;
+      182  }
+      183 
+      184 -.wishlist-empty-title {                                       
+      184 +.wishlist-empty .wishlist-empty-title {                       
+      185    color: var(--color-text-primary);
+      186    font-weight: 600;
+      187  }
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Update(src/features/items/itemsApi.js)
+  ⎿  Added 1 line, removed 1 line
+       9      })
+      10    } catch (error) {
+      11      if (error.name === 'AbortError') throw error
+      12 -    throw new Error('Check your connection and try again.')    
+      12 +    throw new Error('Check your connection and try again.', { c
+         +ause: error })                                                 
+      13    }
+      14 
+      15    if (response.status === 204) return null
+
+  Ran 2 shell commands (ctrl+o to expand)
+⏺ Steps 1–4 of the wishlist are done, with the item list now loading from the
+  backend and the Add button deferred to step 6. Next I'm styling the item cards
+  for step 5 and taking screenshots on a spare port without touching the
+  project. · summary
+
+⏺ Write(src/features/items/ItemCard.jsx)
+  ⎿  Wrote 95 lines to src/features/items/ItemCard.jsx
+       1 import { IconButton } from '@astryxdesign/core/IconButton'
+       2 import ExternalLink from 'lucide-react/icons/external-link'
+       3 import Pencil from 'lucide-react/icons/pencil'
+       4 import Trash2 from 'lucide-react/icons/trash-2'
+       5 import { useState } from 'react'
+       6 
+       7 const priceFormat = new Intl.NumberFormat('en-US', { style: 'cur
+         rency', currency: 'USD' })
+       8 const wholeDollarFormat = new Intl.NumberFormat('en-US', {
+       9   style: 'currency',
+     … +86 lines (ctrl+o to expand)
+
+⏺ Update(src/features/home/HomePage.jsx)
+  ⎿  Added 5 lines, removed 1 line
+      58    } else {
+      59      content = (
+      60        <ul className="item-grid">
+      61 -        {items.map((item) => <li key={item.id}>{item.name}</li>
+         -)}                                                             
+      61 +        {items.map((item) => (                                 
+      62 +          <li key={item.id}>                                   
+      63 +            <ItemCard item={item} onEdit={() => {}} onDelete={(
+         +) => {}} />                                                    
+      64 +          </li>                                                
+      65 +        ))}                                                    
+      66        </ul>
+      67      )
+      68    }
+
+⏺ Update(src/features/home/HomePage.jsx)
+  ⎿  Added 1 line
+       4  import Bookmark from 'lucide-react/icons/bookmark'
+       5  import RotateCw from 'lucide-react/icons/rotate-cw'
+       6  import { useEffect, useState } from 'react'
+       7 +import ItemCard from '../items/ItemCard.jsx'                   
+       8  import { listItems } from '../items/itemsApi.js'
+       9 
+      10  export default function HomePage() {
+
+⏺ Update(src/index.css)
+  ⎿  Added 107 lines
+      181    justify-self: start;
+      182  }
+      183 
+      184 +.item-grid {                                                  
+      185 +  display: grid;                                              
+      186 +  grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr
+          +));                                                           
+      187 +  gap: 2.25rem 1.5rem;                                        
+      188 +  margin: 0;                                                  
+      189 +  padding: 1.5rem 0 0;                                        
+      190 +  border-block-start: 1px solid var(--color-accent);          
+      191 +  list-style: none;                                           
+      192 +}                                                             
+      193 +                                                              
+      194 +.item-card {                                                  
+      195 +  display: grid;                                              
+      196 +  align-content: start;                                       
+      197 +  gap: 0.25rem;                                               
+      198 +  min-width: 0;                                               
+      199 +}                                                             
+      200 +                                                              
+      201 +.item-image {                                                 
+      202 +  aspect-ratio: 1;                                            
+      203 +  margin-block-end: 0.5rem;                                   
+      204 +  overflow: hidden;                                           
+      205 +  border: 1px solid var(--color-border);                      
+      206 +  border-radius: var(--radius-container);                     
+      207 +  background: var(--color-background-surface);                
+      208 +}                                                             
+      209 +                                                              
+      210 +.item-image img {                                             
+      211 +  display: block;                                             
+      212 +  width: 100%;                                                
+      213 +  height: 100%;                                               
+      214 +  object-fit: contain;                                        
+      215 +}                                                             
+      216 +                                                              
+      217 +.item-image-placeholder {                                     
+      218 +  display: grid;                                              
+      219 +  place-items: center;                                        
+      220 +  border-color: transparent;                                  
+      221 +  background: var(--color-butter);                            
+      222 +  color: var(--color-accent);                                 
+      223 +  font-family: var(--font-family-heading);                    
+      224 +  font-size: clamp(3rem, 9vw, 4.5rem);                        
+      225 +  font-style: italic;                                         
+      226 +  line-height: 1;                                             
+      227 +}                                                             
+      228 +                                                              
+      229 +.item-name {                                                  
+      230 +  display: -webkit-box;                                       
+      231 +  margin: 0;                                                  
+      232 +  overflow: hidden;                                           
+      233 +  font-size: 1rem;                                            
+      234 +  font-weight: 600;                                           
+      235 +  line-height: 1.3;                                           
+      236 +  overflow-wrap: anywhere;                                    
+      237 +  -webkit-box-orient: vertical;                               
+      238 +  -webkit-line-clamp: 2;                                      
+      239 +  line-clamp: 2;                                              
+      240 +}                                                             
+      241 +                                                              
+      242 +.item-price {                                                 
+      243 +  font-family: var(--font-family-heading);                    
+      244 +  font-size: 1.375rem;                                        
+      245 +  letter-spacing: -0.02em;                                    
+      246 +  line-height: 1.2;                                           
+      247 +}                                                             
+      248 +                                                              
+      249 +.item-meta {                                                  
+      250 +  color: var(--color-text-secondary);                         
+      251 +  font-size: 0.875rem;                                        
+      252 +}                                                             
+      253 +                                                              
+      254 +.item-actions {                                               
+      255 +  display: flex;                                              
+      256 +  align-items: center;                                        
+      257 +  gap: 0.125rem;                                              
+      258 +  margin-block-start: 0.25rem;                                
+      259 +}                                                             
+      260 +                                                              
+      261 +.item-store-link {                                            
+      262 +  display: inline-flex;                                       
+      263 +  flex: 0 1 auto;                                             
+      264 +  align-items: center;                                        
+      265 +  gap: 0.375rem;                                              
+      266 +  min-width: 0;                                               
+      267 +  min-height: 2.75rem;                                        
+      268 +  margin-inline-end: auto;                                    
+      269 +  color: var(--color-text-accent);                            
+      270 +  font-size: 0.875rem;                                        
+      271 +  font-weight: 600;                                           
+      272 +  text-decoration: underline;                                 
+      273 +  text-underline-offset: 0.15em;                              
+      274 +}                                                             
+      275 +                                                              
+      276 +.item-store-link svg {                                        
+      277 +  flex: none;                                                 
+      278 +}                                                             
+      279 +                                                              
+      280 +.item-store-name {                                            
+      281 +  overflow: hidden;                                           
+      282 +  text-overflow: ellipsis;                                    
+      283 +  white-space: nowrap;                                        
+      284 +}                                                             
+      285 +                                                              
+      286 +.item-store-link:focus-visible {                              
+      287 +  outline: 2px solid var(--color-accent);                     
+      288 +  outline-offset: 2px;                                        
+      289 +}                                                             
+      290 +                                                              
+      291  .wishlist-empty .wishlist-empty-title {
+      292    color: var(--color-text-primary);
+      293    font-weight: 600;
+
+⏺ Update(src/index.css)
+  ⎿  Added 15 lines
+      382    .account-details {
+      383      grid-template-columns: 1fr;
+      384    }
+      385 +                                                              
+      386 +  .item-grid {                                                
+      387 +    grid-template-columns: repeat(2, minmax(0, 1fr));         
+      388 +    gap: 1.75rem 0.875rem;                                    
+      389 +  }                                                           
+      390 +                                                              
+      391 +  .item-meta-date,                                            
+      392 +  .item-store-name {                                          
+      393 +    display: none;                                            
+      394 +  }                                                           
+      395 +                                                              
+      396 +  .item-store-link {                                          
+      397 +    justify-content: center;                                  
+      398 +    min-width: 2.75rem;                                       
+      399 +  }                                                           
+      400  }
+
+  Read 2 files, ran 2 shell commands (ctrl+o to expand)
+
+⏺ I've taken the first card screenshots and am fixing two problems I found: a
+  long store domain stretches its column, and the edit/delete buttons are only
+  32px (they should be 44px).
+
+⏺ Update(src/index.css)
+  ⎿  Added 4 lines, removed 1 line
+      191    list-style: none;
+      192  }
+      193 
+      194 +.item-grid > li {                                             
+      195 +  min-width: 0;                                               
+      196 +}                                                             
+      197 +                                                              
+      198  .item-card {
+      199    display: grid;
+      200    align-content: start;
+      201    gap: 0.25rem;
+      198 -  min-width: 0;                                               
+      202  }
+      203 
+      204  .item-image {
+
+⏺ Update(src/index.css)
+  ⎿  Added 1 line
+      233    display: -webkit-box;
+      234    margin: 0;
+      235    overflow: hidden;
+      236 +  font-family: inherit;                                       
+      237    font-size: 1rem;
+      238    font-weight: 600;
+      239    line-height: 1.3;
+
+  Searched for 1 pattern, read 1 file, ran 4 shell commands (ctrl+o to expand)
+
+⏺ Still on step 5. I'm making the edit and delete buttons 44px and stopping long
+  store names from widening a card.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Update(src/index.css)
+  ⎿  Added 1 line
+      197 
+      198  .item-card {
+      199    display: grid;
+      200 +  grid-template-columns: minmax(0, 1fr);                      
+      201    align-content: start;
+      202    gap: 0.25rem;
+      203  }
+
+⏺ Update(src/index.css)
+  ⎿  Added 6 lines
+      278    text-underline-offset: 0.15em;
+      279  }
+      280 
+      281 +.item-actions .item-action-button {                           
+      282 +  flex: none;                                                 
+      283 +  min-width: 2.75rem;                                         
+      284 +  min-height: 2.75rem;                                        
+      285 +}                                                             
+      286 +                                                              
+      287  .item-store-link svg {
+      288    flex: none;
+      289  }
+
+  Read 2 files, ran 1 shell command (ctrl+o to expand)
+
+⏺ Step 5 is done: the item cards, the responsive grid and the screenshot fixes
+  are in and checked at both widths. Edit and delete aren't wired up yet, and
+  I'm checking the Dialog and useMediaQuery APIs for the add form next. 
+  · summary
+
+  Searched for 1 pattern, ran 2 shell commands (ctrl+o to expand)
+
+⏺ I'm writing the add form now.
+
+⏺ Write(src/features/items/ItemForm.jsx)
+  ⎿  Wrote 246 lines to src/features/items/ItemForm.jsx
+      1 import { AlertDialog } from '@astryxdesign/core/AlertDialog'
+      2 import { Banner } from '@astryxdesign/core/Banner'
+      3 import { Button } from '@astryxdesign/core/Button'
+      4 import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog'
+      5 import { useMediaQuery } from '@astryxdesign/core/hooks'
+      6 import { Selector } from '@astryxdesign/core/Selector'
+      7 import { TextInput } from '@astryxdesign/core/TextInput'
+      8 import { useState } from 'react'
+      9 import { formatAddedDate } from './ItemCard.jsx'
+     … +237 lines (ctrl+o to expand)
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Now the card glow, the toast setup in main.jsx, and the form CSS.
+
+⏺ Update(src/features/items/ItemCard.jsx)
+  ⎿  Added 5 lines, removed 2 lines
+      49    )
+      50  }
+      51 
+      52 -export default function ItemCard({ item, isHighlighted, onEdit,
+         - onDelete }) {                                                 
+      52 +export default function ItemCard({ item, isHighlighted, onHighl
+         +ightEnd, onEdit, onDelete }) {                                 
+      53    const hostname = item.link && getHostname(item.link)
+      54 
+      55    return (
+      56 -    <article className={isHighlighted ? 'item-card is-highlight
+         -ed' : 'item-card'}>                                            
+      56 +    <article                                                   
+      57 +      className={isHighlighted ? 'item-card is-highlighted' : '
+         +item-card'}                                                    
+      58 +      onAnimationEnd={onHighlightEnd}                          
+      59 +    >                                                          
+      60        <ItemImage key={item.imageUrl} item={item} />
+      61        <h2 className="item-name">{item.name}</h2>
+      62        <p className="item-price">{formatPrice(item.priceCents)}<
+          /p>
+
+⏺ Update(src/main.jsx)
+  ⎿  Added 5 lines, removed 3 lines
+      13  createRoot(document.getElementById('root')).render(
+      14    <StrictMode>
+      15      <Theme theme={neutralTheme} mode="light">
+      16 -      <BrowserRouter>                                          
+      17 -        <App />                                                
+      18 -      </BrowserRouter>                                         
+      16 +      <ToastViewport position="bottomStart">                   
+      17 +        <BrowserRouter>                                        
+      18 +          <App />                                              
+      19 +        </BrowserRouter>                                       
+      20 +      </ToastViewport>                                         
+      21      </Theme>
+      22    </StrictMode>,
+      23  )
+
+⏺ Update(src/main.jsx)
+  ⎿  Added 1 line
+      1  import { Theme } from '@astryxdesign/core/theme'
+      2 +import { ToastViewport } from '@astryxdesign/core/Toast'        
+      3  import { neutralTheme } from '@astryxdesign/theme-neutral/built'
+      4  import { StrictMode } from 'react'
+      5  import { createRoot } from 'react-dom/client'
+
+⏺ Update(src/index.css)
+  ⎿  Added 65 lines
+      299    outline-offset: 2px;
+      300  }
+      301 
+      302 +.item-card.is-highlighted .item-image {                       
+      303 +  animation: item-saved 1.8s ease-out;                        
+      304 +}                                                             
+      305 +                                                              
+      306 +@keyframes item-saved {                                       
+      307 +  from {                                                      
+      308 +    box-shadow: 0 0 0 0.375rem var(--color-butter);           
+      309 +  }                                                           
+      310 +                                                              
+      311 +  to {                                                        
+      312 +    box-shadow: 0 0 0 0.375rem transparent;                   
+      313 +  }                                                           
+      314 +}                                                             
+      315 +                                                              
+      316 +@media (prefers-reduced-motion: reduce) {                     
+      317 +  .item-card.is-highlighted .item-image {                     
+      318 +    animation-duration: 1ms;                                  
+      319 +  }                                                           
+      320 +}                                                             
+      321 +                                                              
+      322 +.item-form {                                                  
+      323 +  display: grid;                                              
+      324 +  gap: 1.25rem;                                               
+      325 +  padding-block-start: 1rem;                                  
+      326 +}                                                             
+      327 +                                                              
+      328 +.item-form input {                                            
+      329 +  font-size: 1rem;                                            
+      330 +}                                                             
+      331 +                                                              
+      332 +.item-form-row {                                              
+      333 +  display: grid;                                              
+      334 +  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);       
+      335 +  gap: 1rem;                                                  
+      336 +}                                                             
+      337 +                                                              
+      338 +.item-form-image {                                            
+      339 +  display: grid;                                              
+      340 +  grid-template-columns: minmax(0, 1fr) auto;                 
+      341 +  align-items: end;                                           
+      342 +  gap: 1rem;                                                  
+      343 +}                                                             
+      344 +                                                              
+      345 +.item-form-preview {                                          
+      346 +  width: 4.5rem;                                              
+      347 +  height: 4.5rem;                                             
+      348 +  border: 1px solid var(--color-border);                      
+      349 +  border-radius: var(--radius-element);                       
+      350 +  background: var(--color-background-surface);                
+      351 +  object-fit: contain;                                        
+      352 +}                                                             
+      353 +                                                              
+      354 +.item-form-hint {                                             
+      355 +  grid-column: 1 / -1;                                        
+      356 +  color: var(--color-text-secondary);                         
+      357 +  font-size: 0.875rem;                                        
+      358 +}                                                             
+      359 +                                                              
+      360 +.item-form-actions {                                          
+      361 +  display: flex;                                              
+      362 +  justify-content: flex-end;                                  
+      363 +  gap: 0.75rem;                                               
+      364 +  padding-block-start: 0.5rem;                                
+      365 +}                                                             
+      366 +                                                              
+      367  .wishlist-empty .wishlist-empty-title {
+      368    color: var(--color-text-primary);
+      369    font-weight: 600;
+⏺ Update(src/index.css)
+  ⎿  Added 16 lines
+      473      justify-content: center;
+      474      min-width: 2.75rem;
+      475    }
+      476 +                                                              
+      477 +  .wishlist-header > button {                                 
+      478 +    width: 100%;                                              
+      479 +  }                                                           
+      480 +                                                              
+      481 +  .item-form-row {                                            
+      482 +    grid-template-columns: minmax(0, 1fr);                    
+      483 +  }                                                           
+      484 +                                                              
+      485 +  .item-form-actions {                                        
+      486 +    flex-direction: column-reverse;                           
+      487 +  }                                                           
+      488 +                                                              
+      489 +  .item-form-actions > button {                               
+      490 +    width: 100%;                                              
+      491 +  }                                                           
+      492  }
+
+  Ran 1 shell command · 1 failed (ctrl+o to expand)
+
+⏺ The date and price formatters are moving into a small itemFormat.js, since the
+  linter's fast-refresh rule rejects components that also export plain
+  functions. Next I'll check where focus lands when the form opens. · summary
+
+⏺ Write(src/features/items/itemFormat.js)
+  ⎿  Wrote 24 lines to src/features/items/itemFormat.js
+       1 const priceFormat = new Intl.NumberFormat('en-US', { style: 'cur
+         rency', currency: 'USD' })
+       2 const wholeDollarFormat = new Intl.NumberFormat('en-US', {
+       3   style: 'currency',
+       4   currency: 'USD',
+       5   maximumFractionDigits: 0,
+       6 })
+       7 
+       8 // 0 -> "Free", 4500 -> "$45", 1999 -> "$19.99", 125000 -> "$1,2
+         50"
+     … +16 lines (ctrl+o to expand)
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Update(src/features/items/ItemCard.jsx)
+  ⎿  Added 1 line, removed 23 lines
+       3  import Pencil from 'lucide-react/icons/pencil'
+       4  import Trash2 from 'lucide-react/icons/trash-2'
+       5  import { useState } from 'react'
+       6 +import { formatAddedDate, formatPrice } from './itemFormat.js' 
+       7 
+       7 -const priceFormat = new Intl.NumberFormat('en-US', { style: 'cu
+         -rrency', currency: 'USD' })                                    
+       8 -const wholeDollarFormat = new Intl.NumberFormat('en-US', {     
+       9 -  style: 'currency',                                           
+      10 -  currency: 'USD',                                             
+      11 -  maximumFractionDigits: 0,                                    
+      12 -})                                                             
+      13 -                                                               
+      14 -export function formatPrice(priceCents) {                      
+      15 -  if (priceCents === 0) return 'Free'                          
+      16 -  const dollars = priceCents / 100                             
+      17 -  return priceCents % 100 === 0 ? wholeDollarFormat.format(doll
+         -ars) : priceFormat.format(dollars)                             
+      18 -}                                                              
+      19 -                                                               
+      20 -export function formatAddedDate(createdAt) {                   
+      21 -  const date = new Date(createdAt)                             
+      22 -  const isThisYear = date.getFullYear() === new Date().getFullY
+         -ear()                                                          
+      23 -  return date.toLocaleDateString('en-US', {                    
+      24 -    month: 'short',                                            
+      25 -    day: 'numeric',                                            
+      26 -    year: isThisYear ? undefined : 'numeric',                  
+      27 -  })                                                           
+      28 -}                                                              
+      29 -                                                               
+       8  function getHostname(link) {
+       9    return new URL(link).hostname.replace(/^www\./, '')
+      10  }
+
+⏺ Update(src/features/items/ItemForm.jsx)
+  ⎿  Added 2 lines, removed 2 lines
+       6  import { Selector } from '@astryxdesign/core/Selector'
+       7  import { TextInput } from '@astryxdesign/core/TextInput'
+       8  import { useState } from 'react'
+       9 -import { formatAddedDate } from './ItemCard.jsx'               
+       9 +import { formatAddedDate } from './itemFormat.js'              
+      10 
+      11  // Keep in sync with CATEGORIES in backend/src/features/items/i
+          tems.routes.js.
+      12 -export const CATEGORIES = ['Clothes', 'Shoes & bags', 'Beauty',
+         - 'Tech', 'Home', 'Books & media', 'Other']                     
+      12 +const CATEGORIES = ['Clothes', 'Shoes & bags', 'Beauty', 'Tech'
+         +, 'Home', 'Books & media', 'Other']                            
+      13 
+      14  const MAX_PRICE_CENTS = 10_000_000
+      15 
+
+  Read 3 files, ran 1 shell command (ctrl+o to expand)
+
+⏺ Update(src/index.css)
+  ⎿  Added 10 lines, removed 4 lines
+      336  }
+      337 
+      338  .item-form-image {
+      339 -  display: grid;                                              
+      340 -  grid-template-columns: minmax(0, 1fr) auto;                 
+      341 -  align-items: end;                                           
+      342 -  gap: 1rem;                                                  
+      339 +  display: flex;                                              
+      340 +  flex-wrap: wrap;                                            
+      341 +  align-items: flex-end;                                      
+      342 +  gap: 0.75rem 1rem;                                          
+      343  }
+      344 
+      345 +.item-form-image > :first-child {                             
+      346 +  flex: 1;                                                    
+      347 +  min-width: 0;                                               
+      348 +}                                                             
+      349 +                                                              
+      350  .item-form-preview {
+      351 +  flex: none;                                                 
+      352    width: 4.5rem;
+      353    height: 4.5rem;
+      354    border: 1px solid var(--color-border);
+
+⏺ Update(src/index.css)
+  ⎿  Added 1 line, removed 1 line
+      358  }
+      359 
+      360  .item-form-hint {
+      361 -  grid-column: 1 / -1;                                        
+      361 +  flex-basis: 100%;                                           
+      362    color: var(--color-text-secondary);
+      363    font-size: 0.875rem;
+      364  }
+
+⏺ Update(src/features/items/ItemForm.jsx)
+  ⎿  Removed 1 line
+      147          <TextInput
+      148            label="Name"
+      149            htmlName="name"
+      150 -          placeholder="Linen shirt"                           
+      150            maxLength={120}
+      151            width="100%"
+      152            size="lg"
+
+⏺ Update(~/cs409/savings-wishlist/PLAN.md)
+  ⎿  Added 10 lines
+      186  ## Plan changes
+      187 
+      188  (Changes made while building are listed here with the reason.)
+      189 +                                                              
+      190 +- Step 2: Added `findSessionUser` to `session.js`. `/me` and `
+          +requireAuth` need the same query, so it lives in one place.   
+      191 +- Step 5: Item names use the body font, not the serif. Two ser
+          +if lines (name and price) competed; now the price stands out. 
+      192 +- Step 5: Icon buttons get a CSS class for a 44px size. Astryx
+          + `lg` is only 36px.                                           
+      193 +- Step 6: Price uses `TextInput` with a decimal keyboard, not 
+          +`NumberInput`. `NumberInput` only updates on blur, which made 
+          +submit checks harder. Parsing a string is simpler and also acc
+          +epts "$1,250".                                                
+      194 +- Step 6: Added `features/items/itemFormat.js` for `formatPric
+          +e` and `formatAddedDate`. The lint rule for fast refresh does 
+          +not allow component files to export plain functions, and both 
+          +the card and the form need the date format.                   
+      195 +- Step 6: When the form opens, focus goes to the dialog title,
+          + not Name. Astryx does this so screen readers hear the title f
+          +irst. Name is one Tab away.                                   
+      196 +- Step 6: The empty state has no second Add button. The header
+          + Add item button sits right above it, and two identical button
+          +s on one screen add noise.                                    
+      197 +- Step 6: Removed the "Linen shirt" placeholder from Name. In 
+          +the screenshot it looked like a filled-in value.              
+      198 +- Step 6: The link `https://` is added when saving, not on blu
+          +r. Astryx `TextInput` has no blur callback.                   
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Step 6 is done: the item form with validation, price and link handling, the
+  image preview, discard confirmation and the save-failure banner is built and
+  checked on desktop and mobile. Step 7 (editing) is next. · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Focus is lost when the form closes because it's removed rather than closed, so
+  I'll move it back to the opening button in an effect in HomePage. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Step 7 is done: the edit button reopens the form prefilled, saving updates the
+  card in place, and focus returns to the button after closing, which I've
+  noted in PLAN.md. I checked those behaviours with Playwright and, as a final
+  test, you can edit an item, change its category, save, then press Esc on a
+  fresh edit to confirm it closes without asking. · summary
+
+⏺ Update(~/cs409/savings-wishlist/PLAN.md)
+  ⎿  Added 1 line
+      196  - Step 6: The empty state has no second Add button. The header
+            Add item button sits right above it, and two identical button
+           s on one screen add noise.
+      197  - Step 6: Removed the "Linen shirt" placeholder from Name. In
+           the screenshot it looked like a filled-in value.
+      198  - Step 6: The link `https://` is added when saving, not on blu
+           r. Astryx `TextInput` has no blur callback.
+      199 +- Step 7: `HomePage` remembers which button opened the form an
+          +d focuses it again when the form closes. The form is removed f
+          +rom the page when closed, so Astryx can't return focus by itse
+          +lf.                                                           
+
+  Ran 2 shell commands · 1 failed (ctrl+o to expand)
+
+⏺ Undo works: the item came back in its old spot, and no delete was sent. The
+  test failed only because earlier test runs created duplicate items, so I'll
+  pick the first match.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Step 8 is done: deleting a card now removes it at once with an Undo option for
+  6 seconds, and Playwright confirmed undo, the delayed delete, and error
+  recovery. One known gap remains, keyboard focus is lost when a card is
+  deleted, which I'll fix in step 10; moving on to filter and sort now. 
+  · summary
+
+⏺ Write(src/features/items/categories.js)
+  ⎿  Wrote 2 lines to src/features/items/categories.js
+      1 // Keep in sync with CATEGORIES in backend/src/features/items/ite
+        ms.routes.js.
+      2 export const CATEGORIES = ['Clothes', 'Shoes & bags', 'Beauty', '
+        Tech', 'Home', 'Books & media', 'Other']
+
+⏺ Update(src/features/items/ItemForm.jsx)
+  ⎿  Added 1 line, removed 3 lines
+       6  import { Selector } from '@astryxdesign/core/Selector'
+       7  import { TextInput } from '@astryxdesign/core/TextInput'
+       8  import { useState } from 'react'
+       9 +import { CATEGORIES } from './categories.js'                   
+      10  import { formatAddedDate } from './itemFormat.js'
+      11 
+      11 -// Keep in sync with CATEGORIES in backend/src/features/items/i
+         -tems.routes.js.                                                
+      12 -const CATEGORIES = ['Clothes', 'Shoes & bags', 'Beauty', 'Tech'
+         -, 'Home', 'Books & media', 'Other']                            
+      13 -                                                               
+      12  const MAX_PRICE_CENTS = 10_000_000
+      13 
+      14  function toFormValues(item) {
+
+⏺ Write(src/features/items/ItemToolbar.jsx)
+  ⎿  Wrote 51 lines to src/features/items/ItemToolbar.jsx
+      1 import { Selector } from '@astryxdesign/core/Selector'
+      2 
+      3 function CategoryTab({ label, count, isActive, onSelect }) {
+      4   return (
+      5     <button type="button" className="category-tab" aria-pressed={
+        isActive} onClick={onSelect}>
+      6       {label} <span className="category-tab-count">{count}</span>
+      7     </button>
+      8   )
+      9 }
+     … +42 lines (ctrl+o to expand)
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Update(src/index.css)  ⎿  Added 64 lines, removed 2 lines
+      181    justify-self: start;
+      182  }
+      183 
+      184 +.visually-hidden {                                            
+      185 +  position: absolute;                                         
+      186 +  width: 1px;                                                 
+      187 +  height: 1px;                                                
+      188 +  overflow: hidden;                                           
+      189 +  clip-path: inset(50%);                                      
+      190 +  white-space: nowrap;                                        
+      191 +}                                                             
+      192 +                                                              
+      193 +.item-toolbar {                                               
+      194 +  display: flex;                                              
+      195 +  flex-wrap: wrap;                                            
+      196 +  align-items: center;                                        
+      197 +  justify-content: space-between;                             
+      198 +  gap: 0.5rem 1.5rem;                                         
+      199 +  padding-block: 0.5rem;                                      
+      200 +  border-block: 1px solid var(--color-accent) 1px solid var(--
+          +color-border);                                                
+      201 +  border-block-start: 1px solid var(--color-accent);          
+      202 +  border-block-end: 1px solid var(--color-border);            
+      203 +}                                                             
+      204 +                                                              
+      205 +.category-tabs {                                              
+      206 +  display: flex;                                              
+      207 +  flex-wrap: wrap;                                            
+      208 +  gap: 0.25rem;                                               
+      209 +}                                                             
+      210 +                                                              
+      211 +.category-tab {                                               
+      212 +  display: inline-flex;                                       
+      213 +  align-items: center;                                        
+      214 +  gap: 0.375rem;                                              
+      215 +  min-height: 2.75rem;                                        
+      216 +  padding-inline: 0.625rem;                                   
+      217 +  border: 0;                                                  
+      218 +  border-block: 1px solid transparent;                        
+      219 +  background: none;                                           
+      220 +  color: var(--color-text-secondary);                         
+      221 +  font: inherit;                                              
+      222 +  font-weight: 600;                                           
+      223 +  white-space: nowrap;                                        
+      224 +  cursor: pointer;                                            
+      225 +}                                                             
+      226 +                                                              
+      227 +.category-tab:hover,                                          
+      228 +.category-tab[aria-pressed='true'] {                          
+      229 +  color: var(--color-text-accent);                            
+      230 +}                                                             
+      231 +                                                              
+      232 +.category-tab[aria-pressed='true'] {                          
+      233 +  border-block-end-color: var(--color-accent);                
+      234 +  background: var(--color-butter);                            
+      235 +}                                                             
+      236 +                                                              
+      237 +.category-tab:focus-visible {                                 
+      238 +  outline: 2px solid var(--color-accent);                     
+      239 +  outline-offset: 2px;                                        
+      240 +}                                                             
+      241 +                                                              
+      242 +.category-tab-count {                                         
+      243 +  font-size: 0.8125rem;                                       
+      244 +  font-weight: 400;                                           
+      245 +}                                                             
+      246 +                                                              
+      247  .item-grid {
+      248    display: grid;
+      249    grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr
+           ));
+      250    gap: 2.25rem 1.5rem;
+      251    margin: 0;
+      189 -  padding: 1.5rem 0 0;                                        
+      190 -  border-block-start: 1px solid var(--color-accent);          
+      252 +  padding: 1.75rem 0 0;                                       
+      253    list-style: none;
+      254  }
+      255 
+
+⏺ Oops, I left a broken border-block line in that rule. Fixing it, then adding
+  the mobile styles.
+
+⏺ Update(src/index.css)
+  ⎿  Removed 1 line
+      197    justify-content: space-between;
+      198    gap: 0.5rem 1.5rem;
+      199    padding-block: 0.5rem;
+      200 -  border-block: 1px solid var(--color-accent) 1px solid var(--
+          -color-border);                                                
+      200    border-block-start: 1px solid var(--color-accent);
+      201    border-block-end: 1px solid var(--color-border);
+      202  }
+
+⏺ Update(src/index.css)
+  ⎿  Added 7 lines
+      545      width: 100%;
+      546    }
+      547 
+      548 +  .category-tabs {                                            
+      549 +    flex-wrap: nowrap;                                        
+      550 +    width: 100%;                                              
+      551 +    overflow-x: auto;                                         
+      552 +    scrollbar-width: none;                                    
+      553 +  }                                                           
+      554 +                                                              
+      555    .item-form-row {
+      556      grid-template-columns: minmax(0, 1fr);
+      557    }
+
+  Ran 1 shell command · 1 failed (ctrl+o to expand)
+
+⏺ Update(src/features/home/HomePage.jsx)
+  ⎿  Added 3 lines, removed 2 lines
+      126    const visibleItems = items
+      127      .filter((item) => activeCategory === 'All' || item.categor
+           y === activeCategory)
+      128      .sort(compare)
+      129 +  const itemWord = visibleItems.length === 1 ? 'item' : 'items
+          +'                                                             
+      130    const filterMessage = activeCategory === 'All'
+      130 -    ? `Showing all ${visibleItems.length} items.`             
+      131 -    : `Showing ${visibleItems.length} ${activeCategory} items.
+          -`                                                             
+      131 +    ? `Showing all ${visibleItems.length} ${itemWord}.`       
+      132 +    : `Showing ${visibleItems.length} ${activeCategory} ${item
+          +Word}.`                                                       
+      133 
+      134    let content
+      135    if (loadState === 'loading') {
+
+  Read 2 files, ran 2 shell commands (ctrl+o to expand)
+
+⏺ Step 9 is done: category tabs, sorting, and filtering now run in the browser,
+  and I checked them with Playwright on desktop and mobile. I'm handing you a
+  test to run next: pick a category, change the sort, then delete the last item
+  in that category. · summary
+
+⏺ Update(~/cs409/savings-wishlist/PLAN.md)
+  ⎿  Added 2 lines
+      196  - Step 6: The empty state has no second Add button. The header
+            Add item button sits right above it, and two identical button
+           s on one screen add noise.
+      197  - Step 6: Removed the "Linen shirt" placeholder from Name. In
+           the screenshot it looked like a filled-in value.
+      198  - Step 6: The link `https://` is added when saving, not on blu
+           r. Astryx `TextInput` has no blur callback.
+      199 +- Step 9: Added `features/items/ItemToolbar.jsx` (category tab
+          +s and sort) so `HomePage` stays readable, and `features/items/
+          +categories.js` because the form and the tabs both need the cat
+          +egory list.                                                   
+      200 +- Step 9: Category tabs are plain buttons styled like the nav 
+          +links, not an Astryx component, so they match the navbar.     
+      201  - Step 7: `HomePage` remembers which button opened the form an
+           d focuses it again when the form closes. The form is removed f
+           rom the page when closed, so Astryx can't return focus by itse
+           lf.
+
+⏺ Step 10: first, focus after a delete.
+
+⏺ Update(src/features/home/HomePage.jsx)
+  ⎿  Added 7 lines
+      73 
+      74    // The item disappears right away. The real delete waits unti
+          l the undo toast is gone.
+      75    function deleteWithUndo(item) {
+      76 +    // The delete button is about to disappear, so move keyboar
+         +d focus to the next card                                       
+      77 +    // (or the previous one, or Add item when it was the last c
+         +ard).                                                          
+      78 +    const card = document.activeElement?.closest('.item-grid > 
+         +li')                                                           
+      79 +    const neighbor = card?.nextElementSibling ?? card?.previous
+         +ElementSibling                                                 
+      80 +    const nextFocus = neighbor?.querySelector('a, button') ?? d
+         +ocument.querySelector('.wishlist-header button')               
+      81 +    nextFocus?.focus()                                         
+      82 +                                                               
+      83      setItems((current) => current.filter((other) => other.id !=
+          = item.id))
+      84      let isUndone = false
+      85 
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Every text color pair clears WCAG AA, with the lowest at 5.81:1; the tan image
+  frame is decorative, so its 1.52:1 doesn't count. Next I'm checking keyboard
+  navigation, focus after delete, and reduced motion. · summary
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Update(~/cs409/savings-wishlist/PLAN.md)
+  ⎿  Added 6 lines
+      199  - Step 9: Added `features/items/ItemToolbar.jsx` (category tab
+           s and sort) so `HomePage` stays readable, and `features/items/
+           categories.js` because the form and the tabs both need the cat
+           egory list.
+      200  - Step 9: Category tabs are plain buttons styled like the nav
+           links, not an Astryx component, so they match the navbar.
+      201  - Step 7: `HomePage` remembers which button opened the form an
+           d focuses it again when the form closes. The form is removed f
+           rom the page when closed, so Astryx can't return focus by itse
+           lf.
+      202 +- Step 10: Deleting a card moves keyboard focus to the next ca
+          +rd (or the previous one, or Add item). Without this, focus was
+          + lost when the delete button disappeared.                     
+      203 +                                                              
+      204 +## Status                                                     
+      205 +                                                              
+      206 +All 10 steps are built. Checked with Playwright in headless Ch
+          +rome at 1280px and 375px.                                     
+      207 +Not yet checked: a real phone, Safari, and a screen reader.   
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I've built the whole plan. PLAN.md is saved in the repo root and lists each
+  change I made to the plan along the way, with the reason. Lint passes and the
+  frontend builds. Nothing is committed.
+
+  Step 10 done:
+  - Focus after delete: deleting a card used to leave keyboard focus nowhere. It
+    now moves to the next card, or the previous one, or Add item if it was the
+    last card.
+  - Contrast: every text color pair passes WCAG AA. The lowest is 5.81:1, for
+    the tab count on butter yellow.
+  - Keyboard: the Tab order is nav → Add item → category tabs → sort → each
+    card's store link, edit and delete. The focus outline is visible, and Enter
+    submits the form.
+  - Reduced motion: with it turned on, the save glow ends almost immediately.
+
+  What you need to do:
+  - Restart the backend (npm start in backend). Something is running on port
+    3000 now, and it only has the new item routes if you started it after
+    step 3.
+  - Test data: your local database has some test users (step2-…, items-a-…,
+    items-b-…, demo-…@example.com) and their items. Delete them if you want a
+    clean database.
+  - Not checked: a real phone, Safari, and a screen reader.
+
+  For your write-up and video:
+  - Heuristic evaluation: there's no feedback yet. Have someone try the feature
+    for 10 minutes, fix one or two issues, and keep screenshots from before and
+    after. That gives you the required revision.
+  - Two likely findings to watch for:
+    - On mobile, the category row scrolls sideways, but nothing hints that it
+      does.
+    - When the form opens, focus goes to its title, so you press Tab once to
+      reach Name.
+
+  Changed files:
+  - Backend:
+    - new: items.sql, init-items.js, session.js, features/items/items.routes.js
+    - updated: app.js, auth.routes.js, package.json
+  - Frontend:
+    - new: features/items/ (itemsApi.js, ItemCard.jsx, ItemForm.jsx,
+      ItemToolbar.jsx, itemFormat.js, categories.js)
+    - updated: HomePage.jsx, Navbar.jsx, main.jsx, index.css
+  - Docs: README.md, PLAN.md
+  - frontend/package-lock.json already had changes before I started. I didn't
+    touch it.
+
+  Do you want me to commit this? If so, tell me whether to make one commit or
+  one per step. I won't push without asking.
+
+✻ Sautéed for 11m 57s · done 3:33 PM
+
+❯ Read design.md. Then update the toasts, forms, and all popups (modals,        
+  confirm                                                                       
+  dialogs, dropdowns) so they match the design it describes: colors, fonts,     
+  spacing, borders, corner radius, shadows, buttons, and states (hover, focus,  
+  disabled, error).                                                             
+                                                                                
+  - Find every toast, form, and popup in the frontend first and list them.      
+  - Reuse the styles and components that already match design.md. Do not add    
+  new                                                                           
+    UI libraries.                                                               
+  - Make sure they look right on mobile (around 375px wide).                    
+  - Keep the code simple and readable. Only change styling unless something is  
+    broken.                                                                     
+  - When done, list what you changed and anything in design.md you could not    
+    match.                                                                      
+
+  Read 1 file, ran 5 shell commands (ctrl+o to expand)
+
+⏺ Quick update: I found every toast, form and popup, and read how Astryx lets
+  each one be restyled. Now I'm taking "before" screenshots of each so I can
+  compare after the changes.
+
+  Read 2 files, ran 1 shell command (ctrl+o to expand)
+
+⏺ The test ran into something that could be a real bug. After a failed save,
+  pressing Esc didn't show the "Discard this item?" prompt. I'll check that
+  before restyling anything.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The Esc behavior was correct, not a bug: the second Esc closed the discard
+  prompt as intended, and the test just failed to open the category menu. I'm
+  fixing the test script next. · summary
+
+  Read 2 files, ran 3 shell commands (ctrl+o to expand)
+
+⏺ Toasts, tooltips, the dialog backdrop, menu highlights and secondary buttons
+  still use default Astryx colors in the "before" screenshots, while forms,
+  serif titles and focus rings already match. I'm checking which theme variables
+  control those colors next. · summary
+
+  Searched for 1 pattern, ran 4 shell commands (ctrl+o to expand)
+
+⏺ Most of the colors come from theme variables in index.css, so most fixes are a
+  few variable changes plus a couple of small class rules. · summary
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Update(src/index.css)
+  ⎿  Added 23 lines
+      16    --color-text-error: var(--color-error);
+      17    --color-error-muted: #fbe8e4;
+      18    --color-on-error-muted: #831822;
+      19 +  --color-border-error: var(--color-error);                    
+      20 +  --color-text-disabled: #8f8779;                              
+      21 +  --color-icon-disabled: #8f8779;                              
+      22 +                                                               
+      23 +  /* Toasts and tooltips: warm ink instead of the library's blu
+         +e-black. */                                                    
+      24 +  --color-background-inverted: var(--color-text-primary);      
+      25 +  --color-background-error-inverted: var(--color-error);       
+      26 +                                                               
+      27 +  /* Secondary buttons, menu rows, and hover/pressed states: wa
+         +rm tan tints, not grey. */                                     
+      28 +  --color-neutral: rgb(132 123 104 / 16%);                     
+      29 +  --color-overlay-hover: rgb(132 123 104 / 12%);               
+      30 +  --color-overlay-pressed: rgb(132 123 104 / 22%);             
+      31 +                                                               
+      32 +  /* Dialog backdrop and shadows: soft warm ink. */            
+      33 +  --color-overlay: rgb(37 38 32 / 45%);                        
+      34 +  --color-shadow: rgb(37 38 32 / 12%);                         
+      35 +  --shadow-low: 0 1px 2px rgb(37 38 32 / 6%), 0 4px 10px rgb(37
+         + 38 32 / 8%);                                                  
+      36 +  --shadow-med: 0 2px 4px rgb(37 38 32 / 6%), 0 8px 20px rgb(37
+         + 38 32 / 10%);                                                 
+      37 +  --shadow-high: 0 4px 8px rgb(37 38 32 / 8%), 0 16px 32px rgb(
+         +37 38 32 / 14%);                                               
+      38 +  --shadow-inset-hover: inset 0 0 0 2px rgb(25 59 187 / 30%);  
+      39 +  --shadow-inset-selected: inset 0 0 0 2px rgb(25 59 187 / 50%)
+         +;                                                              
+      40 +  --shadow-inset-error: inset 0 0 0 2px rgb(168 32 43 / 30%);  
+      41 +                                                               
+      42    --font-family-heading: Georgia, 'Times New Roman', serif;
+      43    --radius-element: 0.25rem;
+      44    --radius-container: 0.375rem;
+
+⏺ Update(src/index.css)
+  ⎿  Added 18 lines
+      403    }
+      404  }
+      405 
+      406 +/* Popups: dialogs get the same cobalt rule under the title as
+          + page headers.                                                
+      407 +   Menus get a thin tan edge so they read as paper on the crea
+          +m page. */                                                    
+      408 +.astryx-dialog-header {                                       
+      409 +  border-block-end: 1px solid var(--color-accent);            
+      410 +}                                                             
+      411 +                                                              
+      412 +.astryx-selector-popup,                                       
+      413 +.astryx-dropdown-menu {                                       
+      414 +  border: 1px solid var(--color-border);                      
+      415 +}                                                             
+      416 +                                                              
+      417 +/* Undo is the one action in a toast, so it gets the butter ac
+          +cent. */                                                      
+      418 +.toast-undo.astryx-button {                                   
+      419 +  color: var(--color-butter);                                 
+      420 +  text-decoration: underline;                                 
+      421 +  text-underline-offset: 0.15em;                              
+      422 +}                                                             
+      423 +                                                              
+      424  .item-form {
+      425    display: grid;
+      426    gap: 1.25rem;
+⏺ Bash(cd /Users/jchung/cs409/savings-wishlist/frontend && python3 - <<'EOF'
+      p='src/features/home/HomePage.jsx'; s=open(p).read()…)
+  ⎿  > eslint .
+
+     sheets
+  ⎿  Shell cwd was reset to /Users/jchung/cs409
+  ⎿  Updated src/features/home/HomePage.jsx +1
+      90          <Button
+      91            label="Undo"
+      92            variant="ghost"
+      93 +          className="toast-undo"                               
+      94            onClick={() => {
+      95              isUndone = true
+      96              restoreItem(item)
+  ⎿  (timeout 2m)
+
+  Read 3 files, ran 2 shell commands (ctrl+o to expand)
+
+⏺ I updated the toasts, menus, dialogs and tooltips so they use the app's colors
+  instead of Astryx's defaults. The forms already matched DESIGN.md, so I left
+  them alone. Almost everything is in frontend/src/index.css; the only other
+  edit is a class name on the Undo button. I compared before/after screenshots
+  of every popup and form at 1280px and 375px.
+
+  Everything I found
+
+  ┌────────────┬──────────────────────────────┬────────────────────────────┐
+  │    Type    │            Where             │     Before this change     │
+  ├────────────┼──────────────────────────────┼────────────────────────────┤
+  │            │ "Added to your wishlist.",   │                            │
+  │ Toasts     │ "Changes saved.", "Deleted   │ ❌ Cool blue-black and     │
+  │            │ '…'." + Undo, "Couldn't      │ bright library red         │
+  │            │ delete that."                │                            │
+  ├────────────┼──────────────────────────────┼────────────────────────────┤
+  │            │ Add/edit item form (full     │ ⚠️ Serif title was right,  │
+  │ Dialog     │ screen on mobile)            │ but the backdrop was cool  │
+  │            │                              │ grey                       │
+  ├────────────┼──────────────────────────────┼────────────────────────────┤
+  │ Confirm    │ "Discard this item?"         │ ⚠️ Same grey backdrop      │
+  │ dialog     │                              │                            │
+  ├────────────┼──────────────────────────────┼────────────────────────────┤
+  │ Dropdowns  │ Sort menu, Category menu,    │ ❌ Grey hover rows, cool   │
+  │            │ Account menu                 │ grey shadow                │
+  ├────────────┼──────────────────────────────┼────────────────────────────┤
+  │ Tooltips   │ "Edit" and "Delete" on cards │ ❌ Blue-black              │
+  ├────────────┼──────────────────────────────┼────────────────────────────┤
+  │            │                              │ ✅ Already right: cream    │
+  │ Forms      │ Sign in/up, add/edit item    │ inputs, warm borders,      │
+  │            │                              │ cobalt focus ring, palette │
+  │            │                              │  error colors              │
+  ├────────────┼──────────────────────────────┼────────────────────────────┤
+  │ Inline     │ Banners in the forms, the    │ ✅ Already right           │
+  │ errors     │ load error                   │                            │
+  ├────────────┼──────────────────────────────┼────────────────────────────┤
+  │ Secondary  │ Cancel, the sort trigger     │ ❌ Grey fill               │
+  │ buttons    │                              │                            │
+  └────────────┴──────────────────────────────┴────────────────────────────┘
+
+  What I changed
+
+  1. Toasts and tooltips: warm ink #252620 instead of blue-black. The error
+     toast uses our palette red #a8202b.
+  2. Undo in the toast: butter yellow and underlined, so the toast's one action
+     stands out. It's the className="toast-undo" in HomePage.jsx.
+  3. Dialog backdrop and shadows: a softer, warm ink tint and lighter shadows,
+     instead of grey-black. DESIGN.md §4 warns against heavy shadows.
+  4. Menu rows and secondary buttons: hover, pressed and selected states are
+     warm tan tints instead of grey.
+  5. Dialog titles: a thin cobalt line under the title. This matches the cobalt
+     line under page titles.
+  6. Menus: a thin tan border so they read as paper on the cream page.
+  7. Focus and error rings: in the few places Astryx used a bright blue, they
+     now use cobalt. The error ring uses our red.
+  8. Disabled text: a warm grey instead of a neutral grey.
+
+  New text colors pass WCAG AA. Cream text on the ink toast is 14.9:1, butter
+  Undo on ink is 12:1, and white on the error toast is 7.2:1. Lint passes and
+  the frontend builds.
+
+  What I couldn't match or check
+
+  - Disabled states: no control in the app is ever disabled, so I set the colors
+    but couldn't see them.
+  - Toast and field-error shapes: Astryx controls these. They use our colors,
+    but the layout stays Astryx's own. Changing it would mean custom toast
+    content, which is more than a styling change.
+  - Browsers: I only checked headless Chrome, not a real phone or Safari.
+  - Mobile menus: on a real touch screen, the category menu may appear as a
+    bottom sheet instead of a dropdown. Headless Chrome doesn't show that
+    version.
+
+  Nothing is committed yet. Do you want me to commit it?
+
+✻ Brewed for 5m 17s · done 3:39 PM
+
+❯ fix the toast colour to match the overall design                              
+
+⏺ Right now the toast is a dark ink bar, which nothing else in the app looks
+  like. I'll restyle it to match the app's own patterns:
+  - Normal toasts: butter yellow with a cobalt bottom line and ink text, like
+    the active nav link and the active category tab. Undo becomes a cobalt link.
+  - Error toast: the same pale pink with dark red text as the form error
+    banners.
+
+  First I'm checking how Astryx sets the toast's text color so the override is
+  reliable.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Astryx sets the toast's text color from a data-astryx-media attribute, so
+  overriding only the background could leave white text on yellow. I'm setting
+  the color variables on the toast itself and checking how Astryx handles it. 
+  · summary
+
+⏺ Update(src/index.css)
+  ⎿  Added 1 line, removed 2 lines
+      20    --color-text-disabled: #8f8779;
+      21    --color-icon-disabled: #8f8779;
+      22 
+      23 -  /* Toasts and tooltips: warm ink instead of the library's blu
+         -e-black. */                                                    
+      23 +  /* Tooltips: warm ink instead of the library's blue-black. */
+      24    --color-background-inverted: var(--color-text-primary);
+      25 -  --color-background-error-inverted: var(--color-error);       
+      25 
+      26    /* Secondary buttons, menu rows, and hover/pressed states: wa
+          rm tan tints, not grey. */
+      27    --color-neutral: rgb(132 123 104 / 16%);
+
+⏺ Update(src/index.css)
+  ⎿  Added 14 lines, removed 2 lines
+      413    border: 1px solid var(--color-border);
+      414  }
+      415 
+      416 -/* Undo is the one action in a toast, so it gets the butter ac
+          -cent. */                                                      
+      416 +/* Toasts look like the active nav link and category tab: butt
+          +er with a cobalt rule.                                        
+      417 +   Error toasts match the error banners in forms. */          
+      418 +.astryx-toast {                                               
+      419 +  --color-background-inverted: var(--color-butter);           
+      420 +  border-block-end: 2px solid var(--color-accent);            
+      421 +}                                                             
+      422 +                                                              
+      423 +.astryx-toast[data-type='error'] {                            
+      424 +  --color-background-error-inverted: var(--color-error-muted);
+      425 +  border-block-end-color: var(--color-error);                 
+      426 +}                                                             
+      427 +                                                              
+      428  .toast-undo.astryx-button {
+      418 -  color: var(--color-butter);                                 
+      429 +  color: var(--color-text-accent);                            
+      430 +  font-weight: 600;                                           
+      431    text-decoration: underline;
+      432    text-underline-offset: 0.15em;
+      433  }
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Astryx noticed the light background and switched to dark text by itself. Next
+  I'll screenshot all three toasts on desktop and mobile.
+
+  Read 1 file, ran 2 shell commands (ctrl+o to expand)
+
+⏺ The toasts now use the app's own colors instead of a dark ink bar. I checked
+  them in screenshots on desktop and at 375px.
+
+  - Normal toasts ("Added to your wishlist.", "Changes saved.", "Deleted '…'."):
+    butter yellow with a cobalt line along the bottom and dark text. This
+    matches the active nav link and the selected category tab.
+  - Undo: a bold, underlined cobalt link, so it reads as the one action in the
+    toast.
+  - Error toast ("Couldn't delete that. Try again."): pale pink with a red line
+    along the bottom, like the error banners in the forms.
+  - Contrast: dark text on butter is 14.8:1, cobalt Undo on butter is 6.9:1, and
+    dark text on pink is 16:1. All pass WCAG AA.
+  - Tooltips: they stay dark ink. They're short labels and need to stand out
+    against the cream page.
+
+  The change is in frontend/src/index.css: an .astryx-toast rule and a rule for
+  the error toast, plus the Undo style. Lint and build pass.
+
+  Two small differences from the rest of the app:
+  - The toast text is near-black #111111, set by Astryx, not our ink #252620.
+    You can't tell them apart on screen.
+  - When a toast sits over a card with a butter letter placeholder, the two
+    yellows touch. The cobalt line and soft shadow keep the toast distinct, but
+    it's worth a look on a real phone.
+
+  Nothing is committed yet.
+
+✻ Brewed for 1m 31s · done 3:42 PM
+
+❯ choose a different toast colour that is not butter yellow but still fits the  
+  design. also change the  add item form design to fit the overall design too   
+
+⏺ I'll go with cobalt for the toast. Cobalt with butter is the brand's main
+  color pair, and a cobalt toast won't blend into butter placeholders or the
+  cream page.
+
+  For the add/edit form, here's what I'll change:
+  - Title: styled like the page title: "Add an item", with the same italic and
+    butter underline as "My wishlist".
+  - Live preview card: a large preview built from the same styles as the
+    wishlist cards. It replaces the tiny image thumbnail, so you see the item as
+    it will look while you type.
+  - Optional details: Link and Image URL move into an "Optional details" section
+    with a small uppercase heading. This replaces the "· Optional" tag on each
+    field.
+  - Footer: a tan line above the buttons, and Cancel becomes a quieter text
+    button.
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Bash(cd /Users/jchung/cs409/savings-wishlist/frontend/src/features/items &&
+      python3 - <<'EOF'
+      p='ItemForm.jsx'; s=open(p).read()…)
+  ⎿  Updated src/features/items/ItemForm.jsx +109 -79
+       7  import { TextInput } from '@astryxdesign/core/TextInput'
+       8  import { useState } from 'react'
+       9  import { CATEGORIES } from './categories.js'
+      10 -import { formatAddedDate } from './itemFormat.js'              
+      10 +import { formatAddedDate, formatPrice } from './itemFormat.js' 
+      11 
+      12  const MAX_PRICE_CENTS = 10_000_000
+      13 
+     ...
+      66    }
+      67  }
+      68 
+      69 -function ImagePreview({ url }) {                               
+      70 -  const [hasFailed, setHasFailed] = useState(false)            
+      69 +// Shows the item the way its card will look, using the same ca
+         +rd styles.                                                     
+      70 +// Hidden from screen readers because it repeats what is in the
+         + fields.                                                       
+      71 +function ItemPreview({ values, imageUrl, onImageError }) {     
+      72 +  const name = values.name.trim()                              
+      73 +  const priceCents = readPriceCents(values.price)              
+      74 
+      72 -  if (hasFailed) {                                             
+      73 -    return <p className="item-form-hint">Couldn't load this ima
+         -ge. We'll show a placeholder instead.</p>                      
+      74 -  }                                                            
+      75 -  return <img className="item-form-preview" src={url} alt="Prev
+         -iew of the item image" onError={() => setHasFailed(true)} />   
+      75 +  return (                                                     
+      76 +    <div className="item-form-preview" aria-hidden="true">     
+      77 +      {imageUrl ? (                                            
+      78 +        <div className="item-image">                           
+      79 +          <img src={imageUrl} alt="" onError={onImageError} /> 
+      80 +        </div>                                                 
+      81 +      ) : (                                                    
+      82 +        <div className="item-image item-image-placeholder">{nam
+         +e.charAt(0).toUpperCase()}</div>                               
+      83 +      )}                                                       
+      84 +      <div className="item-form-preview-text">                 
+      85 +        <p className="item-name">{name || 'Your item'}</p>     
+      86 +        <p className="item-price">{priceCents === null ? '—' : 
+         +formatPrice(priceCents)}</p>                                   
+      87 +        <p className="item-meta">{values.category}</p>         
+      88 +      </div>                                                   
+      89 +    </div>                                                     
+      90 +  )                                                            
+      91  }
+     … +193 lines (ctrl+o to expand)
+
+⏺ Now the CSS. I'll replace the old form styles and change the toast.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Bash(python3 - <<'EOF'
+      p='index.css'; s=open(p).read()…)
+  ⎿  Updated src/index.css +79 -24
+      413    border: 1px solid var(--color-border);
+      414  }
+      415 
+      416 -/* Toasts look like the active nav link and category tab: butt
+          -er with a cobalt rule.                                        
+      416 +/* Toasts use the brand pair: cobalt with a butter rule and a 
+          +butter Undo link.                                             
+      417     Error toasts match the error banners in forms. */
+      418  .astryx-toast {
+      419 -  --color-background-inverted: var(--color-butter);           
+      420 -  border-block-end: 2px solid var(--color-accent);            
+      419 +  --color-background-inverted: var(--color-accent);           
+      420 +  border-block-end: 2px solid var(--color-butter);            
+      421  }
+      422 
+      423  .astryx-toast[data-type='error'] {
+     ...
+      426  }
+      427 
+      428  .toast-undo.astryx-button {
+      429 -  color: var(--color-text-accent);                            
+      429 +  color: var(--color-butter);                                 
+      430    font-weight: 600;
+      431    text-decoration: underline;
+      432    text-underline-offset: 0.15em;
+      433  }
+      434 
+      435 +/* Add/edit form: the title matches the page title, a live car
+          +d preview sits beside the fields. */                          
+      436 +.astryx-dialog-header-title-block h2 {                        
+      437 +  color: var(--color-text-accent);                            
+      438 +  font-size: 1.75rem;                                         
+      439 +  font-weight: 400;                                           
+      440 +  letter-spacing: -0.03em;                                    
+      441 +}                                                             
+      442 +                                                              
+      443 +.astryx-dialog-header-title-block em {                        
+      444 +  padding-inline-end: 0.08em;                                 
+      445 +  box-shadow: inset 0 -0.22em var(--color-butter);            
+      446 +}                                                             
+      447 +                                                              
+      448  .item-form {
+      449    display: grid;
+      450    gap: 1.25rem;
+     … +115 lines (ctrl+o to expand)
+
+  Read 3 files, ran 2 shell commands (ctrl+o to expand)
+
+⏺ The redesigned form and toasts look right on both desktop and mobile. I'm now
+  fixing stale error messages that persist after a field is corrected, and a
+  title underline that's shorter than the fields beneath it. · summary
+
+  Read 2 files, ran 3 shell commands (ctrl+o to expand)
+
+⏺ Toasts are now cobalt, and the add/edit form is restyled with a live preview
+  of the item's card. I checked both in screenshots at 1280px and 375px. Lint
+  and build pass.
+
+  Toast colour
+
+  - Normal toasts: cobalt with white text and a thin butter line along the
+    bottom. Cobalt and butter are the brand's main color pair, and cobalt
+    doesn't blend into the cream page or the butter letter placeholders.
+  - Undo: a bold, underlined butter link.
+  - Error toast: still the pale pink with a red line, like the error banners in
+    the forms.
+  - Contrast: white on cobalt is 8.8:1 and butter on cobalt is 6.9:1. Both pass
+    WCAG AA.
+
+  Add/edit form
+
+  - Title: "Add an item" and "Edit item" now match the "My wishlist" page title:
+    cobalt serif, with the italic word underlined in butter. A full-width
+    cobalt line sits under the title, like the line under page titles.
+  - Live preview: a card preview built from the same styles as the wishlist
+    cards. It shows the photo, or the letter placeholder when there isn't one,
+    plus the name, price and category as you type.
+    - Desktop: it sits on the left beside the fields. The dialog is now 760px
+      wide to fit it.
+    - Mobile: it becomes a compact row above the fields.
+    - It replaces the small image thumbnail. Screen readers skip it, because it
+      repeats what's in the fields.
+  - Optional details: Link and Image URL are grouped under a small uppercase
+    "Optional details" heading, styled like "WISHLIST" in the logo. This
+    replaces the "· Optional" tag on each field.
+  - Footer: a tan line above the buttons. Cancel is now a quiet text button, so
+    Add to wishlist is the one clear action.
+  - Fix I noticed while testing: error messages stayed on fields after you fixed
+    them. Typing in a field now clears its error.
+
+  Changed files: frontend/src/features/items/ItemForm.jsx and
+  frontend/src/index.css.
+
+  Not checked: a real phone and Safari.
+
+  Nothing is committed yet.
+
+✻ Sautéed for 2m 54s · done 3:47 PM
+
+❯ how are dates saved and formatted for each item added                         
+
+⏺ Postgres stamps the date when the item is created. The API sends it to the
+  browser as a UTC timestamp, and the browser shows it as a short local date
+  like "Dec 3".
+
+  Saving
+
+  The date lives in the created_at column (backend/src/db/items.sql:9):
+
+  created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP
+
+  - Set by the database, not the user. The INSERT in items.routes.js never lists
+    created_at, so Postgres fills in the current time. validateItem ignores any
+    createdAt the browser sends, so the date can't be set or faked from the
+    client.
+  - Never changes. The PUT route only updates name, price, link, image and
+    category, so editing keeps the original date.
+  - Stored in UTC. timestamptz saves an exact moment and returns it as UTC. Who
+    added the item, or from which timezone, doesn't matter.
+  - Undo keeps it too. Undo puts the item back from memory, and the real delete
+    is only sent once the toast closes. The row is never deleted and re-created,
+    so its date stays the same.
+
+  Sending
+
+  ITEM_COLUMNS in items.routes.js renames the column with created_at AS 
+  "createdAt". The pg driver turns it into a JavaScript Date, and res.json sends
+  it as an ISO string:
+
+  "createdAt": "2026-12-03T22:07:55.357Z"
+
+  Formatting
+
+  formatAddedDate in frontend/src/features/items/itemFormat.js turns that string
+  into a short label:
+
+  date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: isThisYear ? undefined : 'numeric',
+  })
+
+  - This year: "Dec 3". Other years: "Dec 3, 2025".
+  - Local time: it uses the viewer's timezone. Something added at 11pm in
+    Chicago is already the next day in UTC, but it still shows the Chicago date.
+
+  It appears in two places:
+  - Card: "Tech · Added Dec 3". It's hidden on phones to save space.
+  - Edit form: "Added Dec 3" under the "Edit item" title.
+
+  Sorting
+
+  "Newest first" and "Oldest first" compare createdAt (the newestFirst function
+  in HomePage.jsx). If two items share the same timestamp, the higher id (the
+  one added later) wins. The API also returns items newest first (ORDER BY 
+  created_at DESC, id DESC).
+
+✻ Cooked for 12s · done 3:50 PM
+
+※ recap: You're building the wishlist items feature (add, edit, delete, browse) for the CS409 final project; it's built and restyled, and I just explained how dates are saved and shown. Next: decide whether I should commit the uncommitted changes. (turn off recaps in /config)
+
+❯ fix the alignment of item card. right now if item name is really long it      
+  takes an extra line but the category of item and date added for an item with  
+  a shorter name will be misaligned                                             
+
+⏺ I'll keep two lines of space for every item name, so prices and the
+  category/date line start at the same height across a row. The category/date
+  line will also stay on one line, cut off with "…" if needed, so a longer
+  category like "Sports & outdoors" can't push things out of line either.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Update(src/index.css)  ⎿  Added 5 lines
+      327    line-clamp: 2;
+      328  }
+      329 
+      330 +/* Every card name takes two lines of space, so prices and met
+          +a lines line up across a row. */                              
+      331 +.item-card .item-name {                                       
+      332 +  min-height: 2.6em;                                          
+      333 +}                                                             
+      334 +                                                              
+      335  .item-price {
+      336    font-family: var(--font-family-heading);
+      337    font-size: 1.375rem;
+
+⏺ Update(src/index.css)
+  ⎿  Added 3 lines
+      340  }
+      341 
+      342  .item-meta {
+      343 +  overflow: hidden;                                           
+      344    color: var(--color-text-secondary);
+      345    font-size: 0.875rem;
+      346 +  text-overflow: ellipsis;                                    
+      347 +  white-space: nowrap;                                        
+      348  }
+      349 
+      350  .item-actions {
+
+⏺ Now I'll check it in the browser by measuring where each price and meta line
+  sits in every row.
+
+  Read 1 file, ran 2 shell commands (ctrl+o to expand)
+
+⏺ Prices, the category/date line and the action buttons now line up across every
+  row, whether a name takes one line or two. I checked by measuring each row in
+  the browser: everything lined up in all 2 rows on desktop and all 4 rows on
+  mobile (375px).
+
+  What changed (frontend/src/index.css only):
+  1. Item name: every card name now takes two lines of space. Long names are
+     still cut off after two lines with "…", so short names just leave a little
+     empty space below. This applies only to the wishlist cards, not the preview
+     in the add/edit form.
+  2. Category/date line: it always stays on one line and is cut off with "…" if
+     it's too long. This keeps a longer category, like your new "Sports &
+     outdoors", from wrapping on a narrow phone card and pushing the buttons
+     down.
+
+  Trade-off: a row where every name is short still keeps that empty second line,
+  as in the top row of my screenshot. If you'd rather each row only take extra
+  space when one of its names needs it, CSS subgrid can do that, but it takes a
+  bit more CSS.
+
+  Lint passes. Nothing is committed.
+
+✻ Crunched for 41s · done 4:03 PM
+
+❯ what is a better design choice                                                
+
+⏺ I'd switch to subgrid. It lines cards up within each row and only adds space
+  when a name in that row actually wraps.
+
+  The current fix leaves an empty line under every short name, even when no name
+  in the row wraps. In the screenshot's top row, the gap between "Test mobile"
+  and its price looks like something is missing rather than intentional space.
+  DESIGN.md asks for deliberate whitespace, and this reads more like a bug.
+
+  ┌────────────────────┬──────────┬─────────────┬──────────────────────────┐
+  │       Option       │  Lined   │ Empty space │         Downside         │
+  │                    │   up?    │             │                          │
+  ├────────────────────┼──────────┼─────────────┼──────────────────────────┤
+  │ Keep 2 lines for   │          │ Every short │                          │
+  │ every name         │ Yes      │  name gets  │ Looks like missing       │
+  │ (current)          │          │ an empty    │ content                  │
+  │                    │          │ line        │                          │
+  ├────────────────────┼──────────┼─────────────┼──────────────────────────┤
+  │                    │ Yes,     │ Only when a │                          │
+  │ Subgrid            │ within   │  name in    │ Rows can differ slightly │
+  │ (recommended)      │ each row │ that row    │  in height               │
+  │                    │          │ wraps       │                          │
+  ├────────────────────┼──────────┼─────────────┼──────────────────────────┤
+  │                    │          │             │ Names get very short on  │
+  │ Cut names to 1     │ Yes      │ None        │ phones (~165px cards),   │
+  │ line               │          │             │ which hurts recognizing  │
+  │                    │          │             │ items                    │
+  └────────────────────┴──────────┴─────────────┴──────────────────────────┘
+
+  Why subgrid fits best:
+  - Each row takes its height from its longest name, so prices, category/date
+    lines and buttons still line up.
+  - A row of short names stays compact.
+  - Mobile benefits most. In 2 narrow columns, names wrap often, and each pair
+    lines up only as much as it needs.
+  - It's still plain CSS. The grid tracks the card parts row by row, so no
+    JavaScript or measuring is needed.
+  - Browser support: Chrome, Edge, Safari and Firefox have supported it
+    since 2023. An older browser would just show unaligned cards, as before, so
+    nothing breaks.
+
+  It's a small change in index.css: each card spans the grid's rows with
+  grid-template-rows: subgrid, and the two-line minimum height comes out. Want
+  me to make the change?
+
+✻ Crunched for 15s · done 4:05 PM
+
+❯ ok let's test out that change. i agree how the extra line for items with      
+  shorter names feels a bt off                                                  
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Bash(python3 - <<'EOF'
+      p='index.css'; s=open(p).read()…)
+  ⎿  294:  margin-block-start: 0.25rem;
+     358:  margin-block-start: 0.25rem;
+  ⎿  Updated src/index.css +19 -11
+      268  .item-grid {
+      269    display: grid;
+      270    grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr
+           ));
+      271 -  gap: 2.25rem 1.5rem;                                        
+      271 +  gap: 0 1.5rem;                                              
+      272    margin: 0;
+      273    padding: 1.75rem 0 0;
+      274    list-style: none;
+      275  }
+      276 
+      277 -.item-grid > li {                                             
+      277 +/* Each card spans 5 grid rows (image, name, price, meta, acti
+          +ons) and shares them with                                     
+      278 +   the other cards in its row through subgrid. A long name mak
+          +es its row's name track                                       
+      279 +   taller, so prices, meta lines and actions stay lined up wit
+          +hout wasting space. */                                        
+      280 +.item-grid > li,                                              
+      281 +.item-card {                                                  
+      282 +  display: grid;                                              
+      283 +  grid-row: span 5;                                           
+      284 +  grid-template-rows: subgrid;                                
+      285    min-width: 0;
+      286  }
+      287 
+      288  .item-card {
+      282 -  display: grid;                                              
+      289    grid-template-columns: minmax(0, 1fr);
+      284 -  align-content: start;                                       
+      285 -  gap: 0.25rem;                                               
+      290 +  padding-block-end: 2.25rem;                                 
+      291 +}                                                             
+      292 +                                                              
+      293 +.item-card > * + * {                                          
+      294 +  margin-block-start: 0.25rem;                                
+      295  }
+      296 
+      297  .item-image {
+     ...
+      336    line-clamp: 2;
+      337  }
+      338 
+      330 -/* Every card name takes two lines of space, so prices and met
+          -a lines line up across a row. */                              
+      331 -.item-card .item-name {                                       
+     … +18 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Bash(python3 - <<'EOF'
+      p='index.css'; s=open(p).read()…)
+  ⎿  354:.item-card > .item-actions {
+     376:.item-actions .item-action-button {
+  ⎿  Updated src/index.css +2 -2
+      351    white-space: nowrap;
+      352  }
+      353 
+      354 -.item-actions {                                               
+      354 +.item-card > .item-actions {                                  
+      355    display: flex;
+      356    align-items: center;
+      357    gap: 0.125rem;
+      358 -  margin-block-start: 0.25rem;                                
+      358 +  margin-block-start: 0.5rem;                                 
+      359  }
+      360 
+      361  .item-store-link {
+
+⏺ Now I'll test it. My test data has one row of only short names and one row
+  with a long name, so both cases are covered.
+
+  Read 2 files, ran 2 shell commands (ctrl+o to expand)
+
+⏺ Subgrid works. Each row now only gets taller when a name in that row needs two
+  lines, and everything still lines up.
+
+  What I measured in the browser:
+
+  ┌────────────┬────────────────────┬──────────────────┬───────────────────┐
+  │    Row     │       Names        │  Name to price   │ Price, meta and   │
+  │            │                    │                  │ actions lined up? │
+  ├────────────┼────────────────────┼──────────────────┼───────────────────┤
+  │ Desktop    │ All short          │ 25px (one line,  │ Yes               │
+  │ row 1      │                    │ no gap)          │                   │
+  ├────────────┼────────────────────┼──────────────────┼───────────────────┤
+  │ Desktop    │ One long           │ 46px (two lines  │                   │
+  │ row 2      │ ("Oversized        │ for the whole    │ Yes               │
+  │            │ linen…")           │ row)             │                   │
+  ├────────────┼────────────────────┼──────────────────┼───────────────────┤
+  │ Mobile     │ Short              │ 25px             │ Yes               │
+  │ rows 1–2   │                    │                  │                   │
+  ├────────────┼────────────────────┼──────────────────┼───────────────────┤
+  │ Mobile     │ One wraps on the   │ 46px             │ Yes               │
+  │ rows 3–4   │ narrow card        │                  │                   │
+  └────────────┴────────────────────┴──────────────────┴───────────────────┘
+
+  The empty line under short names is gone. A row like "Library tote" next to
+  "Oversized linen…" still keeps its prices level.
+
+  What changed (frontend/src/index.css only):
+  - Each card spans 5 grid rows (image, name, price, category/date, actions) and
+    shares them with the other cards in its row using grid-template-rows: 
+    subgrid.
+  - I removed the two-line minimum height from the previous fix.
+  - The grid no longer adds space between rows. Each card's bottom padding does
+    that instead (2.25rem on desktop, 1.75rem on mobile), because subgrid rows
+    would otherwise get that gap between every part of the card.
+  - Spacing inside a card is the same as before.
+
+  Lint and build pass. I checked headless Chrome only, not Safari or a real
+  phone. Safari has supported subgrid since 2022. Nothing is committed.
+
+✻ Crunched for 1m 5s · done 4:07 PM

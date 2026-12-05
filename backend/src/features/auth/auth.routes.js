@@ -1,10 +1,10 @@
 const express = require('express');
-const { createHash, randomBytes } = require('node:crypto');
+const { randomBytes } = require('node:crypto');
 const pool = require('../../db/client');
 const { hashPassword, matchesPassword } = require('./passwords');
+const { cookieName, hashToken, readSessionHash, findSessionUser } = require('./session');
 
 const router = express.Router();
-const cookieName = 'savings_session';
 const sessionLifetime = 7 * 24 * 60 * 60 * 1000;
 const cookieOptions = {
   httpOnly: true,
@@ -13,18 +13,9 @@ const cookieOptions = {
   path: '/',
 };
 
-function hashToken(token) {
-  return createHash('sha256').update(token).digest('hex');
-}
-
 function newSession() {
   const token = randomBytes(32).toString('hex');
   return { token, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + sessionLifetime) };
-}
-
-function readSessionHash(req) {
-  const match = req.headers.cookie?.match(/(?:^|;\s*)savings_session=([a-f0-9]{64})(?=;|$)/);
-  return match ? hashToken(match[1]) : null;
 }
 
 function readCredentials(body) {
@@ -101,13 +92,7 @@ router.post('/login', async (req, res) => {
 router.get('/me', async (req, res) => {
   const tokenHash = readSessionHash(req);
   if (tokenHash) {
-    const { rows: [user] } = await pool.query(`
-      SELECT users.id, users.email
-      FROM auth_sessions
-      JOIN users ON users.id = auth_sessions.user_id
-      WHERE token_hash = $1 AND expires_at > CURRENT_TIMESTAMP
-    `, [tokenHash]);
-
+    const user = await findSessionUser(tokenHash);
     if (user) {
       return res.json({ user });
     }

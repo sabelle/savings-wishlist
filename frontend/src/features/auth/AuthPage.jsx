@@ -4,7 +4,7 @@ import { TextInput } from '@astryxdesign/core/TextInput'
 import { useState } from 'react'
 import { Link } from 'react-router'
 
-export default function AuthPage({ isSignUp, onSubmit }) {
+export default function AuthPage({ isSignUp, notice, onSubmit }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [pending, setPending] = useState(false)
@@ -30,6 +30,11 @@ export default function AuthPage({ isSignUp, onSubmit }) {
   return (
     <div>
       <h1 className="page-title">{isSignUp ? 'Create an account' : 'Sign in'}</h1>
+      {notice && (
+        <div className="auth-notice">
+          <Banner status="info" title={notice} role="status" />
+        </div>
+      )}
 
       <form className="auth-form" onSubmit={handleSubmit}>
         <TextInput

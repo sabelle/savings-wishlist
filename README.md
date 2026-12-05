@@ -10,13 +10,18 @@ Start PostgreSQL from the repo root with `docker compose up -d db`. Create
 DATABASE_URL=postgresql://myapp:1234@127.0.0.1:5432/myapp
 ```
 
-From `backend`, install dependencies, create the auth tables, and start Express.
+From `backend`, install dependencies, create the tables, and start Express.
+Run `db:init:auth` before `db:init:items`, because items belong to users.
 
 ```sh
 npm install
 npm run db:init:auth
-npm start
+npm run db:init:items
+npm run dev
 ```
+
+`npm run dev` restarts the server when a backend file changes. Use `npm start`
+to run it without restarting.
 
 In another terminal, run the frontend from `frontend`.
 

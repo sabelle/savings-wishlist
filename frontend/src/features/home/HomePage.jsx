@@ -14,7 +14,7 @@ import ItemCard from '../items/ItemCard.jsx'
 import ItemForm from '../items/ItemForm.jsx'
 import ItemToolbar from '../items/ItemToolbar.jsx'
 import RankDialog from '../items/RankDialog.jsx'
-import { CATEGORIES } from '../items/categories.js'
+import { categoryLabel } from '../categories/categoryLabel.js'
 import { decisionTotals, goalPercent, waitInfo, wishlistValue } from '../items/decisions.js'
 import { formatAmount } from '../items/itemFormat.js'
 import {
@@ -63,10 +63,13 @@ function neighborCardControl(element) {
   return neighbor?.querySelector('a, button') ?? null
 }
 
+const ALL_CATEGORIES = Symbol('all categories')
+
 function countByCategory(items) {
-  return CATEGORIES
-    .map((category) => ({ category, count: items.filter((item) => item.category === category).length }))
-    .filter(({ count }) => count > 0)
+  const counts = new Map()
+  for (const { category } of items) counts.set(category, (counts.get(category) ?? 0) + 1)
+  return Array.from(counts, ([category, count]) => ({ category, count }))
+    .sort((a, b) => categoryLabel(a.category).localeCompare(categoryLabel(b.category)))
 }
 
 export default function HomePage() {
@@ -86,7 +89,7 @@ export default function HomePage() {
   // null when the form is closed, {} when adding, or the item being edited.
   const [formItem, setFormItem] = useState(null)
   const [highlightedId, setHighlightedId] = useState(null)
-  const [categoryFilter, setCategoryFilter] = useState('All')
+  const [categoryFilter, setCategoryFilter] = useState(ALL_CATEGORIES)
   const [sortOrder, setSortOrder] = useState('rank')
   // The button that opened the form, so focus can go back to it when the form closes.
   const formOpenerRef = useRef(null)
@@ -343,7 +346,7 @@ export default function HomePage() {
     // A new item ends any earlier Undo (see closeUndoToastRef).
     if (!isEditing) closeUndoToastRef.current?.()
     // If a category tab would hide the saved item, switch to its category so it stays in view.
-    if (activeCategory !== 'All' && saved.category !== activeCategory) setCategoryFilter(saved.category)
+    if (activeCategory !== ALL_CATEGORIES && saved.category !== activeCategory) setCategoryFilter(saved.category)
     showToast({
       body: isEditing ? 'Changes saved.' : 'Added to your wishlist.',
       autoHideDuration: TOAST_DURATION_MS,
@@ -357,20 +360,20 @@ export default function HomePage() {
   // If the chosen category has no items left, show everything.
   const activeCategory = categoryCounts.some(({ category }) => category === categoryFilter)
     ? categoryFilter
-    : 'All'
+    : ALL_CATEGORIES
   // Each item's overall rank (1 is the top). Cards show it even when filtered or sorted another way.
   const rankById = new Map(items.map((item, index) => [item.id, index + 1]))
   // The goal (rank 1) gets the big full-width card, but only in the full ranking view.
   // Under a filter or another sort it is a normal card that keeps its "★ 1" rank tab.
-  const isRankingView = sortOrder === 'rank' && activeCategory === 'All'
+  const isRankingView = sortOrder === 'rank' && activeCategory === ALL_CATEGORIES
   const { compare } = SORT_OPTIONS.find((option) => option.value === sortOrder)
   const visibleItems = items
-    .filter((item) => activeCategory === 'All' || item.category === activeCategory)
+    .filter((item) => activeCategory === ALL_CATEGORIES || item.category === activeCategory)
     .sort(compare)
   const itemWord = itemsWord(visibleItems.length)
-  const filterMessage = activeCategory === 'All'
+  const filterMessage = activeCategory === ALL_CATEGORIES
     ? `Showing all ${visibleItems.length} ${itemWord}.`
-    : `Showing ${visibleItems.length} ${activeCategory} ${itemWord}.`
+    : `Showing ${visibleItems.length} ${categoryLabel(activeCategory)} ${itemWord}.`
 
   let content
   if (loadState === 'loading') {
@@ -432,6 +435,7 @@ export default function HomePage() {
           totalCount={items.length}
           categoryCounts={categoryCounts}
           activeCategory={activeCategory}
+          allCategoriesValue={ALL_CATEGORIES}
           onCategoryChange={(category) => {
             setCategoryFilter(category)
             // A glow for a card the old tab hid would otherwise play (and scroll) much later.
@@ -476,17 +480,13 @@ export default function HomePage() {
 
   return (
     <>
-      <header className="wishlist-header">
-        <div>
-          <h1 className="page-title wishlist-title">My <em>wishlist</em></h1>
-          {loadState === 'ready' && (
-            <p className="wishlist-count">
-              {items.length} {itemsWord(items.length)}
-              {items.length > 0 && ` · ${formatAmount(wishlistValue(items))} in total`}
-            </p>
-          )}
-        </div>
-        {loadState === 'ready' && (
+      <VisuallyHidden as="h1">Wishlist</VisuallyHidden>
+      {loadState === 'ready' && (
+        <header className="wishlist-header">
+          <p className="wishlist-count">
+            {items.length} {itemsWord(items.length)}
+            {items.length > 0 && ` · ${formatAmount(wishlistValue(items))} in total`}
+          </p>
           <Button
             ref={addButtonRef}
             label="Add item"
@@ -495,8 +495,8 @@ export default function HomePage() {
             icon={<Plus size={18} aria-hidden="true" />}
             onClick={() => openForm({}, addButtonRef.current)}
           />
-        )}
-      </header>
+        </header>
+      )}
       {content}
 
       {isRankOpen && (

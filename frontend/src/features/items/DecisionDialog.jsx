@@ -7,6 +7,7 @@ import HandCoins from 'lucide-react/icons/hand-coins'
 import Hourglass from 'lucide-react/icons/hourglass'
 import ShoppingBag from 'lucide-react/icons/shopping-bag'
 import { useState } from 'react'
+import { categoryLabel } from '../categories/categoryLabel.js'
 import { ItemImage } from './ItemCard.jsx'
 import { WAIT_OPTIONS, daysLeftText, goalPercent, waitInfo } from './decisions.js'
 import { formatPrice } from './itemFormat.js'
@@ -97,7 +98,7 @@ export default function DecisionDialog({ item, items, passedCents, now, onDecide
           <ItemImage src={item.imageUrl} name={item.name} />
           <div>
             <p className="decision-item-name">{item.name}</p>
-            <p className="item-meta">{item.category} · Rank {rank}{rank === 1 && ', my goal'}</p>
+            <p className="item-meta">{categoryLabel(item.category)} · Rank {rank}{rank === 1 && ', my goal'}</p>
           </div>
           <p className="item-price">{price}</p>
         </div>

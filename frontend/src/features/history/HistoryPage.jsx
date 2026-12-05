@@ -8,6 +8,7 @@ import RotateCw from 'lucide-react/icons/rotate-cw'
 import Undo2 from 'lucide-react/icons/undo-2'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { categoryLabel } from '../categories/categoryLabel.js'
 import { ItemImage } from '../items/ItemCard.jsx'
 import { decisionTotals } from '../items/decisions.js'
 import { formatAddedDate, formatAmount } from '../items/itemFormat.js'
@@ -37,7 +38,7 @@ function HistoryRow({ item, isMoving, onMoveBack }) {
       <div className="history-row-main">
         <h2 className="item-name">{item.name}</h2>
         <p className="item-meta">
-          {item.category} · {isPassed ? 'Passed on' : 'Bought'} {formatAddedDate(item.decidedAt)}
+          {categoryLabel(item.category)} · {isPassed ? 'Passed on' : 'Bought'} {formatAddedDate(item.decidedAt)}
         </p>
       </div>
       <p className={isPassed ? 'history-row-amount is-passed' : 'history-row-amount'}>

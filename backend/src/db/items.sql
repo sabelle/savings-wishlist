@@ -16,9 +16,6 @@ ALTER TABLE items ADD COLUMN IF NOT EXISTS deleted_at timestamptz;
 
 CREATE INDEX IF NOT EXISTS items_user_id_idx ON items (user_id);
 
--- "Shoes & bags" was split into "Shoes" and "Bags". Old items move to "Shoes".
-UPDATE items SET category = 'Shoes' WHERE category = 'Shoes & bags';
-
 -- Ranking: 1 is the top. Gaps are fine; only the order matters.
 ALTER TABLE items ADD COLUMN IF NOT EXISTS position integer;
 

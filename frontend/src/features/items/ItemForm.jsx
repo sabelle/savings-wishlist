@@ -7,8 +7,10 @@ import { Selector } from '@astryxdesign/core/Selector'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { VisuallyHidden } from '@astryxdesign/core/VisuallyHidden'
 import { useState } from 'react'
+import AddCategoryDialog from '../categories/AddCategoryDialog.jsx'
+import { categoryLabel, DEFAULT_CATEGORY } from '../categories/categoryLabel.js'
+import { useCategories } from '../categories/useCategories.js'
 import { ItemImage } from './ItemCard.jsx'
-import { CATEGORIES } from './categories.js'
 import { formatAddedDate, formatPrice } from './itemFormat.js'
 
 // Limits match the checks in backend/src/features/items/items.routes.js. Keep them in sync.
@@ -18,7 +20,7 @@ function toFormValues(item) {
   return {
     name: item.name ?? '',
     price: item.priceCents === undefined ? '' : (item.priceCents / 100).toFixed(2),
-    category: item.category ?? 'Other',
+    category: item.category ?? DEFAULT_CATEGORY,
     link: item.link ?? '',
     imageUrl: item.imageUrl ?? '',
   }
@@ -81,7 +83,7 @@ function ItemPreview({ values, addedDate, imageUrl, onImageError }) {
       <div>
         <p className="item-name">{name || 'Your item'}</p>
         <p className="item-price">{priceCents === null ? '—' : formatPrice(priceCents)}</p>
-        <p className="item-meta">{values.category} · Added {addedDate}</p>
+        <p className="item-meta">{categoryLabel(values.category)} · Added {addedDate}</p>
       </div>
     </div>
   )
@@ -98,12 +100,17 @@ export default function ItemForm({ item, onSave, onClose }) {
   const [isSaving, setIsSaving] = useState(false)
   const [isDiscardOpen, setIsDiscardOpen] = useState(false)
   const [failedImageUrl, setFailedImageUrl] = useState(null)
+  const [isAddingCategory, setIsAddingCategory] = useState(false)
+  const { categories, error: categoryError, reload: reloadCategories, addCategory } = useCategories()
   const isPhone = useMediaQuery('(max-width: 32rem)')
 
   const hasChanges = JSON.stringify(values) !== JSON.stringify(initialValues)
   const previewUrl = toWebAddress(values.imageUrl)
   const hasImageFailed = previewUrl === failedImageUrl
   const shownImageUrl = isWebAddress(previewUrl) && !hasImageFailed ? previewUrl : null
+  const selectedCategory = categories?.find(({ name }) => name === values.category)
+    ?? categories?.find(({ name }) => name === DEFAULT_CATEGORY)
+  const category = selectedCategory?.name ?? values.category
 
   // Typing in a field clears that field's error, so fixed fields stop showing red.
   function updateField(field) {
@@ -128,7 +135,7 @@ export default function ItemForm({ item, onSave, onClose }) {
     if (isSaving) return
 
     const form = event.currentTarget
-    const result = validate(values)
+    const result = validate({ ...values, category })
     setErrors(result.errors ?? {})
     setSaveError('')
 
@@ -142,6 +149,7 @@ export default function ItemForm({ item, onSave, onClose }) {
     try {
       await onSave(result.item)
     } catch (error) {
+      if (error.status === 409) reloadCategories()
       setSaveError(error.message)
       setIsSaving(false)
     }
@@ -169,7 +177,7 @@ export default function ItemForm({ item, onSave, onClose }) {
         <div className="item-form-layout">
           {isEditing && <VisuallyHidden as="p">Added {addedDate}.</VisuallyHidden>}
           <ItemPreview
-            values={values}
+            values={{ ...values, category }}
             addedDate={addedDate}
             imageUrl={shownImageUrl}
             onImageError={() => setFailedImageUrl(previewUrl)}
@@ -206,13 +214,27 @@ export default function ItemForm({ item, onSave, onClose }) {
               <Selector
                 label="Category"
                 htmlName="category"
-                options={CATEGORIES}
+                options={[
+                  ...(categories ?? []).map(({ id, name }) => ({ value: String(id), label: name })),
+                  { type: 'divider' },
+                  { value: 'add', label: 'Add category…' },
+                ]}
                 width="100%"
                 size="lg"
-                value={values.category}
-                onChange={updateField('category')}
+                isDisabled={!categories || isSaving}
+                value={selectedCategory ? String(selectedCategory.id) : ''}
+                onChange={(value) => {
+                  if (value === 'add') setIsAddingCategory(true)
+                  else updateField('category')(categories.find(({ id }) => String(id) === value)?.name ?? DEFAULT_CATEGORY)
+                }}
               />
             </div>
+            {categoryError && (
+              <div className="error-retry">
+                <Banner status="error" title="Couldn't load categories." role="alert" />
+                <Button label="Retry categories" onClick={reloadCategories} />
+              </div>
+            )}
 
             <fieldset className="item-form-optional">
               <legend>Optional details</legend>
@@ -267,6 +289,15 @@ export default function ItemForm({ item, onSave, onClose }) {
         </div>
       </form>
 
+      {isAddingCategory && (
+        <AddCategoryDialog
+          onAdd={async (name) => {
+            const category = await addCategory(name)
+            updateField('category')(category.name)
+          }}
+          onClose={() => setIsAddingCategory(false)}
+        />
+      )}
       <AlertDialog
         isOpen={isDiscardOpen}
         onOpenChange={setIsDiscardOpen}

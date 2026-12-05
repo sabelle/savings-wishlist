@@ -4,9 +4,11 @@ const pool = require('./client');
 
 async function initItems() {
   try {
-    const sql = await readFile(path.join(__dirname, 'items.sql'), 'utf8');
-    await pool.query(sql);
-    console.log('Items table is ready.');
+    const sql = await Promise.all(
+      ['items.sql', 'categories.sql'].map((file) => readFile(path.join(__dirname, file), 'utf8')),
+    );
+    await pool.query(sql.join('\n'));
+    console.log('Items and categories are ready.');
   } finally {
     await pool.end();
   }

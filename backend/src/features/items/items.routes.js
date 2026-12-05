@@ -4,8 +4,6 @@ const { requireAuth } = require('../auth/session');
 
 const router = express.Router();
 
-// Keep in sync with CATEGORIES in frontend/src/features/items/categories.js.
-const CATEGORIES = ['Clothes', 'Shoes', 'Bags', 'Beauty', 'Tech', 'Home', 'Books & media', 'Sports & outdoors', 'Toys & games', 'Other'];
 // The 100,000,000-cent ($1,000,000) price cap, 120-character name and 2048-character URLs match
 // frontend/src/features/items/ItemForm.jsx. Keep them in sync.
 const MAX_PRICE_CENTS = 100_000_000;
@@ -60,12 +58,13 @@ function validateItem(body) {
     return { error: 'Enter an image URL that is a web address, like https://shop.com/photo.jpg.' };
   }
 
-  if (!CATEGORIES.includes(body.category)) {
+  if (body.category != null &&
+      (typeof body.category !== 'string' || !body.category || body.category.length > 60 || body.category.includes('\0'))) {
     return { error: 'Choose a category from the list.' };
   }
 
   return {
-    item: { name, priceCents, link: link.url, imageUrl: imageUrl.url, category: body.category },
+    item: { name, priceCents, link: link.url, imageUrl: imageUrl.url, category: body.category ?? 'Uncategorized' },
   };
 }
 
@@ -267,6 +266,10 @@ router.post('/:id/move-back', async (req, res) => {
 
 router.use((error, req, res, next) => {
   if (res.headersSent) return next(error);
+
+  if (error.code === '23503' && error.constraint === 'items_wishlist_category_fk') {
+    return res.status(409).json({ error: 'That category is no longer available. Choose a different one.' });
+  }
 
   if (error.status === 400 || error.status === 413 || error.status === 415) {
     return res.status(error.status).json({ error: 'Invalid request body.' });

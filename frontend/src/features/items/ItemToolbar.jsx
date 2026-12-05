@@ -1,11 +1,13 @@
 import { Button } from '@astryxdesign/core/Button'
 import { Selector } from '@astryxdesign/core/Selector'
 import ListOrdered from 'lucide-react/icons/list-ordered'
+import { categoryLabel } from '../categories/categoryLabel.js'
 
 function CategoryTab({ label, count, isActive, onSelect }) {
   return (
     <button type="button" className="category-tab" aria-pressed={isActive} onClick={onSelect}>
-      {label} <span className="category-tab-count">{count}</span>
+      <span className="category-tab-label">{label}</span>
+      <span className="category-tab-count">{count}</span>
     </button>
   )
 }
@@ -16,6 +18,7 @@ export default function ItemToolbar({
   totalCount,
   categoryCounts,
   activeCategory,
+  allCategoriesValue,
   onCategoryChange,
   sortOptions,
   sortOrder,
@@ -28,13 +31,13 @@ export default function ItemToolbar({
         <CategoryTab
           label="All"
           count={totalCount}
-          isActive={activeCategory === 'All'}
-          onSelect={() => onCategoryChange('All')}
+          isActive={activeCategory === allCategoriesValue}
+          onSelect={() => onCategoryChange(allCategoriesValue)}
         />
         {categoryCounts.map(({ category, count }) => (
           <CategoryTab
-            key={category}
-            label={category}
+            key={category ?? ''}
+            label={categoryLabel(category)}
             count={count}
             isActive={activeCategory === category}
             onSelect={() => onCategoryChange(category)}

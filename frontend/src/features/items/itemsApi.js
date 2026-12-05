@@ -1,30 +1,7 @@
-import { endSession } from '../auth/authApi.js'
+import { authenticatedRequest } from '../auth/authenticatedRequest.js'
 
-async function request(path, { method = 'GET', body, signal } = {}) {
-  let response
-  try {
-    response = await fetch(`/api/items${path}`, {
-      method,
-      headers: body ? { 'Content-Type': 'application/json' } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
-      signal,
-    })
-  } catch (error) {
-    if (error.name === 'AbortError') throw error
-    throw new Error('Check your connection and try again.', { cause: error })
-  }
-
-  if (response.status === 204) return null
-  if (response.status === 401) endSession()
-
-  const data = await response.json().catch(() => null)
-  if (!response.ok) {
-    // status lets callers tell cases apart, like 409 when the ranking changed elsewhere.
-    const error = new Error(data?.error || 'Something went wrong. Try again.')
-    error.status = response.status
-    throw error
-  }
-  return data
+function request(path, options) {
+  return authenticatedRequest(`/api/items${path}`, options)
 }
 
 export async function listItems(signal) {

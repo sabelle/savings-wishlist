@@ -7,6 +7,7 @@ import Navbar from './components/Navbar.jsx'
 import Wordmark from './components/Wordmark.jsx'
 import AccountPage from './features/account/AccountPage.jsx'
 import AuthPage from './features/auth/AuthPage.jsx'
+import CategoriesPage from './features/categories/CategoriesPage.jsx'
 import HistoryPage from './features/history/HistoryPage.jsx'
 import { useAuth } from './features/auth/useAuth.js'
 import HomePage from './features/home/HomePage.jsx'
@@ -23,6 +24,7 @@ function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/history" element={<HistoryPage />} />
             <Route path="/account" element={<AccountPage user={user} />} />
+            <Route path="/categories" element={<CategoriesPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>

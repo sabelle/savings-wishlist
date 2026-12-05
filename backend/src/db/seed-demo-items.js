@@ -32,7 +32,9 @@ async function seed(email) {
     await pool.query(`
       INSERT INTO items (user_id, name, price_cents, category, position, status,
                          created_at, wait_started_at, wait_until, decided_at, decided_price_cents)
-      VALUES ($1, $2, $3::integer, $4, $5, $6::text,
+      VALUES ($1, $2, $3::integer,
+              COALESCE((SELECT name FROM wishlist_categories WHERE user_id = $1 AND lower(name) = lower($4)), 'Uncategorized'),
+              $5, $6::text,
               now() - make_interval(days => $7::integer),
               now() - make_interval(days => $7::integer),
               now() - make_interval(days => $7::integer) + interval '14 days',

@@ -7,6 +7,7 @@ import Pencil from 'lucide-react/icons/pencil'
 import Star from 'lucide-react/icons/star'
 import Trash2 from 'lucide-react/icons/trash-2'
 import { useEffect, useRef, useState } from 'react'
+import { categoryLabel } from '../categories/categoryLabel.js'
 import GoalProgress from './GoalProgress.jsx'
 import { daysLeftText, waitInfo } from './decisions.js'
 import { formatAddedDate, formatPrice } from './itemFormat.js'
@@ -134,7 +135,7 @@ export default function ItemCard({
       </h2>
       <p className="item-price">{formatPrice(item.priceCents)}</p>
       <p className="item-meta">
-        {item.category}
+        {categoryLabel(item.category)}
         <span className="item-meta-date"> · Added {formatAddedDate(item.createdAt)}</span>
       </p>
       <WaitRow item={item} now={now} onDecide={onDecide} />

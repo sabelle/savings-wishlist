@@ -2,6 +2,7 @@ import { Avatar } from '@astryxdesign/core/Avatar'
 import { DropdownMenu, DropdownMenuItem } from '@astryxdesign/core/DropdownMenu'
 import { LinkProvider } from '@astryxdesign/core/Link'
 import LogOut from 'lucide-react/icons/log-out'
+import Tags from 'lucide-react/icons/tags'
 import UserRound from 'lucide-react/icons/user-round'
 import { useState } from 'react'
 import { NavLink } from 'react-router'
@@ -43,6 +44,11 @@ export default function AccountMenu({ onSignOut }) {
           href="/account"
           label="My account"
           icon={<UserRound size={16} aria-hidden="true" />}
+        />
+        <DropdownMenuItem
+          href="/categories"
+          label="Manage categories"
+          icon={<Tags size={16} aria-hidden="true" />}
         />
         <DropdownMenuItem
           label={pending ? 'Signing out…' : 'Sign out'}

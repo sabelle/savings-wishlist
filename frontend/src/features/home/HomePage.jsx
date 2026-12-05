@@ -4,15 +4,31 @@ import { Spinner } from '@astryxdesign/core/Spinner'
 import { useToast } from '@astryxdesign/core/Toast'
 import { VisuallyHidden } from '@astryxdesign/core/VisuallyHidden'
 import Bookmark from 'lucide-react/icons/bookmark'
+import Clock from 'lucide-react/icons/clock'
 import Plus from 'lucide-react/icons/plus'
 import RotateCw from 'lucide-react/icons/rotate-cw'
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
+import DecisionDialog from '../items/DecisionDialog.jsx'
 import ItemCard from '../items/ItemCard.jsx'
 import ItemForm from '../items/ItemForm.jsx'
 import ItemToolbar from '../items/ItemToolbar.jsx'
 import RankDialog from '../items/RankDialog.jsx'
 import { CATEGORIES } from '../items/categories.js'
-import { createItem, deleteItem, listItems, restoreItem, saveOrder, updateItem } from '../items/itemsApi.js'
+import { decisionTotals, goalPercent, waitInfo, wishlistValue } from '../items/decisions.js'
+import { formatAmount } from '../items/itemFormat.js'
+import {
+  createItem,
+  decideItem,
+  deleteItem,
+  listDecided,
+  listItems,
+  moveBackItem,
+  restoreItem,
+  saveOrder,
+  updateItem,
+} from '../items/itemsApi.js'
+import { useNow } from '../items/useNow.js'
 
 // How long toasts stay up. Keep in sync with the toast timer bar animation in index.css.
 const TOAST_DURATION_MS = 6000
@@ -39,6 +55,14 @@ function itemsWord(count) {
   return count === 1 ? 'item' : 'items'
 }
 
+// The first button or link in the card next to the given element's card, for moving focus
+// before that card disappears. null when there is no other card.
+function neighborCardControl(element) {
+  const card = element?.closest('li')
+  const neighbor = card?.nextElementSibling ?? card?.previousElementSibling
+  return neighbor?.querySelector('a, button') ?? null
+}
+
 function countByCategory(items) {
   return CATEGORIES
     .map((category) => ({ category, count: items.filter((item) => item.category === category).length }))
@@ -49,6 +73,14 @@ export default function HomePage() {
   // Always in rank order: the server sends items by position, new items go at the end,
   // and putItemBack sorts by rank. So items[0] is the goal and an item's rank is its index + 1.
   const [items, setItems] = useState([])
+  // Bought and passed-on items. The wishlist only needs them for the passed-on value.
+  const [decided, setDecided] = useState([])
+  // The item in the decision dialog, or null when it is closed.
+  const [decisionItem, setDecisionItem] = useState(null)
+  // The button that opened the decision dialog, and where focus goes if that button is gone.
+  const decisionOpenerRef = useRef(null)
+  const decisionFocusFallbackRef = useRef(null)
+  const now = useNow()
   const [loadState, setLoadState] = useState('loading')
   const [loadAttempt, setLoadAttempt] = useState(0)
   // null when the form is closed, {} when adding, or the item being edited.
@@ -63,7 +95,7 @@ export default function HomePage() {
   const rankOpenerRef = useRef(null)
   const addButtonRef = useRef(null)
   // Closes the one open Undo toast. Only the latest change can be undone: adding an item,
-  // deleting one, or saving a ranking closes the previous Undo toast, because undoing an
+  // deleting one, deciding on one, or saving a ranking closes the previous Undo toast, because undoing an
   // older change after a newer one would undo the wrong thing.
   const closeUndoToastRef = useRef(null)
   const showToast = useToast()
@@ -71,9 +103,10 @@ export default function HomePage() {
   useEffect(() => {
     const controller = new AbortController()
 
-    listItems(controller.signal)
-      .then((items) => {
+    Promise.all([listItems(controller.signal), listDecided(controller.signal)])
+      .then(([items, decided]) => {
         setItems(items)
+        setDecided(decided)
         setLoadState('ready')
       })
       .catch(() => {
@@ -94,7 +127,7 @@ export default function HomePage() {
     return () => closeUndoToast.current?.()
   }, [])
 
-  // Shows a toast with an Undo button for the latest change (a delete or a ranking save),
+  // Shows a toast with an Undo button for the latest change (a delete, a decision, or a ranking save),
   // closing the previous one. Returns its close function.
   function showLatestUndo(message, onUndo) {
     closeUndoToastRef.current?.()
@@ -121,6 +154,76 @@ export default function HomePage() {
     // preventScroll keeps the page on the goal card, which scrolls into view when it changes.
     if (!isRankOpen) rankOpenerRef.current?.focus({ preventScroll: true })
   }, [isRankOpen])
+
+  // When the decision dialog closes, focus goes back to the button that opened it. A bought or
+  // passed item's card is gone, so focus goes to the next card instead (or Add item).
+  useEffect(() => {
+    if (decisionItem !== null) return
+    const opener = decisionOpenerRef.current
+    const target = [opener, decisionFocusFallbackRef.current, addButtonRef.current]
+      .find((element) => element?.isConnected)
+    target?.focus({ preventScroll: true })
+    decisionOpenerRef.current = null
+    decisionFocusFallbackRef.current = null
+  }, [decisionItem])
+
+  function openDecision(item, opener) {
+    decisionOpenerRef.current = opener
+    setDecisionItem(item)
+  }
+
+  // Saves a decision from the dialog. If it fails, the error goes back to the dialog.
+  async function decide(item, decision, days) {
+    const saved = await decideItem(item.id, decision, days)
+
+    if (decision === 'wait') {
+      setItems((current) => current.map((other) => (other.id === saved.id ? saved : other)))
+      setDecisionItem(null)
+      showToast({
+        body: `Okay. ${days} more days to think about “${item.name}”.`,
+        autoHideDuration: TOAST_DURATION_MS,
+      })
+      return
+    }
+
+    // Bought or passed: the item leaves the wishlist and the ranking.
+    const [goal] = items
+    const remaining = items.filter((other) => other.id !== item.id)
+    const goalAfter = remaining[0]
+    const isNewGoal = goal.id === item.id && goalAfter
+
+    decisionFocusFallbackRef.current = neighborCardControl(decisionOpenerRef.current)
+    removeFromList(item)
+    setDecided((current) => [saved, ...current])
+    setDecisionItem(null)
+    if (isNewGoal) setHighlightedId(goalAfter.id)
+
+    const amount = formatAmount(saved.decidedPriceCents)
+    let message
+    if (decision === 'passed') {
+      message = `Passed on “${item.name}”. ${amount} added to your passed-on value.`
+      const percent = goalPercent(passedCents + saved.decidedPriceCents, goalAfter)
+      if (isNewGoal) message += ` Your new goal is ${goalAfter.name}.`
+      else if (percent !== null) message += percent >= 100 ? ' That reaches your goal’s price.' : ` That’s ${percent}% of your goal.`
+    } else {
+      message = `Marked “${item.name}” as bought. ${amount} added to your spending.`
+      if (isNewGoal) message += ` Your new goal is ${goalAfter.name}.`
+    }
+
+    showLatestUndo(message, () => undoDecision(saved))
+  }
+
+  // Puts a bought or passed item back on the wishlist, in its old place.
+  function undoDecision(item) {
+    moveBackItem(item.id).then(
+      (restored) => {
+        setDecided((current) => current.filter((other) => other.id !== restored.id))
+        putItemBack(restored)
+        setHighlightedId(restored.id)
+      },
+      () => showToast({ body: "Couldn't undo that. Try again.", type: 'error' }),
+    )
+  }
 
   function openRanking(opener) {
     rankOpenerRef.current = opener
@@ -247,6 +350,9 @@ export default function HomePage() {
     })
   }
 
+  const { passedCents } = decisionTotals(decided)
+  // Ready items in rank order, for the "ready to decide" note.
+  const readyItems = items.filter((item) => waitInfo(item, now).isReady)
   const categoryCounts = countByCategory(items)
   // If the chosen category has no items left, show everything.
   const activeCategory = categoryCounts.some(({ category }) => category === categoryFilter)
@@ -281,18 +387,47 @@ export default function HomePage() {
       </div>
     )
   } else if (items.length === 0) {
+    // With only decided items left there is no goal, but the decisions are kept in History.
     content = (
       <div className="wishlist-empty">
         <Bookmark size={19} strokeWidth={1.7} aria-hidden="true" />
-        <div>
-          <p className="wishlist-empty-title">Nothing here yet.</p>
-          <p>Add your first item to set a goal.</p>
-        </div>
+        {decided.length === 0 ? (
+          <div>
+            <p className="wishlist-empty-title">Nothing here yet.</p>
+            <p>Add your first item to set a goal.</p>
+          </div>
+        ) : (
+          <div>
+            <p className="wishlist-empty-title">No goal yet.</p>
+            <p>
+              Add something you want to work toward. Your decisions are in{' '}
+              <Link to="/history" className="text-link">History</Link>.
+            </p>
+          </div>
+        )}
       </div>
     )
   } else {
     content = (
       <>
+        {readyItems.length > 0 && (
+          <div className="ready-note">
+            <Clock size={18} aria-hidden="true" />
+            <p>
+              <strong>
+                {readyItems.length === 1
+                  ? `“${readyItems[0].name}” is ready for a decision.`
+                  : `${readyItems.length} items are ready for a decision.`}
+              </strong>{' '}
+              {readyItems.length === 1 ? 'Its wait is over.' : 'Their waits are over.'}
+            </p>
+            <Button
+              label={readyItems.length === 1 ? 'Decide now' : 'Start with the top one'}
+              variant="secondary"
+              onClick={(event) => openDecision(readyItems[0], event.currentTarget)}
+            />
+          </div>
+        )}
         <ItemToolbar
           totalCount={items.length}
           categoryCounts={categoryCounts}
@@ -320,9 +455,12 @@ export default function HomePage() {
                   rankTotal={items.length}
                   isFeatured={isFeatured}
                   isHighlighted={item.id === highlightedId}
+                  now={now}
+                  passedCents={passedCents}
                   onHighlightEnd={() => setHighlightedId(null)}
                   onEdit={openForm}
                   onDelete={deleteWithUndo}
+                  onDecide={openDecision}
                 />
                 {/* Labels the rest of the list. Hidden from screen readers, which hear each rank. */}
                 {isFeatured && visibleItems.length > 1 && (
@@ -342,7 +480,10 @@ export default function HomePage() {
         <div>
           <h1 className="page-title wishlist-title">My <em>wishlist</em></h1>
           {loadState === 'ready' && (
-            <p className="wishlist-count">{items.length} {itemsWord(items.length)}</p>
+            <p className="wishlist-count">
+              {items.length} {itemsWord(items.length)}
+              {items.length > 0 && ` · ${formatAmount(wishlistValue(items))} in total`}
+            </p>
           )}
         </div>
         {loadState === 'ready' && (
@@ -364,6 +505,18 @@ export default function HomePage() {
           onSave={saveRanking}
           onReload={reloadItems}
           onClose={() => setIsRankOpen(false)}
+        />
+      )}
+
+      {decisionItem && (
+        <DecisionDialog
+          key={decisionItem.id}
+          item={decisionItem}
+          items={items}
+          passedCents={passedCents}
+          now={now}
+          onDecide={decide}
+          onClose={() => setDecisionItem(null)}
         />
       )}
 

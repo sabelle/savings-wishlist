@@ -57,3 +57,21 @@ export async function saveOrder(ids) {
   const data = await request('/order', { method: 'PUT', body: { ids } })
   return data.items
 }
+
+// Bought and passed-on items, newest decision first.
+export async function listDecided(signal) {
+  const data = await request('/decided', { signal })
+  return data.items
+}
+
+// decision is 'purchased', 'passed', or 'wait' (with days from WAIT_OPTIONS).
+export async function decideItem(id, decision, days) {
+  const data = await request(`/${id}/decision`, { method: 'POST', body: { decision, days } })
+  return data.item
+}
+
+// Undo a decision. The item goes back on the wishlist, in its old place if it's still free.
+export async function moveBackItem(id) {
+  const data = await request(`/${id}/move-back`, { method: 'POST', body: {} })
+  return data.item
+}

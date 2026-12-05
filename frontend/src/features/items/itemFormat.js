@@ -12,6 +12,11 @@ export function formatPrice(priceCents) {
   return priceCents % 100 === 0 ? wholeDollarFormat.format(dollars) : priceFormat.format(dollars)
 }
 
+// For totals, where 0 means "nothing yet", not "Free": 0 -> "$0", 4500 -> "$45", 1999 -> "$19.99"
+export function formatAmount(cents) {
+  return cents === 0 ? '$0' : formatPrice(cents)
+}
+
 const dateFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' })
 const dateWithYearFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 

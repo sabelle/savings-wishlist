@@ -255,13 +255,13 @@ body {
   list-style: none;
 }
 
-/* Each card spans 5 grid rows (image, name, price, meta, actions) and shares them with
+/* Each card spans 6 grid rows (image, name, price, meta, wait, actions) and shares them with
    the other cards in its row through subgrid. A long name makes its row's name track
    taller, so prices, meta lines and actions stay lined up without wasting space. */
 .item-grid > li,
 .item-card {
   display: grid;
-  grid-row: span 5;
+  grid-row: span 6;
   grid-template-rows: subgrid;
   min-width: 0;
 }
@@ -338,12 +338,14 @@ body {
   /* The image scales with the panel (a third of it, 9–16rem), so the details keep room
      at tablet widths instead of wrapping every line. */
   grid-template-columns: clamp(9rem, 34%, 16rem) minmax(0, 1fr);
-  grid-template-rows: auto auto auto auto 1fr;
+  grid-template-rows: auto auto auto auto auto auto 1fr;
   grid-template-areas:
     'image intro'
     'image name'
     'image price'
     'image meta'
+    'image wait'
+    'image progress'
     'image actions';
   column-gap: 2rem;
   padding: 1.5rem;
@@ -376,6 +378,20 @@ body {
 .item-card.is-featured > .item-actions {
   grid-area: actions;
   align-self: start;
+}
+
+.item-card.is-featured > .item-wait {
+  grid-area: wait;
+  justify-content: flex-start;
+  gap: 0.75rem;
+}
+
+.item-card.is-featured > .item-wait.is-ready .item-decide {
+  width: auto;
+}
+
+.item-card.is-featured > .goal-progress {
+  grid-area: progress;
 }
 
 /* On the wide goal card, keep edit and delete next to the store link instead of pushed
@@ -823,6 +839,317 @@ body {
   justify-self: start;
 }
 
+/* Waiting period row on each card: "9 days left" and Decide, or a butter "Ready to decide"
+   button with the cobalt underline used for active nav links and tabs. */
+.item-wait {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 0.5rem;
+  margin-block-start: 0.5rem;
+}
+
+.item-wait-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.item-wait-text svg {
+  flex: none;
+}
+
+.item-decide.astryx-button {
+  min-height: 2.75rem;
+  color: var(--color-text-accent);
+  font-weight: 600;
+}
+
+.item-wait:not(.is-ready) .item-decide.astryx-button {
+  padding-inline: 0.5rem;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.item-wait.is-ready .item-decide.astryx-button {
+  width: 100%;
+  border-block-end: 1px solid var(--color-accent);
+  background: var(--color-butter);
+}
+
+.item-wait.is-ready .item-decide.astryx-button:hover {
+  background: color-mix(in srgb, var(--color-butter) 80%, var(--color-butter-deep));
+}
+
+/* Goal progress on the goal card. */
+.goal-progress {
+  display: grid;
+  gap: 0.375rem;
+  margin-block: 0.75rem 0.25rem;
+  max-width: 28rem;
+}
+
+.goal-progress-text {
+  font-size: 0.9375rem;
+}
+
+.goal-progress-note {
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+  font-style: italic;
+}
+
+/* "2 items are ready for a decision." A butter note with a cobalt edge, above the toolbar. */
+.ready-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-block-end: 1.25rem;
+  padding: 0.75rem 1rem;
+  border-inline-start: 3px solid var(--color-accent);
+  background: var(--color-butter);
+}
+
+.ready-note > svg {
+  flex: none;
+  color: var(--color-accent);
+}
+
+.ready-note p {
+  flex: 1 1 16rem;
+}
+
+.ready-note .astryx-button {
+  min-height: 2.75rem;
+}
+
+.text-link {
+  color: var(--color-text-accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.text-link:focus-visible,
+.decision-choice:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Decision dialog ("Worth the wait?"): the item like a receipt line, then three choices. */
+.decision-dialog {
+  display: grid;
+  gap: 1rem;
+  margin-block-start: 0.75rem;
+  padding-block-start: 1.25rem;
+  border-block-start: 1px solid var(--color-accent);
+}
+
+.decision-item {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.875rem;
+  padding-block-end: 1rem;
+  border-block-end: 1px dashed var(--color-border);
+}
+
+.decision-item .item-image {
+  margin: 0;
+}
+
+.decision-item .item-image-placeholder {
+  font-size: 1.75rem;
+}
+
+.decision-item-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.decision-choices {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.decision-choice {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-container);
+  background: var(--color-background-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.decision-choice:hover:not(:disabled),
+.decision-choice[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-muted);
+}
+
+.decision-choice:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.decision-choice-icon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--color-butter);
+  color: var(--color-accent);
+}
+
+.decision-choice-title {
+  display: block;
+  font-weight: 600;
+}
+
+.decision-choice-description {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.decision-wait {
+  display: grid;
+  gap: 0.75rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.decision-wait > .astryx-button {
+  justify-self: start;
+}
+
+/* History: totals like the top of a receipt, then one line per decision. */
+.history-totals {
+  display: grid;
+  gap: 0.75rem;
+  margin-block-end: 1.5rem;
+  padding-block: 1.25rem 0;
+  /* Only a top rule: the filter tabs (or the empty note) below bring their own cobalt rule. */
+  border-block-start: 1px solid var(--color-accent);
+}
+
+.history-totals-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 36rem;
+}
+
+.history-total {
+  display: grid;
+  align-content: start;
+  gap: 0.125rem;
+  padding-inline: 1.25rem;
+  border-inline-start: 1px dashed var(--color-border);
+}
+
+.history-total:first-child {
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+
+.history-total dt {
+  color: var(--color-text-secondary);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.history-total-value {
+  font-family: var(--font-family-heading);
+  font-size: clamp(1.75rem, 5vw, 2.25rem);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.history-total.is-passed .history-total-value {
+  color: var(--color-accent);
+}
+
+.history-total-note,
+.history-empty-filter {
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.history-empty-filter {
+  padding-block: 1.25rem;
+}
+
+.history-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-row {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 0.875rem;
+  border-block-end: 1px dashed var(--color-border);
+}
+
+.history-row .item-image {
+  margin: 0;
+}
+
+.history-row .item-image-placeholder {
+  font-size: 1.75rem;
+}
+
+.history-row-main {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.history-row-amount {
+  display: grid;
+  justify-items: end;
+  font-family: var(--font-family-heading);
+  font-size: 1.375rem;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.history-row-amount.is-passed {
+  color: var(--color-accent);
+}
+
+.history-row-kind {
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-body, inherit);
+  font-size: 0.75rem;
+  letter-spacing: 0;
+}
+
+.history-move-back.astryx-button {
+  min-height: 2.75rem;
+}
+
 @media (max-width: 32rem) {
   .account-details {
     grid-template-columns: 1fr;
@@ -841,12 +1168,14 @@ body {
      then the actions in their own row. */
   .item-card.is-featured {
     grid-template-columns: 7rem minmax(0, 1fr);
-    grid-template-rows: auto auto auto 1fr auto;
+    grid-template-rows: auto auto auto 1fr auto auto auto;
     grid-template-areas:
       'intro intro'
       'image name'
       'image price'
       'image meta'
+      'wait wait'
+      'progress progress'
       'actions actions';
     column-gap: 0.875rem;
     padding: 1rem;
@@ -929,5 +1258,43 @@ body {
 
   .item-form-actions > button {
     width: 100%;
+  }
+
+  .item-card.is-featured > .item-wait,
+  .item-card.is-featured > .goal-progress {
+    margin-block-start: 0.75rem;
+  }
+
+  .decision-choice {
+    padding: 0.625rem;
+  }
+
+  .history-totals-list {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .history-total,
+  .history-total:first-child {
+    padding: 0 0 0.75rem;
+    border-inline-start: 0;
+    border-block-end: 1px dashed var(--color-border);
+  }
+
+  /* Phone rows: image, name and amount on top, Move back under the name. */
+  .history-row {
+    grid-template-columns: 3rem minmax(0, 1fr) auto;
+    gap: 0.25rem 0.75rem;
+  }
+
+  .history-row .item-image {
+    grid-row: span 2;
+    align-self: start;
+  }
+
+  .history-move-back.astryx-button {
+    grid-column: 2 / -1;
+    justify-self: start;
+    margin-inline-start: -0.75rem;
   }
 }

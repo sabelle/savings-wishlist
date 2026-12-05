@@ -1171,6 +1171,14 @@ body {
 }
 
 @media (max-width: 32rem) {
+  .site-nav-links {
+    gap: 0.25rem;
+  }
+
+  .site-nav-link {
+    padding-inline: 0.5rem;
+  }
+
   .account-details {
     grid-template-columns: 1fr;
   }

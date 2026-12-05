@@ -211,16 +211,14 @@ export default function HistoryPage() {
 
   return (
     <>
-      <header className="wishlist-header">
-        <div>
-          <h1 className="page-title wishlist-title">My <em>history</em></h1>
-          {loadState === 'ready' && (
-            <p className="wishlist-count">
-              {decided.length} {decided.length === 1 ? 'decision' : 'decisions'}
-            </p>
-          )}
-        </div>
-      </header>
+      <VisuallyHidden as="h1">History</VisuallyHidden>
+      {loadState === 'ready' && (
+        <header className="wishlist-header">
+          <p className="wishlist-count">
+            {decided.length} {decided.length === 1 ? 'decision' : 'decisions'}
+          </p>
+        </header>
+      )}
       {content}
     </>
   )

@@ -2,6 +2,7 @@ import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
 import { Spinner } from '@astryxdesign/core/Spinner'
 import RotateCw from 'lucide-react/icons/rotate-cw'
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import Navbar from './components/Navbar.jsx'
 import Wordmark from './components/Wordmark.jsx'
@@ -11,6 +12,8 @@ import CategoriesPage from './features/categories/CategoriesPage.jsx'
 import HistoryPage from './features/history/HistoryPage.jsx'
 import { useAuth } from './features/auth/useAuth.js'
 import HomePage from './features/home/HomePage.jsx'
+
+const SummaryPage = lazy(() => import('./features/summary/SummaryPage.jsx'))
 
 function App() {
   const { user, sessionError, hasSessionEnded, signIn, signUp, signOut } = useAuth()
@@ -22,6 +25,14 @@ function App() {
         <main className="app-content">
           <Routes>
             <Route path="/" element={<HomePage />} />
+            <Route
+              path="/summary"
+              element={(
+                <Suspense fallback={<Spinner label="Loading your summary…" size="sm" />}>
+                  <SummaryPage />
+                </Suspense>
+              )}
+            />
             <Route path="/history" element={<HistoryPage />} />
             <Route path="/account" element={<AccountPage user={user} />} />
             <Route path="/categories" element={<CategoriesPage />} />

@@ -4,6 +4,8 @@
 }
 
 .category-list {
+  --category-action-size: 2.75rem;
+  --category-row-padding: 0.25rem;
   max-width: 36rem;
   margin: 0;
   padding: 0;
@@ -16,7 +18,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding-block: 0.25rem;
+  min-block-size: calc(var(--category-action-size) + 2 * var(--category-row-padding) + 1px);
+  padding-block: var(--category-row-padding);
   border-block-end: 1px solid var(--color-border);
 }
 
@@ -26,6 +29,16 @@
 
 .category-list button {
   flex: none;
-  min-inline-size: 2.75rem;
-  min-block-size: 2.75rem;
+  min-inline-size: var(--category-action-size);
+  min-block-size: var(--category-action-size);
+}
+
+.category-default {
+  flex: none;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--radius-element);
+  background: var(--color-butter);
+  color: var(--color-accent);
+  font-size: 0.75rem;
+  font-weight: 600;
 }

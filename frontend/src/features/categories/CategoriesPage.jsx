@@ -60,7 +60,9 @@ export default function CategoriesPage() {
           {categories.map((category) => (
             <li key={category.id}>
               <span>{category.name}</span>
-              {category.name !== DEFAULT_CATEGORY && (
+              {category.name === DEFAULT_CATEGORY ? (
+                <span className="category-default" title="This category cannot be deleted">Default</span>
+              ) : (
                 <IconButton
                   label={`Remove ${category.name}`}
                   tooltip="Remove category"

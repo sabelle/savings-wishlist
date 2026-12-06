@@ -11258,3 +11258,4668 @@ export this chat history and append it to llm_files/llm-chatlog.txt
 
 [2026-12-06T11:46:27+08:00] Assistant
 I’ll locate this session’s transcript and append the user and assistant messages to the chat log, with credentials redacted.
+
+
+This is the repo for a group final project. Please go over the repository that has been created and setup from my project members. Go over Agents.md and Design.md and readMe.
+I have attached a file called Project Proposal CS 409 that gives you the project proposal of what is being developed for this group project. Please read it and understand what is required of the product and the description. 
+I have attached a pdf called Functional Prototype Feature #2 which contains the feature that I have to implement so we will be doing that. Here is a figma of the feature: https://www.figma.com/proto/RtUkW19NdzaxSeJLC35aAL/Girl-Math-Wishlist---Purchase-Decisions-Prototype?node-id=2-2&starting-point-node-id=2%3A2
+Show less
+I'll start by going through the repo and the docs.
+Bash List repo files and read docs
+IN
+find . -path ./node_modules -prune -o -path '*/node_modules' -prune -o -type f -not -path './.git/*' -print | head -100 && cat AGENTS.md DESIGN.md README.md 2>/dev/null; ls
+OUT
+./README.md
+./.gitignore
+./docker-compose.yml
+./DESIGN.md
+./AGENTS.md
+./frontend/index.html
+./frontend/vite.config.js
+./frontend/.gitignore
+./frontend/package-lock.json
+./frontend/package.json
+./frontend/eslint.config.js
+./backend/package-lock.json
+./backend/package.json
+./frontend/src/index.css
+./frontend/src/main.jsx
+./frontend/src/App.jsx
+./backend/src/index.js
+./backend/src/app.js
+./frontend/src/components/AccountMenu.jsx
+./frontend/src/components/Navbar.jsx
+./frontend/src/components/Wordmark.jsx
+./backend/src/db/client.js
+./backend/src/db/init-auth.js
+./backend/src/db/auth.sql
+./backend/src/db/init-test-table.js
+./backend/src/db/test-table.sql
+./frontend/src/features/home/HomePage.jsx
+./frontend/src/features/auth/useAuth.js
+./frontend/src/features/auth/AuthPage.jsx
+./frontend/src/features/auth/authApi.js
+./frontend/src/features/account/AccountPage.jsx
+./backend/src/features/auth/auth.routes.js
+./backend/src/features/auth/passwords.js
+this repo is a js full-stack webapp.
+this is a university project not intended for production level use, so do not add too much complexity.
+
+for frontend use react + vite
+for backend use express.js server + postgresql, use sql no orm
+
+use npm
+
+to allow collaboration, keep your code modular
+you must read DESIGN.md for styling guidelines
+Use Astryx for UI components, plain CSS for styling, and Lucide for icons
+Use React Router for frontend routes and internal navigation. Use Link or NavLink for internal links, and keep session state above the routes so navigation can reuse it.
+# Girl Math Wishlist — Design Protocol
+
+This document defines the visual direction, user experience principles, and design quality standards for Girl Math Wishlist. All AI design and coding agents must read and follow it before creating, modifying, or reviewing any user-facing interface.
+
+The protocol establishes a shared design language rather than a rigid component specification. Agents are expected to exercise design judgment within these guidelines.
+
+## 1. Product Vision
+
+Girl Math Wishlist is a personal wishlist and intentional spending application for college students and young adults. It helps users organize things they want, reconsider purchases through a waiting period, prioritize meaningful items, and recognize the cumulative listed value of purchases they decide not to make.
+
+The application should feel like a curated shopping collection combined with a personal journal and a contemporary lifestyle app. It should not feel like a traditional budgeting dashboard, enterprise management tool, or conventional e-commerce platform designed to maximize purchases.
+
+The core emotional experience is satisfaction through intentional decision-making rather than acquisition.
+
+**Guiding principle: Design a shopping application that encourages people to buy less, rather than a budgeting application decorated to look like a shopping application.**
+
+## 2. Art Direction — Playful Editorial
+
+Adopt a playful editorial aesthetic inspired by independent fashion brands, contemporary lifestyle publications, boutique e-commerce experiences, and modern stationery design.
+
+The application should feel:
+
+- Youthful and expressive, without being childish.
+- Editorial and curated, rather than corporate or institutional.
+- Feminine-leaning, without relying on gender stereotypes.
+- Clean and restrained, without being sterile or visually generic.
+- Personal and approachable, while remaining polished and sophisticated.
+- Playful through thoughtful design decisions, rather than excessive decoration.
+
+Establish personality through confident typography, unexpected but harmonious color combinations, intentional compositions, product imagery, and understated humor. The interface should feel art-directed rather than assembled from a collection of prebuilt components.
+
+### Visual References
+
+Use the following brands as references for art direction, not as templates to reproduce:
+
+- [BAGGU](https://www.baggu.com/) — colorful minimalism, product-focused layouts, and an approachable visual identity.
+- [Papier](https://www.papier.com/) — expressive typography, contemporary stationery, and a personal, tactile quality.
+- [Lisa Says Gah](https://lisasaysgah.com/) — youthful fashion editorial design, distinctive imagery, and informal brand personality.
+- [Gohar World](https://gohar.world/) — unconventional composition, understated humor, and editorial restraint.
+- [ban.do](https://www.bando.com/) — retro graphic design influences and playful color combinations, used selectively.
+
+The preferred combination is BAGGU's product-focused simplicity, Papier's expressive typography, and a butter yellow–cobalt blue color direction. Interpret these influences independently. Do not copy another brand's assets, layouts, or visual identity directly.
+
+## 3. Visual Language
+
+### Color
+
+Favor a warm cream or off-white foundation with butter yellow and cobalt blue as the principal expressive accents. Dark ink or charcoal can provide a neutral anchor for readable text, while softer supporting tones may be introduced where appropriate.
+
+The palette should feel fresh, confident, slightly retro, and contemporary. Use color intentionally to establish hierarchy, identify actions, and distinguish meaningful states. Keep functional areas calm enough that product images remain visually prominent.
+
+Avoid burgundy, generic technology-oriented purple-to-blue gradients, overly saturated pink palettes, and excessive reliance on pastel colors as a substitute for personality.
+
+Exact colors and their application are left to the implementing agent. Establish a coherent palette and maintain it across the application. Verify contrast rather than assuming every brand-color combination is accessible.
+
+### Typography
+
+Treat typography as a central part of the visual identity. Consider pairing an expressive editorial typeface with a highly readable interface typeface. Serif, italic, or distinctive display typography can introduce personality in selected headings and summaries, while functional text should remain clear and efficient.
+
+Use differences in scale, weight, alignment, and placement to create hierarchy. Avoid oversized headings that consume useful screen space, excessive font variation, and decorative typography that interferes with comprehension.
+
+Choose a coherent type system and reuse it throughout the application. No specific font family or fixed type scale is mandated.
+
+### Composition and Space
+
+Treat each screen as a cohesive composition rather than a collection of independent widgets. Use alignment, spacing, visual rhythm, contrast, and dividers to establish relationships between information.
+
+Editorial asymmetry, varying content scales, and flat areas of color may be appropriate when they support the purpose of a screen. Maintain predictable organization for repeated content and essential interactions.
+
+Use whitespace deliberately. Minimalism should not result in sparse, inefficient layouts, and visual richness should not result in clutter.
+
+### Imagery
+
+Wishlist items are inherently visual. Let product photography contribute personality and variety, and make images useful for recognition and comparison.
+
+Preserve the integrity of user-provided product imagery. Support missing images and inconsistent source photography gracefully, without substituting unrelated stock photos or invented products.
+
+Avoid generic illustrations, decorative imagery, and visual assets that do not support the product experience.
+
+## 4. Avoid Generic AI-Generated Design
+
+The application must not resemble a generic AI-generated website, an interchangeable SaaS dashboard, or an unmodified component-library demonstration.
+
+Avoid defaulting to:
+
+- Purple-to-blue gradients, glowing effects, glassmorphism, and decorative background blobs.
+- Repetitive grids of identical metric cards or unnecessary bento layouts.
+- Placing every piece of information inside a separate bordered or elevated container.
+- Excessive rounded corners, pill-shaped controls, badges, chips, and drop shadows.
+- Generic illustrations, meaningless icons, decorative sparkles, and excessive emojis.
+- Oversized marketing headlines, generic welcome messages, and redundant explanatory text on functional screens.
+- Identical layout structures across pages that serve different purposes.
+- Default component-library styling without thoughtful adaptation.
+- Fabricated activity, artificial analytics, or decorative controls that do not work.
+
+Cards, grids, rounded corners, and conventional UI patterns are not inherently prohibited. Use them when justified by the content or interaction rather than treating them as defaults.
+
+Do not attempt to make a screen distinctive by adding more decoration. Distinctiveness should come from the quality of its typography, composition, visual hierarchy, imagery, and product-specific details.
+
+A useful test: if the interface could be rebranded as an unrelated application by changing only the logo and text, the design is probably too generic.
+
+## 5. Product-Specific Visual Identity
+
+Develop a recognizable visual identity from the application's actual purpose. Explore motifs associated with curated shopping collections, personal journals, shopping receipts, editorial rankings, the passage of time, and personal milestones.
+
+These motifs might appear as numbered wishlist priorities, receipt-inspired decision summaries, understated journal annotations, or a visually prominent current goal. Use such ideas selectively and only where they improve communication or reinforce the brand.
+
+The contrast between wanting something and deciding whether it is worth purchasing should be central to the experience.
+
+Do not turn the application into a literal scrapbook, receipt simulator, or novelty game. Keep the functional interface contemporary, clear, and efficient.
+
+## 6. Information Hierarchy and Usability
+
+Every screen must have a clearly identifiable primary purpose. Determine what the user is trying to accomplish and organize the interface around that task.
+
+- Make the most important information and primary actions immediately recognizable.
+- Keep secondary actions accessible without letting them compete for attention.
+- Use progressive disclosure when it helps users manage complex or infrequently used information.
+- Keep common tasks efficient; avoid unnecessary navigation, confirmations, and modal dialogs.
+- Use predictable navigation and interaction patterns throughout the application.
+- Design for realistic content and behavior, not only ideal demonstration scenarios.
+
+Playfulness should enhance the experience, never obscure functionality. Users should not need to interpret a joke or metaphor to understand an important control.
+
+## 7. Core Application Experiences
+
+The following describes the intended experience of the major features, not mandatory page layouts. Follow the project requirements and existing application architecture when determining how these experiences are organized.
+
+### Overview
+
+The overview should communicate the user's progress toward intentional spending. Emphasize the cumulative listed value of passed-on items, the current wishlist goal, and items ready for reconsideration.
+
+Present active wishlist value, purchased spending, and the number of passed-on items in a clear and appropriately prioritized manner. The overview should feel like the opening of a personal journal, not a financial analytics dashboard. Avoid charts and additional metrics that do not improve understanding.
+
+### Wishlist
+
+The wishlist should feel like a personally curated collection rather than a database table. Users must be able to add, edit, delete, browse, compare, rank, and filter items by category.
+
+Make item images, names, prices, priority rankings, and waiting-period information easy to understand together. Support both casual browsing and efficient management. Make the highest-ranked active item recognizable as the current goal without exaggerated visual treatments.
+
+When alternative sorting or filtering is available, distinguish the displayed order from the user's stored priority ranking. Provide an accessible alternative to any drag-and-drop ranking interaction.
+
+### Add and Edit Items
+
+Make adding and managing wishlist items straightforward. Support the required item details: name, price, link, image, category, and date added, with the date recorded automatically where appropriate.
+
+Clearly distinguish required and optional fields, provide useful validation, and preserve entered data when an operation fails. Do not introduce unnecessary steps or require elaborate information to save a simple wishlist item.
+
+### Waiting Period and Reconsideration
+
+The decision-making experience is a defining feature of the application. New items begin with a waiting period, such as 14 days, according to the product requirements.
+
+Clearly communicate when an item will be ready for reconsideration and when its waiting period has ended. Treat readiness as useful information rather than artificial urgency.
+
+When an item is ready, invite the user to reflect on whether they still want it. Make the available decisions easy to understand: record a purchase, pass on the item, or extend the waiting period. Users should also be able to record purchases that occur before the waiting period ends.
+
+Avoid manipulating the user toward a particular decision or making a legitimate choice artificially difficult. Allow users to correct accidental decisions.
+
+### Decision History
+
+Purchased and passed-on items should form a meaningful personal record. Make each decision's item, monetary value, and date easy to understand, as well as the relevant cumulative totals.
+
+The history can draw on journal or receipt conventions without becoming an administrative interface. Use restrained, satisfying feedback to acknowledge decisions rather than excessive gamification.
+
+### Goal Tracking
+
+Connect the cumulative listed value of passed-on items to the highest-ranked active wishlist item. Show the relationship between that value and the item's price through a clear progress representation.
+
+Make progress motivating without implying that the user has accumulated actual cash. Handle changed priorities, resolved goals, missing goals, zero-priced items, and progress exceeding the goal price gracefully.
+
+### Authentication and Account Management
+
+Sign-up, login, and account management should be consistent with the rest of the application. Prioritize clarity, privacy, accessible forms, and straightforward recovery from errors.
+
+Do not introduce generic illustrations, unnecessary marketing copy, or a separate visual identity for authentication screens. User wishlists and decision histories are private by default, as specified in the project proposal.
+
+## 8. Brand Voice and Microcopy
+
+The application's voice should be concise, conversational, lightly witty, and self-aware. The girl math concept provides an opportunity for personality, but humor should not interfere with usability or financial accuracy.
+
+Examples of suitable language:
+
+- “Want it. Or don't.”
+- “Worth the wait?”
+- “Still thinking about it.”
+- “The little things add up.”
+- “Good things are worth waiting for.”
+- “Not everything needs to come home with you.”
+- “A little less impulse. A little more intention.”
+- “Make room for what matters.”
+
+These are tonal references, not mandatory interface copy. Use editorial language selectively, and keep navigation, form labels, validation, errors, and important actions straightforward.
+
+Avoid forced slang, motivational clichés, infantilizing language, excessive enthusiasm, and guilt-based messaging. Do not shame users for spending or imply that every purchase is irresponsible.
+
+## 9. Interaction Design and Feedback
+
+Interactions should feel responsive, predictable, and intentional. Use subtle motion and feedback where they clarify changes, such as reordering items, recording a decision, updating progress, or opening a dialog.
+
+Avoid continuous decorative animation, exaggerated celebrations, effects that delay interactions, and transitions that cause unnecessary layout shifts. Respect reduced-motion preferences.
+
+Provide meaningful feedback after important actions and appropriate recovery options for accidental actions or failed operations.
+
+Every visible interactive element must serve a real purpose and function as expected. Do not ship decorative buttons, nonfunctional filters, or controls that imply unsupported capabilities.
+
+## 10. Responsive Design and Accessibility
+
+Treat mobile and desktop as equally important experiences. Adapt the layout to available space and user needs rather than merely shrinking or stacking a desktop composition.
+
+Maintain readable typography, efficient navigation, accessible touch targets, and clear information hierarchy across screen sizes. Prevent horizontal page overflow and ensure that important actions remain accessible.
+
+Target WCAG 2.2 AA. Verify sufficient color contrast, semantic markup, keyboard navigation, visible focus states, accessible form labels, meaningful image alternatives, appropriate dialog focus management, and accessible status and progress information.
+
+Do not rely exclusively on color, hovering, or dragging to communicate information or complete a task. Visual sophistication must not come at the expense of accessibility or usability.
+
+## 11. Financial Integrity and Ethical Design
+
+The application's concept of money “earned” is a playful reference to the listed value of items the user decided not to purchase. It does not represent actual income, cash savings, or available funds.
+
+Maintain clear distinctions between:
+
+- **Active wishlist value:** the combined listed prices of items still under consideration.
+- **Purchased spending:** the combined recorded monetary amounts of purchased items.
+- **Passed-on value:** the combined recorded listed prices of items the user decided not to purchase.
+- **Goal progress:** the relationship between the cumulative passed-on value and the current goal item's price.
+
+Use concise explanatory language near relevant summaries, such as “Based on the listed prices of items you decided not to buy. This is not actual cash savings.”
+
+Never imply that users can afford an item simply because the equivalent value of avoided purchases has reached its price. Do not present avoided spending as a bank balance or subtract it from recorded spending to create misleading financial totals.
+
+Ensure that each item contributes only to the appropriate total, that summaries remain consistent with recorded decisions, and that historical values are not silently altered by unrelated edits. Treat waiting-period readiness independently from an item's purchase-decision status.
+
+Do not introduce artificial scarcity, guilt-based notifications, shopping recommendations, or engagement mechanics that encourage unnecessary consumption. Support user autonomy and thoughtful purchasing decisions.
+
+## 12. Consistency and Implementation
+
+Maintain a coherent design system across the application. Establish reusable conventions for color, typography, spacing, layout, interaction states, and recurring interface elements. Centralize design tokens and reuse existing components where appropriate.
+
+Use the project's existing architecture, dependencies, and frontend conventions unless a change is justified. Adapt any component library to the application's visual language rather than shipping its default appearance.
+
+Do not introduce inconsistent styling because a page is being implemented independently. Preserve established design decisions unless a deliberate, application-wide revision is warranted.
+
+Account for realistic application states, including empty collections, loading, errors, missing images, long product names, failed operations, and completed decisions. Do not hardcode sample financial totals or demonstration content into functional production screens.
+
+Keep implementation proportionate to the scope of the project. Avoid overengineering and unnecessary dependencies for minor visual effects.
+
+This protocol intentionally does not mandate exact component styling, font families, color values, spacing scales, corner radii, breakpoints, or page layouts. Establish these through thoughtful implementation and maintain consistency once chosen.
+
+## 13. Workflow for AI Agents
+
+Before implementing or modifying an interface:
+
+1. Read this document and the relevant product requirements.
+2. Inspect the existing application, shared components, and design tokens.
+3. Identify the screen's primary user task and information hierarchy.
+4. Reuse established design patterns where appropriate.
+5. Make deliberate visual decisions that support the playful editorial direction.
+6. Implement functional interactions and relevant application states.
+7. Verify responsiveness, accessibility, data consistency, and visual coherence.
+8. Review the rendered interface from the perspective of an actual user.
+
+Do not blindly translate requirements into cards, buttons, and containers. Consider whether the composition and visual language suit this particular product, not merely whether the implementation is technically correct.
+
+Do not redesign unrelated pages while implementing a feature. If an existing pattern conflicts with this protocol, address the inconsistency deliberately rather than introducing a competing pattern.
+
+When reporting completion, identify significant design decisions, any departures from this protocol, and any checks that could not be performed. Do not claim that an interface was visually or functionally verified unless it was actually checked.
+
+## 14. Design Quality Checklist
+
+Before considering any interface complete, verify:
+
+- [ ] The screen has a clear purpose and recognizable primary action.
+- [ ] The most important information is immediately distinguishable.
+- [ ] The design feels intentionally composed and specific to Girl Math Wishlist.
+- [ ] The playful editorial identity is present without interfering with usability.
+- [ ] Color, typography, spacing, and recurring patterns are consistent.
+- [ ] Containers, imagery, icons, and decorative details have a clear purpose.
+- [ ] All visible controls work as expected.
+- [ ] Realistic content, empty states, loading states, and errors are accommodated.
+- [ ] The interface works across mobile and desktop screen sizes.
+- [ ] Accessibility requirements have been addressed and verified where possible.
+- [ ] Financial summaries and goal progress are accurate and appropriately contextualized.
+- [ ] The experience encourages thoughtful consumption without judgment or manipulation.
+- [ ] The result does not resemble a generic AI-generated dashboard or an unmodified component-library template.
+
+If a check fails, address the issue before treating the implementation as complete, or explicitly document the remaining limitation.
+
+---
+
+**Final standard:** The application should feel like a thoughtfully designed independent consumer product: youthful, expressive, personal, and distinctly playful editorial, while remaining practical enough for everyday use. When uncertain, prioritize usability, intentionality, consistency, and visual restraint over decoration.
+# savings-wishlist
+wishlist tracker with a twist, inspired by "girl math" in pop culture; tracking how much you save
+
+## Run locally
+
+Start PostgreSQL from the repo root with `docker compose up -d db`. Create
+`backend/.env` with the database URL for the local Compose service.
+
+```dotenv
+DATABASE_URL=postgresql://myapp:1234@127.0.0.1:5432/myapp
+```
+
+From `backend`, install dependencies, create the auth tables, and start Express.
+
+```sh
+npm install
+npm run db:init:auth
+npm start
+```
+
+In another terminal, run the frontend from `frontend`.
+
+```sh
+npm install
+npm run dev
+```
+
+Open the Vite URL to sign up or sign in. Vite proxies `/api` to port 3000 by
+default. If you set a different backend port, set `BACKEND_URL` when starting Vite.
+AGENTS.md
+DESIGN.md
+README.md
+backend
+docker-compose.yml
+frontend
+Bash Read all source files
+IN
+for f in docker-compose.yml backend/package.json backend/src/index.js backend/src/app.js backend/src/db/*.js backend/src/db/*.sql backend/src/features/auth/*.js frontend/package.json frontend/vite.config.js frontend/index.html frontend/src/main.jsx frontend/src/App.jsx frontend/src/components/*.jsx frontend/src/features/*/*; do echo "=== f";cat"f"; done
+OUT
+=== docker-compose.yml
+services:
+  db:
+    image: postgres:18
+    container_name: myapp-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: myapp
+      POSTGRES_PASSWORD: "1234"
+      POSTGRES_DB: myapp
+
+    ports:
+      - "127.0.0.1:5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U myapp -d myapp"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:=== backend/package.json
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/index.js",
+    "db:init": "node --env-file=.env src/db/init-test-table.js",
+    "db:init:auth": "node --env-file-if-exists=.env src/db/init-auth.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  }
+}
+=== backend/src/index.js
+const app = require('./app');
+
+const port = process.env.PORT || 3000;
+
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok' });
+});
+
+app.listen(port, () => {
+  console.log(`Backend listening on port ${port}`);
+});
+=== backend/src/app.js
+const express = require('express');
+const authRoutes = require('./features/auth/auth.routes');
+
+const app = express();
+
+app.use('/api/auth', authRoutes);
+
+module.exports = app;
+=== backend/src/db/client.js
+const { Pool } = require('pg');
+
+const connectionString = process.env.DATABASE_URL;
+
+if (!connectionString) {
+  throw new Error('DATABASE_URL is required to connect to PostgreSQL');
+}
+
+module.exports = new Pool({ connectionString, connectionTimeoutMillis: 5000 });
+=== backend/src/db/init-auth.js
+const { readFile } = require('node:fs/promises');
+const path = require('node:path');
+const pool = require('./client');
+
+async function initAuth() {
+  try {
+    const sql = await readFile(path.join(__dirname, 'auth.sql'), 'utf8');
+    await pool.query(sql);
+    console.log('Authentication tables are ready.');
+  } finally {
+    await pool.end();
+  }
+}
+
+initAuth().catch((error) => {
+  console.error('Could not initialize authentication tables:', error.message);
+  process.exitCode = 1;
+});
+=== backend/src/db/init-test-table.js
+const { readFile } = require('node:fs/promises');
+const path = require('node:path');
+const pool = require('./client');
+
+async function initTestTable() {
+  try {
+    const sql = await readFile(path.join(__dirname, 'test-table.sql'), 'utf8');
+    await pool.query(sql);
+    await pool.query('SELECT id, created_at FROM public.connection_test LIMIT 1');
+    console.log('PostgreSQL connection verified. public.connection_test is ready.');
+  } finally {
+    await pool.end();
+  }
+}
+
+initTestTable().catch((error) => {
+  console.error('Could not initialize the PostgreSQL test table:', error.message);
+  process.exitCode = 1;
+});
+=== backend/src/db/auth.sql
+CREATE TABLE IF NOT EXISTS users (
+  id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  email text NOT NULL UNIQUE,
+  password_hash text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS auth_sessions (
+  token_hash text PRIMARY KEY,
+  user_id integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at timestamptz NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS auth_sessions_expires_at_idx ON auth_sessions (expires_at);
+=== backend/src/db/test-table.sql
+CREATE TABLE IF NOT EXISTS public.connection_test (
+  id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+=== backend/src/features/auth/auth.routes.js
+const express = require('express');
+const { createHash, randomBytes } = require('node:crypto');
+const pool = require('../../db/client');
+const { hashPassword, matchesPassword } = require('./passwords');
+
+const router = express.Router();
+const cookieName = 'savings_session';
+const sessionLifetime = 7 * 24 * 60 * 60 * 1000;
+const cookieOptions = {
+  httpOnly: true,
+  sameSite: 'lax',
+  secure: process.env.NODE_ENV === 'production',
+  path: '/',
+};
+
+function hashToken(token) {
+  return createHash('sha256').update(token).digest('hex');
+}
+
+function newSession() {
+  const token = randomBytes(32).toString('hex');
+  return { token, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + sessionLifetime) };
+}
+
+function readSessionHash(req) {
+  const match = req.headers.cookie?.match(/(?:^|;\s*)savings_session=([a-f0-9]{64})(?=;|$)/);
+  return match ? hashToken(match[1]) : null;
+}
+
+function readCredentials(body) {
+  const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
+  const password = typeof body?.password === 'string' ? body.password : '';
+  const validEmail = email.length <= 254 && !email.includes('\0') && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  return { email, password, validEmail };
+}
+
+router.use((req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  if (req.method === 'POST' && !req.is('application/json')) {
+    return res.status(415).json({ error: 'Send the request as JSON.' });
+  }
+  next();
+});
+
+router.use(express.json({ limit: '4kb' }));
+
+router.post('/register', async (req, res) => {
+  const { email, password, validEmail } = readCredentials(req.body);
+  if (!validEmail || password.length < 8 || password.length > 128) {
+    return res.status(400).json({ error: 'Enter a valid email and a password of 8 to 128 characters.' });
+  }
+
+  const passwordHash = await hashPassword(password);
+  const session = newSession();
+  const { rows: [user] } = await pool.query(`
+    WITH new_user AS (
+      INSERT INTO users (email, password_hash) VALUES ($1, $2)
+      ON CONFLICT (email) DO NOTHING
+      RETURNING id, email
+    ), new_session AS (
+      INSERT INTO auth_sessions (token_hash, user_id, expires_at)
+      SELECT $3, id, $4 FROM new_user
+    )
+    SELECT id, email FROM new_user
+  `, [email, passwordHash, session.tokenHash, session.expiresAt]);
+
+  if (!user) {
+    return res.status(409).json({ error: 'An account with that email already exists.' });
+  }
+
+  res.cookie(cookieName, session.token, { ...cookieOptions, maxAge: sessionLifetime });
+  res.status(201).json({ user });
+});
+
+router.post('/login', async (req, res) => {
+  const { email, password, validEmail } = readCredentials(req.body);
+  if (!validEmail || !password || password.length > 128) {
+    return res.status(400).json({ error: 'Enter a valid email and password.' });
+  }
+
+  const { rows: [user] } = await pool.query(
+    'SELECT id, email, password_hash FROM users WHERE email = 1',[email],);if(!user||!(awaitmatchesPassword(password,user.passwordhash)))returnres.status(401).json(error:'Emailorpasswordisincorrect.');constsession=newSession();awaitpool.query(`WITHexpiredsessionsAS(DELETEFROMauthsessionsWHEREexpiresat<=CURRENTTIMESTAMP)INSERTINTOauthsessions(tokenhash,userid,expiresat)VALUES(1, $2, $3)
+  `, [session.tokenHash, user.id, session.expiresAt]);
+
+  res.cookie(cookieName, session.token, { ...cookieOptions, maxAge: sessionLifetime });
+  res.json({ user: { id: user.id, email: user.email } });
+});
+
+router.get('/me', async (req, res) => {
+  const tokenHash = readSessionHash(req);
+  if (tokenHash) {
+    const { rows: [user] } = await pool.query(`
+      SELECT users.id, users.email
+      FROM auth_sessions
+      JOIN users ON users.id = auth_sessions.user_id
+      WHERE token_hash = $1 AND expires_at > CURRENT_TIMESTAMP
+    `, [tokenHash]);
+
+    if (user) {
+      return res.json({ user });
+    }
+
+    res.clearCookie(cookieName, cookieOptions);
+  }
+
+  res.status(401).json({ error: 'Sign in to continue.' });
+});
+
+router.post('/logout', async (req, res) => {
+  const tokenHash = readSessionHash(req);
+  if (tokenHash) {
+    await pool.query('DELETE FROM auth_sessions WHERE token_hash = $1', [tokenHash]);
+  }
+
+  res.clearCookie(cookieName, cookieOptions);
+  res.sendStatus(204);
+});
+
+router.use((error, req, res, next) => {
+  if (res.headersSent) return next(error);
+
+  if (error.status === 400 || error.status === 413 || error.status === 415) {
+    return res.status(error.status).json({ error: 'Invalid request body.' });
+  }
+
+  console.error('Authentication request failed:', error.message);
+  res.status(500).json({ error: 'Authentication is unavailable. Try again.' });
+});
+
+module.exports = router;
+=== backend/src/features/auth/passwords.js
+const { randomBytes, scrypt, timingSafeEqual } = require('node:crypto');
+const { promisify } = require('node:util');
+
+const deriveKey = promisify(scrypt);
+const keyLength = 64;
+const options = { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
+
+async function hashPassword(password) {
+  const salt = randomBytes(16).toString('hex');
+  const key = await deriveKey(password, salt, keyLength, options);
+  return `${salt}:${key.toString('hex')}`;
+}
+
+async function matchesPassword(password, passwordHash) {
+  const [salt, hash] = passwordHash.split(':');
+  const expected = Buffer.from(hash, 'hex');
+  const key = await deriveKey(password, salt, keyLength, options);
+  return timingSafeEqual(key, expected);
+}
+
+module.exports = { hashPassword, matchesPassword };
+=== frontend/package.json
+{
+  "name": "frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint .",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@astryxdesign/core": "^0.7.17",
+    "@astryxdesign/theme-neutral": "^0.7.17",
+    "@stylexjs/stylex": "^0.19.2",
+    "lucide-react": "^1.86.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^7.18.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "eslint": "^10.14.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.7",
+    "globals": "^17.13.0",
+    "vite": "^8.3.6"
+  }
+}
+=== frontend/vite.config.js
+import { env } from 'node:process'
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    proxy: {
+      '/api': env.BACKEND_URL || 'http://127.0.0.1:3000',
+    },
+  },
+})
+=== frontend/index.html
+<!doctype html>
+<html lang="en" data-theme="light" data-astryx-theme="neutral">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Girl Math Wishlist</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
+=== frontend/src/main.jsx
+import { Theme } from '@astryxdesign/core/theme'
+import { neutralTheme } from '@astryxdesign/theme-neutral/built'
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter } from 'react-router'
+import '@astryxdesign/theme-neutral/fonts.css'
+import '@astryxdesign/core/reset.css'
+import '@astryxdesign/core/astryx.css'
+import '@astryxdesign/theme-neutral/theme.css'
+import './index.css'
+import App from './App.jsx'
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <Theme theme={neutralTheme} mode="light">
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    </Theme>
+  </StrictMode>,
+)
+=== frontend/src/App.jsx
+import { Banner } from '@astryxdesign/core/Banner'
+import { Button } from '@astryxdesign/core/Button'
+import { Spinner } from '@astryxdesign/core/Spinner'
+import RotateCw from 'lucide-react/icons/rotate-cw'
+import { Navigate, Route, Routes } from 'react-router'
+import Navbar from './components/Navbar.jsx'
+import Wordmark from './components/Wordmark.jsx'
+import AccountPage from './features/account/AccountPage.jsx'
+import AuthPage from './features/auth/AuthPage.jsx'
+import { useAuth } from './features/auth/useAuth.js'
+import HomePage from './features/home/HomePage.jsx'
+
+function App() {
+  const { user, sessionError, signIn, signUp, signOut } = useAuth()
+
+  if (user) {
+    return (
+      <>
+        <Navbar onSignOut={signOut} />
+        <main className="app-content">
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/account" element={<AccountPage user={user} />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </main>
+      </>
+    )
+  }
+
+  let page
+  if (sessionError) {
+    page = (
+      <div className="session-error">
+        <Banner status="error" title={sessionError} role="alert" />
+        <Button
+          label="Retry"
+          variant="primary"
+          icon={<RotateCw size={16} aria-hidden="true" />}
+          onClick={() => window.location.reload()}
+        />
+      </div>
+    )
+  } else if (user === undefined) {
+    page = (
+      <Spinner label="Checking your session…" size="sm" />
+    )
+  } else {
+    page = (
+      <Routes>
+        <Route path="/sign-in" element={<AuthPage key="sign-in" onSubmit={signIn} />} />
+        <Route path="/sign-up" element={<AuthPage key="sign-up" isSignUp onSubmit={signUp} />} />
+        <Route path="*" element={<Navigate to="/sign-in" replace />} />
+      </Routes>
+    )
+  }
+
+  return (
+    <main className="auth-content">
+      <div className="auth-letterhead"><Wordmark /></div>
+      {page}
+    </main>
+  )
+}
+
+export default App
+=== frontend/src/components/AccountMenu.jsx
+import { Avatar } from '@astryxdesign/core/Avatar'
+import { DropdownMenu, DropdownMenuItem } from '@astryxdesign/core/DropdownMenu'
+import { LinkProvider } from '@astryxdesign/core/Link'
+import LogOut from 'lucide-react/icons/log-out'
+import UserRound from 'lucide-react/icons/user-round'
+import { useState } from 'react'
+import { NavLink } from 'react-router'
+
+function MenuLink({ href, ...props }) {
+  return <NavLink {...props} to={href} end />
+}
+
+export default function AccountMenu({ onSignOut }) {
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState('')
+
+  async function handleSignOut() {
+    if (pending) return
+
+    setPending(true)
+    setError('')
+
+    try {
+      await onSignOut()
+    } catch (error) {
+      setError(error.message)
+    } finally {
+      setPending(false)
+    }
+  }
+
+  return (
+    <LinkProvider component={MenuLink}>
+      <DropdownMenu
+        alignment="end"
+        menuWidth={192}
+        renderTrigger={(triggerProps) => (
+          <Avatar {...triggerProps} size={40} alt="Account options" tooltip={false} className="account-trigger" />
+        )}
+        footer={error ? <p className="account-menu-error" role="alert">{error}</p> : undefined}
+      >
+        <DropdownMenuItem
+          href="/account"
+          label="My account"
+          icon={<UserRound size={16} aria-hidden="true" />}
+        />
+        <DropdownMenuItem
+          label={pending ? 'Signing out…' : 'Sign out'}
+          icon={<LogOut size={16} aria-hidden="true" />}
+          variant="destructive"
+          onClick={handleSignOut}
+          hasCloseOnSelect={false}
+          aria-busy={pending || undefined}
+        />
+      </DropdownMenu>
+    </LinkProvider>
+  )
+}
+=== frontend/src/components/Navbar.jsx
+import { NavLink } from 'react-router'
+import AccountMenu from './AccountMenu.jsx'
+import Wordmark from './Wordmark.jsx'
+
+export default function Navbar({ onSignOut }) {
+  return (
+    <nav className="site-nav" aria-label="Main navigation">
+      <div className="site-nav-inner">
+        <div className="site-nav-group">
+          <Wordmark />
+          <div className="site-nav-links">
+            <NavLink to="/" end className="site-nav-link">Home</NavLink>
+          </div>
+        </div>
+        <AccountMenu onSignOut={onSignOut} />
+      </div>
+    </nav>
+  )
+}
+=== frontend/src/components/Wordmark.jsx
+export default function Wordmark() {
+  return (
+    <span className="wordmark">
+      <span className="wordmark-name">Girl Math</span>{' '}
+      <span className="wordmark-label">Wishlist</span>
+    </span>
+  )
+}
+=== frontend/src/features/account/AccountPage.jsx
+export default function AccountPage({ user }) {
+  return (
+    <>
+      <h1 className="page-title">My account</h1>
+      <dl className="account-details">
+        <dt>Email address</dt>
+        <dd>{user.email}</dd>
+      </dl>
+    </>
+  )
+}
+=== frontend/src/features/auth/AuthPage.jsx
+import { Banner } from '@astryxdesign/core/Banner'
+import { Button } from '@astryxdesign/core/Button'
+import { TextInput } from '@astryxdesign/core/TextInput'
+import { useState } from 'react'
+import { Link } from 'react-router'
+
+export default function AuthPage({ isSignUp, onSubmit }) {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState('')
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+    if (pending) return
+
+    setPending(true)
+    setError('')
+
+    const fields = new FormData(event.currentTarget)
+    try {
+      await onSubmit({ email: fields.get('email'), password: fields.get('password') })
+    } catch (error) {
+      setError(error.message)
+    } finally {
+      setPending(false)
+    }
+  }
+
+  return (
+    <div>
+      <h1 className="page-title">{isSignUp ? 'Create an account' : 'Sign in'}</h1>
+
+      <form className="auth-form" onSubmit={handleSubmit}>
+        <TextInput
+          label="Email"
+          htmlName="email"
+          type="email"
+          autoComplete="email"
+          maxLength={254}
+          required
+          width="100%"
+          size="lg"
+          controlClassName="auth-field-control"
+          value={email}
+          onChange={setEmail}
+        />
+        <TextInput
+          label="Password"
+          htmlName="password"
+          type="password"
+          autoComplete={isSignUp ? 'new-password' : 'current-password'}
+          description={isSignUp ? 'Use 8 to 128 characters.' : undefined}
+          minLength={isSignUp ? 8 : undefined}
+          maxLength={128}
+          required
+          width="100%"
+          size="lg"
+          controlClassName="auth-field-control"
+          value={password}
+          onChange={setPassword}
+        />
+
+        {error && <Banner status="error" title={error} role="alert" />}
+        <Button
+          type="submit"
+          label={isSignUp ? 'Sign up' : 'Sign in'}
+          variant="primary"
+          size="lg"
+          width="100%"
+          isLoading={pending}
+        />
+      </form>
+
+      <p className="auth-alternate">
+        {isSignUp ? 'Already have an account? ' : 'Need an account? '}
+        <Link to={isSignUp ? '/sign-in' : '/sign-up'}>{isSignUp ? 'Sign in' : 'Sign up'}</Link>
+      </p>
+    </div>
+  )
+}
+=== frontend/src/features/auth/authApi.js
+async function request(action, { body, signal } = {}) {
+  const response = await fetch(`/api/auth/${action}`, {
+    method: body ? 'POST' : 'GET',
+    headers: body ? { 'Content-Type': 'application/json' } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+    signal,
+  })
+
+  if (response.status === 204 || (action === 'me' && response.status === 401)) {
+    return null
+  }
+
+  const data = await response.json().catch(() => null)
+  if (!response.ok || !data?.user) {
+    throw new Error(data?.error || 'Could not reach authentication. Try again.')
+  }
+
+  return data.user
+}
+
+export const authApi = {
+  getCurrentUser(signal) {
+    return request('me', { signal })
+  },
+  signIn(credentials) {
+    return request('login', { body: credentials })
+  },
+  signUp(credentials) {
+    return request('register', { body: credentials })
+  },
+  signOut() {
+    return request('logout', { body: {} })
+  },
+}
+=== frontend/src/features/auth/useAuth.js
+import { useEffect, useState } from 'react'
+import { authApi } from './authApi.js'
+
+export function useAuth() {
+  const [user, setUser] = useState(undefined)
+  const [sessionError, setSessionError] = useState('')
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    authApi.getCurrentUser(controller.signal)
+      .then((user) => {
+        if (!controller.signal.aborted) setUser(user)
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setSessionError(error.message)
+      })
+
+    return () => controller.abort()
+  }, [])
+
+  async function signIn(credentials) {
+    setUser(await authApi.signIn(credentials))
+  }
+
+  async function signUp(credentials) {
+    setUser(await authApi.signUp(credentials))
+  }
+
+  async function signOut() {
+    await authApi.signOut()
+    setUser(null)
+  }
+
+  return { user, sessionError, signIn, signUp, signOut }
+}
+=== frontend/src/features/home/HomePage.jsx
+import Bookmark from 'lucide-react/icons/bookmark'
+
+export default function HomePage() {
+  return (
+    <>
+      <h1 className="page-title wishlist-title">My <em>wishlist</em></h1>
+      <div className="wishlist-empty">
+        <Bookmark size={19} strokeWidth={1.7} aria-hidden="true" />
+        <p>No saved items yet.</p>
+      </div>
+    </>
+  )
+}
+The repo is an early scaffold: auth only, no items table yet. Let me check the styles and the Astryx components I can use.
+Bash Read CSS, list Astryx components, check env
+IN
+cat frontend/src/index.css; ls frontend/node_modules/@astryxdesign/core/ 2>/dev/null | head -100; ls backend/node_modules | head -3; docker ps 2>&1 | head -3; ls backend/.env 2>&1
+OUT
+Exit code 1
+[data-astryx-theme='neutral'] {
+  --color-background-body: #fdf9ee;
+  --color-background-surface: #fffcf4;
+  --color-background-card: var(--color-background-surface);
+  --color-background-popover: var(--color-background-surface);
+  --color-text-primary: #252620;
+  --color-text-secondary: #5b5549;
+  --color-border: #d5ccba;
+  --color-border-emphasized: #847b68;
+  --color-accent: #193bbb;
+  --color-accent-muted: #e9edff;
+  --color-text-accent: var(--color-accent);
+  --color-icon-accent: var(--color-accent);
+  --color-on-accent: #fff;
+  --color-error: #a8202b;
+  --color-text-error: var(--color-error);
+  --color-error-muted: #fbe8e4;
+  --color-on-error-muted: #831822;
+  --font-family-heading: Georgia, 'Times New Roman', serif;
+  --radius-element: 0.25rem;
+  --radius-container: 0.375rem;
+}
+
+:root {
+  --content-width: 60rem;
+  --page-gutter: clamp(1rem, 5vw, 2.5rem);
+  --color-butter: #f8e492;
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--color-background-body);
+  color: var(--color-text-primary);
+}
+
+.site-nav {
+  border-block-end: 1px solid var(--color-accent);
+  background: var(--color-background-surface);
+}
+
+.site-nav-inner,
+.app-content {
+  width: calc(100% - 2 * var(--page-gutter));
+  max-width: var(--content-width);
+  margin-inline: auto;
+}
+
+.site-nav-inner,
+.site-nav-group,
+.site-nav-links {
+  display: flex;
+  align-items: center;
+}
+
+.site-nav-inner {
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 4rem;
+  padding-block: 0.375rem;
+}
+
+.site-nav-group {
+  flex-wrap: wrap;
+  gap: 0 clamp(0.75rem, 4vw, 2rem);
+}
+
+.site-nav-links {
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  color: var(--color-accent);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.wordmark-name {
+  font-family: var(--font-family-heading);
+  font-size: clamp(1.25rem, 4vw, 1.5rem);
+  font-style: italic;
+  letter-spacing: -0.045em;
+}
+
+.wordmark-label {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-…
+Dependencies aren't installed yet. I'll install them so I can check the Astryx component APIs and build-test my work.
+Bash Install deps and list Astryx components
+IN
+(cd frontend && npm install --silent 2>&1 | tail -3) && (cd backend && npm install --silent 2>&1 | tail -3) && ls frontend/node_modules/@astryxdesign/core/; which psql postgres pg_ctl 2>&1; node -v
+OUT
+CHANGELOG.md
+README.md
+dist
+docs.mjs
+groups.doc.mjs
+locales
+package.json
+scripts
+src
+psql not found
+postgres not found
+pg_ctl not found
+v24.22.2
+Bash Inspect Astryx package layout
+IN
+cd /Users/kailu03/Desktop/KailashCS/MCS/CS409/FinalProjectWork/savings-wishlist-main/frontend/node_modules/@astryxdesign/core && ls src; head -60 README.md; cat package.json | grep -A3 '"exports"'
+OUT
+AlertDialog
+AppShell
+AspectRatio
+Avatar
+AvatarGroup
+Badge
+Banner
+BaseProps.ts
+Blockquote
+BottomSheet
+Breadcrumbs
+Button
+ButtonGroup
+Calendar
+Card
+Carousel
+Center
+Chat
+CheckboxInput
+CheckboxList
+Citation
+ClickableCard
+Code
+CodeBlock
+Collapsible
+CommandPalette
+ComplexSelector
+ContextMenu
+DateInput
+DateRangeInput
+DateTimeInput
+Dialog
+Divider
+Drawer
+DropdownMenu
+EmptyState
+Field
+FieldStatus
+FileInput
+FormLayout
+Grid
+HStack
+Heading
+HoverCard
+Icon
+IconButton
+Indicator
+InfoTip
+InputGroup
+InteractiveRoleContext
+Item
+Kbd
+Layer
+Layout
+Lightbox
+Link
+List
+Markdown
+MetadataList
+MobileNav
+MoreMenu
+MultiSelector
+NavIcon
+NavItem
+NavMenu
+NumberInput
+Outline
+OverflowList
+Overlay
+Pagination
+Popover
+PowerSearch
+ProgressBar
+README.md
+RadioList
+Resizable
+ScrollableArea
+Section
+SegmentedControl
+SelectableCard
+Selector
+SideNav
+SizeContext
+Skeleton
+Slider
+SnapPaging
+Spinner
+Stack
+StatusDot
+Stepper
+Swipe
+Switch
+TabList
+Table
+Text
+TextArea
+TextInput
+Thumbnail
+TimeInput
+Timer
+Timestamp
+Toast
+ToggleButton
+Token
+Tokenizer
+Toolbar
+Tooltip
+TopNav
+TreeList
+Typeahead
+VStack
+VisuallyHidden
+animator
+astryx.css.d.ts
+doc-mjs.d.ts
+dragToSnapPoints
+gestures
+hooks
+i18n
+index.ts
+internal
+keyboard
+motion
+naming.ts
+palette
+privateAttributes
+raw-import.d.ts
+reorderable
+reset.css
+reset.css.d.ts
+tailwind-theme.css
+tailwind-theme.css.d.ts
+theme
+utils
+virtualization
+# @astryxdesign/core
+
+Core UI components, theme system, and utilities for the Astryx design system. For project setup, see [Quick Start](#quick-start) below.
+
+> **Setup is install, then `init`.** Add the CLI at Core's version and run `init` once, before you write UI:
+>
+> ```bash
+> npm install -D -E @astryxdesign/cli@<core version>   # or: pnpm add -D -E / yarn add -D -E / bun add -d --exact
+> npx @astryxdesign/cli init                           # asks no questions
+> ```
+>
+> Use the version of `@astryxdesign/core` you have. Keep `-E` when `package.json` pins Core exactly, as the starters do; leave it out when Core has a `^` or `~` range.
+>
+> `init` prints the getting-started steps (styles, theme) and saves the Astryx guide to your `AGENTS.md`/`CLAUDE.md`: components, templates, and design tokens, so any agent working in the project builds with Astryx instead of guessing. Read it before you write UI. Always use the scoped name: the unscoped `astryx` resolves to an unrelated npm package until `@astryxdesign/cli` is a dependency. See [Astryx CLI](#astryx-cli).
+
+> **Building with an AI agent?** Ask the Astryx CLI before you write code. These commands work with or without the install above:
+>
+> ```bash
+> npx @astryxdesign/cli build "<what you are building>"   # the template, blocks and components to start from
+> npx @astryxdesign/cli component <Name>                  # one component's props, variants and examples
+> npx @astryxdesign/cli doctor --built .                  # checks the setup and the code you wrote
+> ```
+>
+> The `.doc.mjs` files in this package are only part of what the CLI knows: it also has page templates, blocks and checks that no source file shows.
+
+## Component Docs
+
+Look up any component's full API (props, variants, examples, best practices, and theming) via the Astryx CLI:
+
+```bash
+npx @astryxdesign/cli init                   # one-time: writes the component guide into AGENTS.md / CLAUDE.md
+npx @astryxdesign/cli component Button        # full docs for a component
+npx @astryxdesign/cli component --list        # list all components
+```
+
+> Use the scoped `@astryxdesign/cli`: it runs with or without installing, while the unscoped `astryx` resolves to an unrelated npm package until the CLI is a dependency.
+
+## Page Layouts
+
+Building a full page? Start with a template rather than composing from scratch.
+Templates are content-only; they compose `Layout` with header, content, and
+panel slots into common page patterns (dashboards, settings, forms, detail pages).
+Wrap them in your own app chrome (`AppShell`, `TopNav`, `SideNav`) to add
+global navigation.
+
+Requires `@astryxdesign/cli` at Core's version: `npm install -D -E @astryxdesign/cli@<core version>` (leave out `-E` when Core has a `^` or `~` range).
+
+```bash
+astryx template --list              # browse all page and block templates
+astryx template dashboard           # emit full page source
+astryx template settings --skeleton # layout skeleton with spatial annotations
+```
+
+## Astryx CLI
+
+The CLI (`@astryxdesign/cli`) provides additional tooling:
+
+```bash
+astryx --help                       # full listing of all commands
+astryx component Button             # full docs + related block templates
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+Bash List doc files for key components
+IN
+cd /Users/kailu03/Desktop/KailashCS/MCS/CS409/FinalProjectWork/savings-wishlist-main/frontend/node_modules/@astryxdesign/core/src && ls Dialog TabList ProgressBar Toast RadioList Badge Selector NumberInput SegmentedControl
+OUT
+Badge:
+Badge.doc.mjs
+Badge.test-violations.tsx
+Badge.tsx
+index.ts
+
+Dialog:
+Dialog.doc.mjs
+Dialog.tsx
+DialogContext.ts
+DialogHeader.doc.mjs
+DialogHeader.tsx
+index.ts
+useImperativeDialog.doc.mjs
+useImperativeDialog.tsx
+
+NumberInput:
+NumberInput.doc.mjs
+NumberInput.tsx
+index.ts
+numberInputCommit.ts
+numberParser.ts
+
+ProgressBar:
+ProgressBar.doc.mjs
+ProgressBar.tsx
+ProgressBarMarkTooltip.tsx
+ProgressBarTouch.ts
+index.ts
+
+RadioList:
+RadioList.doc.mjs
+RadioList.tsx
+RadioListItem.doc.mjs
+RadioListItem.tsx
+RadioListReasonContext.ts
+index.ts
+
+SegmentedControl:
+SegmentedControl.doc.mjs
+SegmentedControl.tsx
+SegmentedControlContext.ts
+SegmentedControlItem.doc.mjs
+SegmentedControlItem.tsx
+index.ts
+useSegmentedSelectionMotion.ts
+useSegmentedTouchTracking.ts
+
+Selector:
+Selector.doc.mjs
+Selector.tsx
+SelectorBottomSheet.tsx
+SelectorOption.doc.mjs
+SelectorOption.tsx
+SelectorRowLayoutContext.ts
+hooks.ts
+index.ts
+optionShape.ts
+selectableOptionEntries.ts
+selectorPresentation.stylex.ts
+types.ts
+useCombobox.doc.mjs
+useSelectorPresentation.ts
+utils.ts
+
+TabList:
+Tab.doc.mjs
+Tab.tsx
+TabList.doc.mjs
+TabList.tsx
+TabListContext.ts
+TabMenu.doc.mjs
+TabMenu.tsx
+index.ts
+tab.markers.stylex.ts
+
+Toast:
+Toast.doc.mjs
+Toast.tsx
+ToastContext.ts
+ToastViewport.tsx
+index.ts
+types.ts
+useToast.doc.mjs
+useToast.tsx
+useToastGesture.ts
+Bash Read Dialog, TabList, Toast docs
+IN
+for f in Dialog/Dialog.doc.mjs Dialog/DialogHeader.doc.mjs TabList/TabList.doc.mjs TabList/Tab.doc.mjs Toast/useToast.doc.mjs; do echo "=== $f"; cat $f | head -220; done
+OUT
+<persisted-output>
+Output too large (40.1KB). Full output saved to: /Users/kailu03/.claude/projects/-Users-kailu03-Desktop-KailashCS-MCS-CS409-FinalProjectWork-savings-wishlist-main/4f5e7e35-6c6c-4b10-8593-cc14ac4fa11b/tool-results/bqad5tu9t.txt
+
+Preview (first 2KB):
+=== Dialog/Dialog.doc.mjs
+// Copyright (c) Meta Platforms, Inc. and affiliates.
+
+/** @type {import('@astryxdesign/cli/authoring').ComponentDoc} */
+
+export const docs = {
+  name: 'Dialog',
+  displayName: 'Dialog',
+  group: 'Dialog',
+  category: 'Overlay',
+  keywords: [
+    'dialog',
+    'modal',
+    'popup',
+    'overlay',
+    'lightbox',
+    'alert',
+    'confirm',
+    'prompt',
+    'backdrop',
+    'focus trap',
+    'imperative',
+  ],
+  // Intentionally a contained isInline preview, not playground.overlay: the
+  // component stays visible on load and knobs stay live, whereas a real
+  // showModal() overlay makes the page inert — see ComponentPlaygroundConfig.overlay
+  // in docs-types.ts (#3657).
+  playground: {
+    defaults: {
+      isOpen: true,
+      isInline: true,
+      onOpenChange: undefined,
+      width: 400,
+      children: {
+        __element: 'VStack',
+        props: {gap: 2},
+        children: [
+          {__element: 'Heading', props: {level: 3}, children: 'Dialog Title'},
+          {
+            __element: 'Text',
+            props: {type: 'body'},
+            children:
+              'Are you sure you want to proceed? This action can be undone later from settings.',
+          },
+        ],
+      },
+    },
+  },
+  theming: {
+    container: true,
+    targets: [
+      {className: 'astryx-dialog', visualProps: ['variant']},
+      {className: 'astryx-dialog-header'},
+      {className: 'astryx-dialog-header-start-content'},
+      {className: 'astryx-dialog-header-title-block'},
+      {className: 'astryx-dialog-header-end-content'},
+      {className: 'astryx-dialog-header-close-icon'},
+    ],
+    vars: [
+      {
+        name: '--_dialog-radius',
+        description: 'Border radius of the dialog',
+        default: 'var(--radius-container)',
+        private: true,
+      },
+    ],
+    derived: [
+      {property: 'borderRadius', vars: ['--_dialog-radius'], corners: true},
+      {property: 'padding', expand: 'container'},
+    ],
+  },
+  description:
+...
+</persisted-output>
+Bash Get Dialog usage example and props
+IN
+grep -n "examples" -A40 Dialog/Dialog.doc.mjs | grep -n "code" -A25 | head -60; grep -n "^  [a-zA-Z]*?\?:" Dialog/Dialog.tsx Dialog/DialogHeader.tsx | head -40
+OUT
+Dialog/DialogHeader.tsx:52:  container: {
+Dialog/DialogHeader.tsx:65:  endBlockEdgeCompensation: {
+Dialog/DialogHeader.tsx:68:  endInlineEdgeCompensation: {
+Dialog/DialogHeader.tsx:71:  titleWrapper: {
+Dialog/DialogHeader.tsx:79:  titleFocusable: {
+Dialog/DialogHeader.tsx:82:  actions: {
+Dialog/DialogHeader.tsx:88:  startSlot: {
+Dialog/DialogHeader.tsx:91:  endSlot: {
+Dialog/DialogHeader.tsx:98:  ref?: React.Ref<HTMLDivElement>;
+Dialog/DialogHeader.tsx:109:  title: ReactNode;
+Dialog/DialogHeader.tsx:117:  subtitle?: ReactNode;
+Dialog/DialogHeader.tsx:124:  onOpenChange?: (isOpen: boolean) => unknown;
+Dialog/DialogHeader.tsx:129:  startContent?: ReactNode;
+Dialog/DialogHeader.tsx:134:  endContent?: ReactNode;
+Dialog/DialogHeader.tsx:142:  endContentEdgeCompensation?: 'inline' | 'block' | 'all';
+Dialog/DialogHeader.tsx:149:  hasDivider?: boolean;
+Dialog/Dialog.tsx:114:  triggerEl: HTMLElement,
+Dialog/Dialog.tsx:149:  top?: number | string;
+Dialog/Dialog.tsx:150:  bottom?: number | string;
+Dialog/Dialog.tsx:161:  start?: number | string;
+Dialog/Dialog.tsx:163:  end?: number | string;
+Dialog/Dialog.tsx:167:  from: {
+Dialog/Dialog.tsx:172:  to: {opacity: 1, transform: 'translate(0, 0) scale(1)'},
+Dialog/Dialog.tsx:176:  from: {opacity: 0},
+Dialog/Dialog.tsx:177:  to: {opacity: 1},
+Dialog/Dialog.tsx:189:  blockStart: dialogFullscreenSafeAreaBlockStartPadding,
+Dialog/Dialog.tsx:190:  blockEnd: dialogFullscreenSafeAreaBlockEndPadding,
+Dialog/Dialog.tsx:191:  inlineStart: {
+Dialog/Dialog.tsx:195:  inlineEnd: {
+Dialog/Dialog.tsx:206:  dialog: {
+Dialog/Dialog.tsx:267:  open: {
+Dialog/Dialog.tsx:282:  openSettled: {
+Dialog/Dialog.tsx:286:  backdrop: {
+Dialog/Dialog.tsx:291:  fullscreen: {
+Dialog/Dialog.tsx:303:  fullscreenOpen: {
+Dialog/Dialog.tsx:312:  fullscreenSafeArea: {
+Dialog/Dialog.tsx:324:  inner: {
+Dialog/Dialog.tsx:333:  innerCorners: {
+Dialog/Dialog.tsx:346:  inlineWrapper: {
+Dialog/Dialog.tsx:391:  width: number | string,
+Bash Dialog props and example
+IN
+grep -n "export interface DialogProps" -A90 Dialog/Dialog.tsx | grep -E "^\s*[0-9]+-\s+[a-zA-Z]+\??:" ; grep -n "<Dialog" -B2 -A12 Dialog/Dialog.doc.mjs | head -50
+OUT
+456-  ref?: React.Ref<HTMLDialogElement>;
+460-  isOpen: boolean;
+469-  isInline?: boolean;
+479-  onOpenChange: (isOpen: boolean) => unknown;
+487-  width?: number | string;
+496-  maxHeight?: number | string;
+503-  position?: Readonly<DialogPosition>;
+511-  variant?: DialogVariant;
+520-  purpose?: DialogPurpose;
+527-  padding?: SpacingStep;
+533-  children: ReactNode;
+I've read the project docs and the Feature #2 spec; the repo has only auth so far and no items table, so I'm checking the Astryx component APIs before building the decision-tracking feature.
+Bash Dump props for key Astryx components
+IN
+for c in Dialog/DialogHeader TabList/TabList TabList/Tab ProgressBar/ProgressBar Toast/useToast Badge/Badge RadioList/RadioList RadioList/RadioListItem NumberInput/NumberInput Selector/Selector Button/Button; do echo "=== $c"; awk '/export (interface|type) [A-Za-z]*Props/{p=1} p&&/^}/{p=0} p' $c.tsx | grep -E "^\s{2}[a-zA-Z]+\??:" | tr -s ' ' | head -30; done 2>/dev/null; grep -n "export function useToast\|export const useToast" -A15 Toast/useToast.tsx | head -30
+OUT
+=== Dialog/DialogHeader
+ ref?: React.Ref<HTMLDivElement>;
+ title: ReactNode;
+ subtitle?: ReactNode;
+ onOpenChange?: (isOpen: boolean) => unknown;
+ startContent?: ReactNode;
+ endContent?: ReactNode;
+ endContentEdgeCompensation?: 'inline' | 'block' | 'all';
+ hasDivider?: boolean;
+=== TabList/TabList
+ ref?: React.Ref<HTMLElement>;
+ value: string;
+ onChange: (value: string) => void;
+ size?: TabListSize;
+ layout?: 'hug' | 'fill';
+ hasDivider?: boolean;
+ isFullBleed?: boolean;
+ role?: AriaRole;
+ overflow?: TabListOverflow;
+ children: ReactNode;
+=== TabList/Tab
+ as?: LinkComponentType;
+ ref?: React.Ref<HTMLButtonElement>;
+ value: string;
+ label: string;
+ isLabelHidden?: boolean;
+ href?: string;
+ panelId?: string;
+ icon?: ReactNode;
+ selectedIcon?: ReactNode;
+ endContent?: ReactNode;
+=== ProgressBar/ProgressBar
+ ref?: React.Ref<HTMLDivElement>;
+ value?: number;
+ max?: number;
+ label: string;
+ isLabelHidden?: boolean;
+ hasValueLabel?: boolean;
+ formatValueLabel?: (value: number, max: number) => string;
+ variant?: ProgressBarVariant;
+ isIndeterminate?: boolean;
+ marks?: ReadonlyArray<ProgressBarMark>;
+ isDisabled?: boolean;
+=== Toast/useToast
+=== Badge/Badge
+ ref?: React.Ref<HTMLSpanElement>;
+ variant?: BadgeVariant;
+ label: ReactNode;
+ icon?: ReactNode;
+=== RadioList/RadioList
+ ref?: React.Ref<HTMLDivElement>;
+ label: string;
+ isLabelHidden?: boolean;
+ description?: string;
+ value: string;
+ onChange: (value: string) => void;
+ orientation?: 'vertical' | 'horizontal';
+ isDisabled?: boolean;
+ htmlName?: string;
+ disabledMessage?: string;
+ isRequired?: boolean;
+ isOptional?: boolean;
+ status?: InputStatus;
+ size?: RadioListSize;
+ width?: SizeValue;
+ labelTooltip?: string;
+ children: ReactNode;
+=== RadioList/RadioListItem
+ ref?: React.Ref<HTMLDivElement>;
+ align?: ItemAlign;
+ label: ReactNode;
+ value: string;
+ description?: ReactNode;
+ isDisabled?: boolean;
+ startContent?: ReactNode;
+ endContent?: ReactNode;
+=== NumberInput/NumberInput
+ delayMs: 500,
+ firstIntervalMs: 250,
+ acceleration: 0.9,
+ minIntervalMs: 50,
+=== Selector/Selector
+=== Button/Button
+ ref?: React.Ref<HTMLButtonElement>;
+ type?: 'button' | 'submit' | 'reset';
+ name?: string;
+ value?: string | number | ReadonlyArray<string>;
+ form?: string;
+ label: string;
+ variant?: ButtonVariant;
+ size?: ButtonSize;
+ elevation?: Elevation;
+ isDisabled?: boolean;
+ isLoading?: boolean;
+ isInterruptible?: boolean;
+ onClick?: React.MouseEventHandler<HTMLButtonElement>;
+ clickAction?: (
+ icon?: ReactNode;
+ isIconOnly?: boolean;
+ width?: SizeValue;
+ children?: ReactNode;
+ endContent?: ReactNode;
+ tooltip?: string;
+ href?: string;
+ as?: LinkComponentType;
+ target?: string;
+ rel?: string;
+140:export function useToast(): ShowToastFn {
+141-  const contextFromProvider = use(ToastContext);
+142-  // The fallback viewport renders outside this tree, and a host page can
+143-  // rewrite `<html>`. So the toast takes its caller's Theme.
+144-  const callerTheme = use(ThemeSourceContext);
+145-
+146-  const showToast = useCallback(
+147-    (options: ToastOptions): ToastDismissFn => {
+148-      const ctx = contextFromProvider ?? getFallbackContext();
+149-      const id = generateToastId();
+150-      const entry: ToastEntry = {
+151-        id,
+152-        options,
+153-        createdAt: Date.now(),
+154-        ...(contextFromProvider == null && callerTheme != null
+155-          ? {callerTheme}
+Bash More props: Toast, variants, NumberInput, Selector
+IN
+grep -E "^\s{2}[a-zA-Z]+\??:" Toast/types.ts | head -25; grep -n "Variant =" Badge/Badge.tsx ProgressBar/ProgressBar.tsx Button/Button.tsx Dialog/Dialog.tsx; grep -E "^\s{2}[a-zA-Z]+\??:" NumberInput/NumberInput.tsx | head -30; grep -E "^\s{2}[a-zA-Z]+\??:" Selector/types.ts | head -30; grep -n "TabPanel\|panelId" TabList/TabList.doc.mjs | head
+OUT
+ body: ReactNode;
+  type?: ToastType;
+  isAutoHide?: boolean;
+  autoHideDuration?: number;
+  endContent?: ReactNode;
+  renderContent?: ToastContentRenderFn;
+  uniqueID?: string;
+  collisionBehavior?: ToastCollisionBehavior;
+  onHide?: (reason: ToastDismissReason) => void;
+  body: ReactNode;
+  endContent?: ReactNode;
+  type: ToastType;
+  isAutoHide: boolean;
+  autoHideDuration: number;
+  dismiss: ToastDismissFn;
+  toast: ToastContentRenderProps,
+  id: string;
+  options: ToastOptions;
+  createdAt: number;
+  rowKey?: string;
+  callerTheme?: ThemeSource;
+Badge/Badge.tsx:196:export type BadgeVariant = keyof BadgeVariantMap;
+Dialog/Dialog.tsx:137:export type DialogVariant = keyof DialogVariantMap;
+ProgressBar/ProgressBar.tsx:56:export type ProgressBarVariant = keyof ProgressBarVariantMap;
+ProgressBar/ProgressBar.tsx:639:  const fillVariant = isDisabled ? 'disabled' : variant;
+Button/Button.tsx:366:export type ButtonVariant = keyof ButtonVariantMap;
+Button/Button.tsx:849:  const isSolidVariant =
+  wrapper: {
+  wrapperWithNumberSteppers: {
+  input: {
+  inputDisabled: {
+  inputInvalid: {
+  units: {
+  numberSteppers: {
+  numberStepperButton: {
+  numberStepperButtonDisabled: {
+  decrementButton: {
+  incrementIcon: {
+  sm: {
+  md: {
+  lg: {
+  kind: 'unreadable' | 'fractional' | 'outOfRange';
+  text: string;
+  value?: number;
+  text: string,
+  rejection: NumberInputRejection | null,
+  ref?: React.Ref<HTMLInputElement>;
+  label: string;
+  isLabelHidden?: boolean;
+  description?: string;
+  isOptional?: boolean;
+  isRequired?: boolean;
+  isDisabled?: boolean;
+  isReadOnly?: boolean;
+  disabledMessage?: string;
+  startIcon?: ReactNode | IconType;
+  labelIcon?: ReactNode | IconType;
+  value: string;
+  label?: string;
+  description?: ReactNode;
+  disabled?: boolean;
+  icon?: ReactNode | IconType;
+  action?: ReactNode;
+  type: 'divider';
+  type: 'section';
+  title?: string;
+  options: SelectorOptionData[];
+76:      description: "ARIA role for the strip. 'tablist' asks for the WAI-ARIA tabs pattern: role=\"tablist\" / role=\"tab\" and aria-selected, with each tab pointing at the panel it controls via its panelId; only tabs may live in a tablist strip, and an href on a tab is ignored there. Left unset, the strip is a nav landmark marking the current tab with aria-current. Any other value is passed through to the element unchanged.",
+127:      { guidance: true, description: 'Reach for role="tablist" when the strip switches panels in place, and give each tab a panelId pointing at the panel it opens: that link is how a screen reader gets from a tab to its content. Leave it off for navigation between views.' },
+150:      { guidance: true, description: 'Reach for role="tablist" when the strip switches panels in place, and give each tab a panelId pointing at the panel it opens: that link is how a screen reader gets from a tab to its content. Leave it off for navigation between views.' },
+174:      { guidance: true, description: 'Reach for role="tablist" when the strip switches panels in place, and give each tab a panelId pointing at the panel it opens: that link is how a screen reader gets from a tab to its content. Leave it off for navigation between views.' },
+Bash Variants and Selector/NumberInput props
+IN
+grep -n "VariantMap {" -A12 Badge/Badge.tsx ProgressBar/ProgressBar.tsx Button/Button.tsx | grep -E "^\S+-\s+[a-z]+:" ; grep -n "ToastType =" -A2 Toast/types.ts; grep -n "export interface SelectorProps\|export type SelectorProps" -A80 Selector/types.ts | grep -E "^\S+-\s{2}[a-zA-Z]+\??:" | head -30; grep -n "export interface NumberInputProps\|NumberInputProps =" -A120 NumberInput/NumberInput.tsx | grep -E "^\S+-\s{2}[a-zA-Z]+\??:" | head -30
+OUT
+7:export type ToastType = 'info' | 'error';
+8-
+9-/** Position for the toast stack relative to the viewport. */
+575-  delayMs: 500,
+576-  firstIntervalMs: 250,
+577-  acceleration: 0.9,
+578-  minIntervalMs: 50,
+587-  pointerId: number;
+588-  timer: ReturnType<typeof setTimeout> | null;
+589-  held: number | null;
+590-  intervalMs: number;
+591-  isFrozen: boolean;
+592-  unlockSelection: (() => void) | null;
+603-  step: number | null | undefined,
+604-  isIntegerOnly: boolean,
+625-  currentValue: number | null;
+626-  direction: StepDirection;
+627-  min?: number | null;
+628-  max?: number | null;
+629-  step?: number | null;
+630-  isIntegerOnly: boolean;
+Bash Get variant names and TextInput type prop
+IN
+for f in Badge/Badge.tsx ProgressBar/ProgressBar.tsx Button/Button.tsx; do awk '/interface [A-Za-z]*VariantMap/{p=1} p{print} p&&/^}/{p=0}' $f | grep -oE "^\s+[a-zA-Z]+:" | tr -d ' \n'; echo " <- $f"; done; grep -n "type?:\|  type" TextInput/TextInput.tsx | head -5; ls ../dist | head; ls TextInput
+OUT
+<- Badge/Badge.tsx
+ <- ProgressBar/ProgressBar.tsx
+ <- Button/Button.tsx
+27:  type ChangeEvent,
+28:  type KeyboardEvent,
+29:  type ReactNode,
+54:  type TextEntryTraitProps,
+110:  type FieldInputBaseProps,
+AlertDialog
+AppShell
+AspectRatio
+Avatar
+AvatarGroup
+Badge
+Banner
+BaseProps.d.ts
+BaseProps.d.ts.map
+BaseProps.js
+TextInput.doc.mjs
+TextInput.tsx
+index.ts
+Bash Read variant types from dist d.ts
+IN
+cd /Users/kailu03/Desktop/KailashCS/MCS/CS409/FinalProjectWork/savings-wishlist-main/frontend/node_modules/@astryxdesign/core/dist && grep -h "Variant = \|VariantMap\b" -A10 Badge/Badge.d.ts ProgressBar/ProgressBar.d.ts Button/Button.d.ts | grep -E "^\s+[a-zA-Z'-]+[?]?:|type .*Variant =" | head -40; grep -n "type?" TextInput/TextInput.d.ts
+OUT
+export type BadgeVariant = keyof BadgeVariantMap;
+    ref?: React.Ref<HTMLSpanElement>;
+    variant?: BadgeVariant;
+export type ProgressBarVariant = keyof ProgressBarVariantMap;
+export type ButtonVariant = keyof ButtonVariantMap;
+    ref?: React.Ref<HTMLButtonElement>;
+    type?: 'button' | 'submit' | 'reset';
+57:    type?: TextInputType;
+Bash Find variant maps
+IN
+grep -rh "interface BadgeVariantMap\|interface ProgressBarVariantMap\|interface ButtonVariantMap\|TextInputType =" -A12 . | grep -vE "^\s*(\*|/)" | head -50
+OUT
+export type TextInputType = 'text' | 'password' | 'email' | 'search' | 'tel' | 'url';
+export interface TextInputProps extends Omit<FieldInputBaseProps, 'onChange' | 'defaultValue'>, TextEntryTraitProps {
+    ref?: React.Ref<HTMLInputElement>;
+    type?: TextInputType;
+export interface ProgressBarVariantMap {
+    accent: true;
+    success: true;
+    warning: true;
+    neutral: true;
+    error: true;
+}
+export { ProgressBar } from './ProgressBar.js';
+export type { ProgressBarProps, ProgressBarMark, ProgressBarVariant, } from './ProgressBar.js';
+
+export { ProgressBar } from "./ProgressBar.js";
+export interface ButtonVariantMap {
+    primary: true;
+    secondary: true;
+    ghost: true;
+    destructive: true;
+}
+export { Button } from './Button.js';
+export type { ButtonProps, ButtonVariant, ButtonSize } from './Button.js';
+
+export { Button } from "./Button.js";
+export interface BadgeVariantMap {
+    neutral: true;
+    info: true;
+    success: true;
+    warning: true;
+    error: true;
+    blue: true;
+    cyan: true;
+    green: true;
+    orange: true;
+    pink: true;
+    purple: true;
+    red: true;
+
+export { Badge } from "./Badge.js";
+I have the component APIs I need. Next I'm writing the backend (items table + decision endpoints), then the frontend.
+Bash NumberInput and Selector props
+IN
+awk '/export interface NumberInputProps/{p=1} p{print} p&&/^}/{p=0}' NumberInput/NumberInput.d.ts | grep -E "^\s{4}[a-zA-Z]+\??:" ; echo ---; awk '/export interface SelectorProps|export type SelectorProps/{p=1} p{print} p&&/^}/{p=0}' Selector/*.d.ts | grep -E "^\s{4}[a-zA-Z]+\??:"|head -25
+OUT
+---
+Bash Grep key props in NumberInput/Selector
+IN
+grep -E "^\s+(value|onChange|min|max|step|units|options|label|placeholder|htmlName|isRequired)\??:" NumberInput/NumberInput.d.ts Selector/types.d.ts | head -30
+OUT
+Selector/types.d.ts:    value: string;
+Selector/types.d.ts:    label?: string;
+Selector/types.d.ts:    options: SelectorOptionData[];
+NumberInput/NumberInput.d.ts:    value?: number;
+NumberInput/NumberInput.d.ts:    label: string;
+NumberInput/NumberInput.d.ts:    isRequired?: boolean;
+NumberInput/NumberInput.d.ts:    value: number | null | undefined;
+NumberInput/NumberInput.d.ts:    placeholder?: string;
+NumberInput/NumberInput.d.ts:    htmlName?: string;
+NumberInput/NumberInput.d.ts:    min?: number | null;
+NumberInput/NumberInput.d.ts:    max?: number | null;
+NumberInput/NumberInput.d.ts:    step?: number | null;
+NumberInput/NumberInput.d.ts:    units?: string | null;
+NumberInput/NumberInput.d.ts:    onChange: (value: number) => void;
+NumberInput/NumberInput.d.ts:    onChange: (value: number | null) => void;
+Bash Selector props
+IN
+grep -nE "^\s+(value|onChange|options|label|placeholder|isRequired|width)\??:" Selector/Selector.d.ts | head; grep -c "" Selector/Selector.d.ts
+OUT
+44:    label: string;
+84:    isRequired?: boolean;
+125:    options: T[];
+135:    placeholder?: string;
+172:    width?: SizeValue;
+288:    value?: string;
+289:    onChange?: (value: string) => void;
+300:    value: string | null;
+301:    onChange?: (value: string | null) => void;
+324
+Writing the backend now: a shared session helper, an items table, and item/decision routes.
+Write session.js36 lines
+const { createHash } = require('node:crypto');
+const pool = require('../../db/client');
+
+function hashToken(token) {
+  return createHash('sha256').update(token).digest('hex');
+}
+
+function readSessionHash(req) {
+  const match = req.headers.cookie?.match(/(?:^|;\s*)savings_session=([a-f0-9]{64})(?=;|$)/);
+  return match ? hashToken(match[1]) : null;
+}
+
+async function findSessionUser(req) {
+  const tokenHash = readSessionHash(req);
+  if (!tokenHash) return null;
+
+  const { rows: [user] } = await pool.query(`
+    SELECT users.id, users.email
+    FROM auth_sessions
+    JOIN users ON users.id = auth_sessions.user_id
+    WHERE token_hash = $1 AND expires_at > CURRENT_TIMESTAMP
+  `, [tokenHash]);
+  return user ?? null;
+}
+
+// Express middleware for routes that need a signed-in user. Sets req.user.
+async function requireUser(req, res, next) {
+  const user = await findSessionUser(req);
+  if (!user) {
+    return res.status(401).json({ error: 'Sign in to continue.' });
+  }
+  req.user = user;
+  next();
+}
+
+module.exports = { hashToken, readSessionHash, findSessionUser, requireUser };
+
+
+Edit auth.routes.jsAdded 1 line
+Edit auth.routes.jsRemoved 9 lines
+Edit auth.routes.jsRemoved 7 lines
+Write items.sql23 lines
+-- Wishlist items. Requires auth.sql (users table) to run first.
+CREATE TABLE IF NOT EXISTS items (
+  id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  user_id integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 200),
+  price_cents integer NOT NULL CHECK (price_cents >= 0),
+  link text,
+  image_url text,
+  category text NOT NULL DEFAULT 'other',
+  -- Lower rank = wanted more. The considering item with the lowest rank is the user's top goal.
+  rank integer NOT NULL,
+  status text NOT NULL DEFAULT 'considering' CHECK (status IN ('considering', 'purchased', 'passed')),
+  created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  -- Waiting period. Starts at 14 days and restarts when the user chooses to wait longer.
+  wait_started_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  wait_until timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP + interval '14 days',
+  -- Set when the user buys or passes. decided_price_cents snapshots the price so later edits
+  -- to the item don't silently change totals spent or earned.
+  decided_at timestamptz,
+  decided_price_cents integer
+);
+
+CREATE INDEX IF NOT EXISTS items_user_id_idx ON items (user_id);
+
+
+Write init-items.js18 lines
+const { readFile } = require('node:fs/promises');
+const path = require('node:path');
+const pool = require('./client');
+
+async function initItems() {
+  try {
+    const sql = await readFile(path.join(__dirname, 'items.sql'), 'utf8');
+    await pool.query(sql);
+    console.log('Items table is ready.');
+  } finally {
+    await pool.end();
+  }
+}
+
+initItems().catch((error) => {
+  console.error('Could not initialize the items table:', error.message);
+  process.exitCode = 1;
+});
+
+
+Write seed-demo-items.js49 lines
+// Dev helper: fills an existing account with sample items in different waiting/decision states,
+// so the decision flow can be tried without waiting 14 real days.
+// Usage: npm run db:seed:demo -- you@example.com
+const pool = require('./client');
+
+// [name, price in dollars, category, rank, days since added, status, days since decided]
+const sampleItems = [
+  ['Noise-cancelling headphones', 349, 'tech', 1, 8, 'considering'],
+  ['Platform sneakers', 120, 'clothes', 2, 3, 'considering'],
+  ['Oversized denim jacket', 89, 'clothes', 3, 14, 'considering'],
+  ['Desk lamp with phone charger', 45, 'home', 4, 11, 'considering'],
+  ['Mini waffle maker', 35, 'home', 5, 16, 'considering'],
+  ['Insulated water bottle', 38, 'home', 6, 30, 'purchased', 16],
+  ['Vintage graphic tee', 28, 'clothes', 7, 25, 'passed', 11],
+  ['Matcha whisk set', 32, 'home', 8, 22, 'passed', 8],
+  ['Phone grip', 15, 'tech', 9, 19, 'passed', 5],
+];
+
+async function seed(email) {
+  const { rows: [user] } = await pool.query('SELECT id FROM users WHERE email = $1', [email.trim().toLowerCase()]);
+  if (!user) throw new Error(`No account found for ${email}. Sign up in the app first.`);
+
+  for (const [name, price, category, rank, addedDaysAgo, status, decidedDaysAgo] of sampleItems) {
+    await pool.query(`
+      INSERT INTO items (user_id, name, price_cents, category, rank, status,
+                         created_at, wait_started_at, wait_until, decided_at, decided_price_cents)
+      VALUES ($1, $2, $3, $4, $5, $6,
+              now() - make_interval(days => $7),
+              now() - make_interval(days => $7),
+              now() - make_interval(days => $7) + interval '14 days',
+              CASE WHEN $6 = 'considering' THEN NULL ELSE now() - make_interval(days => $8) END,
+              CASE WHEN $6 = 'considering' THEN NULL ELSE $3 END)
+    `, [user.id, name, price * 100, category, rank, status, addedDaysAgo, decidedDaysAgo ?? 0]);
+  }
+  console.log(`Added ${sampleItems.length} sample items for ${email}.`);
+}
+
+const email = process.argv[2];
+if (!email) {
+  console.error('Usage: npm run db:seed:demo -- you@example.com');
+  process.exitCode = 1;
+} else {
+  seed(email)
+    .catch((error) => {
+      console.error('Could not seed sample items:', error.message);
+      process.exitCode = 1;
+    })
+    .finally(() => pool.end());
+}
+
+
+Write items.routes.js134 lines
+const express = require('express');
+const pool = require('../../db/client');
+const { requireUser } = require('../auth/session');
+
+const router = express.Router();
+
+const categories = ['clothes', 'tech', 'home', 'other'];
+const waitOptions = [3, 7, 14, 30];
+
+const itemColumns = `
+  id, name, price_cents AS "priceCents", link, image_url AS "imageUrl", category, rank, status,
+  created_at AS "createdAt", wait_started_at AS "waitStartedAt", wait_until AS "waitUntil",
+  decided_at AS "decidedAt", decided_price_cents AS "decidedPriceCents"
+`;
+
+function readOptionalUrl(value) {
+  if (typeof value !== 'string' || !value.trim()) return null;
+  try {
+    const url = new URL(value.trim());
+    return ['http:', 'https:'].includes(url.protocol) && url.href.length <= 2000 ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+router.use((req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  if (req.method === 'POST' && !req.is('application/json')) {
+    return res.status(415).json({ error: 'Send the request as JSON.' });
+  }
+  next();
+});
+
+router.use(express.json({ limit: '8kb' }));
+router.use(requireUser);
+
+// All of the signed-in user's items. Totals are derived from these on the client.
+router.get('/', async (req, res) => {
+  const { rows } = await pool.query(
+    `SELECT ${itemColumns} FROM items WHERE user_id = $1 ORDER BY rank, id`,
+    [req.user.id],
+  );
+  res.json({ items: rows });
+});
+
+// Minimal "add item" so the decision flow can be used. Full add/edit/delete lives in the wishlist feature.
+router.post('/', async (req, res) => {
+  const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+  const priceCents = req.body?.priceCents;
+  const category = categories.includes(req.body?.category) ? req.body.category : 'other';
+  const link = readOptionalUrl(req.body?.link);
+  const imageUrl = readOptionalUrl(req.body?.imageUrl);
+
+  if (!name || name.length > 200) {
+    return res.status(400).json({ error: 'Give the item a name (up to 200 characters).' });
+  }
+  if (!Number.isInteger(priceCents) || priceCents < 0 || priceCents > 100_000_000) {
+    return res.status(400).json({ error: 'Enter a price of $0 or more.' });
+  }
+  if (link === undefined || imageUrl === undefined) {
+    return res.status(400).json({ error: 'Links must start with http:// or https://.' });
+  }
+
+  const { rows: [item] } = await pool.query(`
+    INSERT INTO items (user_id, name, price_cents, category, link, image_url, rank)
+    VALUES ($1, $2, $3, $4, $5, $6,
+            (SELECT COALESCE(MAX(rank), 0) + 1 FROM items WHERE user_id = $1))
+    RETURNING ${itemColumns}
+  `, [req.user.id, name, priceCents, category, link, imageUrl]);
+  res.status(201).json({ item });
+});
+
+// Record a decision: bought it, passed on it, or wait longer.
+router.post('/:id/decision', async (req, res) => {
+  const { decision, days } = req.body ?? {};
+  let sql;
+  let params = [req.params.id, req.user.id];
+
+  if (decision === 'purchased' || decision === 'passed') {
+    // Snapshot the price at decision time. Only considering items can be decided.
+    sql = `
+      UPDATE items SET status = $3, decided_at = now(), decided_price_cents = price_cents
+      WHERE id = $1 AND user_id = $2 AND status = 'considering'
+      RETURNING ${itemColumns}`;
+    params.push(decision);
+  } else if (decision === 'wait') {
+    if (!waitOptions.includes(days)) {
+      return res.status(400).json({ error: `Choose a waiting period of ${waitOptions.join(', ')} days.` });
+    }
+    sql = `
+      UPDATE items SET wait_started_at = now(), wait_until = now() + make_interval(days => $3)
+      WHERE id = $1 AND user_id = $2 AND status = 'considering'
+      RETURNING ${itemColumns}`;
+    params.push(days);
+  } else {
+    return res.status(400).json({ error: 'Choose purchased, passed, or wait.' });
+  }
+
+  const { rows: [item] } = await pool.query(sql, params);
+  if (!item) {
+    return res.status(404).json({ error: 'That item is no longer on your wishlist.' });
+  }
+  res.json({ item });
+});
+
+// Undo a decision: the item goes back to considering with its original rank and waiting period.
+router.post('/:id/move-back', async (req, res) => {
+  const { rows: [item] } = await pool.query(`
+    UPDATE items SET status = 'considering', decided_at = NULL, decided_price_cents = NULL
+    WHERE id = $1 AND user_id = $2 AND status <> 'considering'
+    RETURNING ${itemColumns}
+  `, [req.params.id, req.user.id]);
+  if (!item) {
+    return res.status(404).json({ error: 'That item has already been moved back.' });
+  }
+  res.json({ item });
+});
+
+router.use((error, req, res, next) => {
+  if (res.headersSent) return next(error);
+
+  if (error.status === 400 || error.status === 413 || error.status === 415) {
+    return res.status(error.status).json({ error: 'Invalid request body.' });
+  }
+  // Non-numeric :id
+  if (error.code === '22P02') {
+    return res.status(404).json({ error: 'Item not found.' });
+  }
+
+  console.error('Items request failed:', error.message);
+  res.status(500).json({ error: 'Your wishlist is unavailable right now. Try again.' });
+});
+
+module.exports = router;
+
+
+Edit app.jsAdded 2 lines
+Edit package.jsonAdded 2 lines
+Backend is done. Checking a few more Astryx exports before writing the frontend.
+Bash Check Dialog/Toast/Banner exports
+IN
+cd /Users/kailu03/Desktop/KailashCS/MCS/CS409/FinalProjectWork/savings-wishlist-main/frontend/node_modules/@astryxdesign/core && cat dist/Dialog/index.d.ts dist/Toast/index.d.ts | grep export; grep -E "^\s{4}[a-zA-Z]+\??:" dist/Banner/Banner.d.ts; grep -o '"./[A-Za-z]*"' package.json | grep -E "Dialog|Toast|TabList|Banner|ProgressBar|Badge|NumberInput|Selector|RadioList|TextInput|SegmentedControl" | sort -u
+OUT
+* @position Component entry point; re-exported by /packages/core/src/index.ts
+export interface DialogVariantMap {
+export { Dialog } from './Dialog.js';
+export type { DialogProps, DialogVariant, DialogPurpose, DialogPosition, } from './Dialog.js';
+export { DialogHeader } from './DialogHeader.js';
+export type { DialogHeaderProps } from './DialogHeader.js';
+export { useImperativeDialog } from './useImperativeDialog.js';
+export type { ImperativeDialogReturn } from './useImperativeDialog.js';
+//# sourceMappingURL=index.d.ts.mapexport { useToast } from './useToast.js';
+export type { ToastType, ToastPosition, ToastCollisionBehavior, ToastDismissReason, ToastOptions, ToastDismissFn, ShowToastFn, ToastContentRenderProps, ToastContentRenderFn, } from './types.js';
+export { ToastViewport } from './ToastViewport.js';
+export type { ToastViewportProps } from './ToastViewport.js';
+export { Toast } from './Toast.js';
+export type { ToastProps } from './Toast.js';
+    ref?: React.Ref<HTMLDivElement>;
+    status: BannerStatus;
+    title: ReactNode;
+    description?: ReactNode;
+    icon?: ReactNode;
+    isDismissable?: boolean;
+    onDismiss?: () => void;
+    dismissLabel?: string;
+    endContent?: ReactNode;
+    container?: BannerContainer;
+    elevation?: Elevation;
+    collapsible?: boolean | CollapsibleConfig;
+    children?: ReactNode;
+"./AlertDialog"
+"./Badge"
+"./Banner"
+"./ComplexSelector"
+"./Dialog"
+"./MultiSelector"
+"./NumberInput"
+"./ProgressBar"
+"./RadioList"
+"./SegmentedControl"
+"./Selector"
+"./TabList"
+"./TextInput"
+"./Toast"
+Bash Banner status and SegmentedControl props
+IN
+grep -h "BannerStatus =" dist/Banner/*.d.ts; grep -h "interface SegmentedControlProps" -A40 dist/SegmentedControl/SegmentedControl.d.ts | grep -E "^\s{4}[a-zA-Z]+\??:"; grep -hE "^\s{4}[a-zA-Z]+\??:" dist/SegmentedControl/SegmentedControlItem.d.ts | head
+OUT
+export type BannerStatus = keyof BannerStatusMap;
+    ref?: React.Ref<HTMLDivElement>;
+    value: string;
+    onChange: (value: string) => void;
+    label: string;
+    size?: SegmentedControlSize;
+    layout?: SegmentedControlLayout;
+    isDisabled?: boolean;
+    ref?: React.Ref<HTMLButtonElement>;
+    value: string;
+    label: string;
+    isLabelHidden?: boolean;
+    icon?: ReactNode;
+    isDisabled?: boolean;
+Now the frontend: API client and the shared date/money helpers.
+Write itemsApi.js29 lines
+async function request(path, { body, signal } = {}) {
+  const response = await fetch(`/api/items${path}`, {
+    method: body ? 'POST' : 'GET',
+    headers: body ? { 'Content-Type': 'application/json' } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+    signal,
+  })
+
+  const data = await response.json().catch(() => null)
+  if (!response.ok) {
+    throw new Error(data?.error || 'Could not reach your wishlist. Try again.')
+  }
+  return data
+}
+
+export const itemsApi = {
+  async list(signal) {
+    return (await request('', { signal })).items
+  },
+  async add(item) {
+    return (await request('', { body: item })).item
+  },
+  async decide(id, decision, days) {
+    return (await request(`/${id}/decision`, { body: { decision, days } })).item
+  },
+  async moveBack(id) {
+    return (await request(`/${id}/move-back`, { body: {} })).item
+  },
+}
+
+
+Write itemMath.js58 lines
+const DAY = 24 * 60 * 60 * 1000
+
+export const WAIT_OPTIONS = [3, 7, 14, 30]
+
+const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
+const wholeDollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
+
+export function formatMoney(cents) {
+  return cents % 100 === 0 ? wholeDollars.format(cents / 100) : dollars.format(cents / 100)
+}
+
+export function daysAgo(date, now) {
+  const days = Math.floor((now - new Date(date)) / DAY)
+  if (days <= 0) return 'today'
+  if (days === 1) return 'yesterday'
+  return `${days} days ago`
+}
+
+// Waiting-period state for one item. Readiness is independent of the item's decision status.
+export function waitInfo(item, now) {
+  const start = new Date(item.waitStartedAt).getTime()
+  const end = new Date(item.waitUntil).getTime()
+  const isReady = end <= now
+  return {
+    isReady,
+    daysLeft: isReady ? 0 : Math.ceil((end - now) / DAY),
+    totalDays: Math.max(1, Math.round((end - start) / DAY)),
+    progress: isReady ? 1 : Math.min(1, Math.max(0, (now - start) / (end - start))),
+  }
+}
+
+// Everything the wishlist screen needs, derived from the raw items list.
+export function summarize(items, now) {
+  const considering = items
+    .filter((item) => item.status === 'considering')
+    .sort((a, b) => a.rank - b.rank || a.id - b.id)
+  const byNewestDecision = (a, b) => new Date(b.decidedAt) - new Date(a.decidedAt)
+  const purchased = items.filter((item) => item.status === 'purchased').sort(byNewestDecision)
+  const passed = items.filter((item) => item.status === 'passed').sort(byNewestDecision)
+  const sum = (list, key) => list.reduce((total, item) => total + item[key], 0)
+
+  return {
+    considering,
+    purchased,
+    passed,
+    ready: considering.filter((item) => waitInfo(item, now).isReady),
+    topGoal: considering[0] ?? null,
+    consideringCents: sum(considering, 'priceCents'),
+    spentCents: sum(purchased, 'decidedPriceCents'),
+    earnedCents: sum(passed, 'decidedPriceCents'),
+  }
+}
+
+// Whole-number percent of the goal price covered by passed-on value. Null when there is nothing to measure.
+export function goalPercent(earnedCents, goal) {
+  if (!goal || goal.priceCents <= 0) return null
+  return Math.floor((earnedCents / goal.priceCents) * 100)
+}
+
+
+Write useItems.js53 lines
+import { useCallback, useEffect, useState } from 'react'
+import { itemsApi } from './itemsApi.js'
+
+export function useItems() {
+  const [items, setItems] = useState(null)
+  const [loadError, setLoadError] = useState('')
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    itemsApi.list(controller.signal)
+      .then((items) => setItems(items))
+      .catch((error) => {
+        if (!controller.signal.aborted) setLoadError(error.message)
+      })
+    return () => controller.abort()
+  }, [attempt])
+
+  const replace = useCallback((updated) => {
+    setItems((current) => current.map((item) => (item.id === updated.id ? updated : item)))
+    return updated
+  }, [])
+
+  const retry = useCallback(() => {
+    setLoadError('')
+    setAttempt((n) => n + 1)
+  }, [])
+
+  const add = useCallback(async (fields) => {
+    const item = await itemsApi.add(fields)
+    setItems((current) => [...current, item])
+    return item
+  }, [])
+
+  const decide = useCallback(
+    async (id, decision, days) => replace(await itemsApi.decide(id, decision, days)),
+    [replace],
+  )
+
+  const moveBack = useCallback(async (id) => replace(await itemsApi.moveBack(id)), [replace])
+
+  return { items, loadError, retry, add, decide, moveBack }
+}
+
+// Current time, refreshed every minute so "days left" and readiness stay accurate while the page is open.
+export function useNow() {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 60_000)
+    return () => clearInterval(timer)
+  }, [])
+  return now
+}
+
+
+Now the UI pieces: thumbnail, item rows, summary/goal, and the decision dialog.
+Write ItemThumb.jsx25 lines
+import Headphones from 'lucide-react/icons/headphones'
+import House from 'lucide-react/icons/house'
+import Shirt from 'lucide-react/icons/shirt'
+import Tag from 'lucide-react/icons/tag'
+import { useState } from 'react'
+
+const categoryIcons = { clothes: Shirt, tech: Headphones, home: House, other: Tag }
+
+export const categoryLabels = { clothes: 'Clothes', tech: 'Tech', home: 'Home', other: 'Other' }
+
+// Product image when there is one; otherwise a category mark so rows stay recognizable.
+export default function ItemThumb({ item, size = 'md' }) {
+  const [imageFailed, setImageFailed] = useState(false)
+  const Icon = categoryIcons[item.category] ?? Tag
+
+  return (
+    <span className={`item-thumb item-thumb-${size}`} data-category={item.category}>
+      {item.imageUrl && !imageFailed ? (
+        <img src={item.imageUrl} alt="" loading="lazy" onError={() => setImageFailed(true)} />
+      ) : (
+        <Icon size={size === 'sm' ? 18 : 22} strokeWidth={1.6} aria-hidden="true" />
+      )}
+    </span>
+  )
+}
+
+
+Write ConsideringList.jsx80 lines
+import { Badge } from '@astryxdesign/core/Badge'
+import { Button } from '@astryxdesign/core/Button'
+import { ProgressBar } from '@astryxdesign/core/ProgressBar'
+import Bookmark from 'lucide-react/icons/bookmark'
+import ItemThumb, { categoryLabels } from './ItemThumb.jsx'
+import { daysAgo, formatMoney, waitInfo } from './itemMath.js'
+
+function ConsideringRow({ item, rank, isTopGoal, now, onDecide }) {
+  const wait = waitInfo(item, now)
+  const waitLabel = wait.isReady
+    ? 'Wait is over'
+    : `${wait.daysLeft} ${wait.daysLeft === 1 ? 'day' : 'days'} left`
+
+  return (
+    <li className={`item-row${wait.isReady ? ' is-ready' : ''}`}>
+      <span className="item-rank" aria-label={`Rank ${rank}`}>{String(rank).padStart(2, '0')}</span>
+      <ItemThumb item={item} />
+      <div className="item-main">
+        <p className="item-name">
+          {item.link ? <a href={item.link} target="_blank" rel="noreferrer">{item.name}</a> : item.name}
+          {isTopGoal && <Badge label="Top goal" variant="blue" />}
+        </p>
+        <p className="item-meta">{categoryLabels[item.category]} · Added {daysAgo(item.createdAt, now)}</p>
+        <div className="item-wait">
+          <ProgressBar
+            label={`Waiting period for ${item.name}`}
+            isLabelHidden
+            value={Math.round(wait.progress * 100)}
+            max={100}
+            variant={wait.isReady ? 'warning' : 'accent'}
+          />
+          <span className="item-wait-label">{waitLabel}</span>
+        </div>
+      </div>
+      <div className="item-side">
+        <span className="item-price">{formatMoney(item.priceCents)}</span>
+        <Badge label={wait.isReady ? 'Ready to decide' : 'Waiting'} variant={wait.isReady ? 'warning' : 'neutral'} />
+      </div>
+      <div className="item-action">
+        <Button
+          label={wait.isReady ? 'Decide now' : 'Decide early'}
+          variant={wait.isReady ? 'primary' : 'secondary'}
+          size="sm"
+          onClick={() => onDecide(item)}
+        />
+      </div>
+    </li>
+  )
+}
+
+export default function ConsideringList({ items, ready, topGoal, now, onDecide }) {
+  if (items.length === 0) {
+    return (
+      <div className="wishlist-empty">
+        <Bookmark size={19} strokeWidth={1.7} aria-hidden="true" />
+        <p>Nothing on the wishlist right now. Add something you&apos;re thinking about.</p>
+      </div>
+    )
+  }
+
+  // Ready items come first so they're easy to act on; within each group the stored rank decides order.
+  const rankOf = new Map(items.map((item, index) => [item.id, index + 1]))
+  const readyIds = new Set(ready.map((item) => item.id))
+  const ordered = [...ready, ...items.filter((item) => !readyIds.has(item.id))]
+
+  return (
+    <ol className="item-list">
+      {ordered.map((item) => (
+        <ConsideringRow
+          key={item.id}
+          item={item}
+          rank={rankOf.get(item.id)}
+          isTopGoal={item.id === topGoal?.id}
+          now={now}
+          onDecide={onDecide}
+        />
+      ))}
+    </ol>
+  )
+}
+
+
+Write DecidedList.jsx77 lines
+import { Badge } from '@astryxdesign/core/Badge'
+import { Button } from '@astryxdesign/core/Button'
+import { useState } from 'react'
+import ItemThumb, { categoryLabels } from './ItemThumb.jsx'
+import { daysAgo, formatMoney } from './itemMath.js'
+
+function DecidedRow({ item, now, onMoveBack }) {
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState('')
+  const isPassed = item.status === 'passed'
+  const price = formatMoney(item.decidedPriceCents)
+
+  async function handleMoveBack() {
+    setPending(true)
+    setError('')
+    try {
+      await onMoveBack(item)
+    } catch (error) {
+      setError(error.message)
+      setPending(false)
+    }
+  }
+
+  return (
+    <li className="item-row is-decided">
+      <ItemThumb item={item} />
+      <div className="item-main">
+        <p className="item-name">{item.name}</p>
+        <p className="item-meta">
+          {categoryLabels[item.category]} · {isPassed ? 'Passed on' : 'Bought'} {daysAgo(item.decidedAt, now)}
+        </p>
+        {error && <p className="item-error" role="alert">{error}</p>}
+      </div>
+      <div className="item-side">
+        <span className="item-price">{price}</span>
+        <Badge
+          label={isPassed ? `+priceearned`:`{price} spent`}
+          variant={isPassed ? 'success' : 'neutral'}
+        />
+      </div>
+      <div className="item-action">
+        <Button
+          label="Move back"
+          variant="ghost"
+          size="sm"
+          isLoading={pending}
+          tooltip="Return it to your wishlist"
+          onClick={handleMoveBack}
+        />
+      </div>
+    </li>
+  )
+}
+
+export default function DecidedList({ items, kind, now, onMoveBack }) {
+  const isPassed = kind === 'passed'
+  return (
+    <>
+      <p className="tab-note">
+        {isPassed
+          ? 'Items you decided not to buy. Their listed prices count toward money earned.'
+          : 'Items you decided to buy. These count toward your total spent.'}
+      </p>
+      {items.length === 0 ? (
+        <p className="tab-empty">
+          {isPassed ? 'Nothing passed on yet. Not everything needs to come home with you.' : 'No purchases recorded yet.'}
+        </p>
+      ) : (
+        <ul className="item-list">
+          {items.map((item) => (
+            <DecidedRow key={item.id} item={item} now={now} onMoveBack={onMoveBack} />
+          ))}
+        </ul>
+      )}
+    </>
+  )
+}
+
+
+Write WishlistSummary.jsx69 lines
+import { ProgressBar } from '@astryxdesign/core/ProgressBar'
+import { formatMoney, goalPercent } from './itemMath.js'
+
+function plural(count, word) {
+  return `${count} word{count === 1 ? '' : 's'}`
+}
+
+function Goal({ goal, earnedCents }) {
+  if (!goal) {
+    return <p className="goal-empty">Your top-ranked wishlist item becomes your goal.</p>
+  }
+
+  const percent = goalPercent(earnedCents, goal)
+  return (
+    <div className="goal">
+      <p className="summary-label">Goal · your #1 wishlist item</p>
+      <p className="goal-name">
+        <span>{goal.name}</span> <span className="goal-price">{formatMoney(goal.priceCents)}</span>
+      </p>
+      {percent === null ? (
+        <p className="summary-note">This item is listed at $0, so there&apos;s nothing to track.</p>
+      ) : (
+        <>
+          <ProgressBar
+            label="Passed-on value compared with your goal's price"
+            isLabelHidden
+            value={Math.min(percent, 100)}
+            max={100}
+            variant={percent >= 100 ? 'success' : 'accent'}
+          />
+          <p className="summary-note">
+            <strong>{percent}%</strong> · {formatMoney(earnedCents)} earned of {formatMoney(goal.priceCents)}
+            {percent >= 100 && '. Your passed-on total has reached this item’s price.'}
+          </p>
+        </>
+      )}
+    </div>
+  )
+}
+
+export default function WishlistSummary({ summary }) {
+  const { earnedCents, spentCents, consideringCents, passed, purchased, considering, topGoal } = summary
+
+  return (
+    <section className="summary" aria-label="Spending summary">
+      <dl className="summary-totals">
+        <div className="summary-total is-earned">
+          <dt className="summary-label">Money earned</dt>
+          <dd className="summary-value">{formatMoney(earnedCents)}</dd>
+          <dd className="summary-note">{plural(passed.length, 'item')} passed on</dd>
+        </div>
+        <div className="summary-total">
+          <dt className="summary-label">Spent</dt>
+          <dd className="summary-value">{formatMoney(spentCents)}</dd>
+          <dd className="summary-note">{plural(purchased.length, 'item')} bought</dd>
+        </div>
+        <div className="summary-total">
+          <dt className="summary-label">Still considering</dt>
+          <dd className="summary-value">{formatMoney(consideringCents)}</dd>
+          <dd className="summary-note">{plural(considering.length, 'item')}</dd>
+        </div>
+      </dl>
+      <Goal goal={topGoal} earnedCents={earnedCents} />
+      <p className="summary-fineprint">
+        Money earned is the listed price of items you decided not to buy. It isn&apos;t actual cash savings.
+      </p>
+    </section>
+  )
+}
+
+
+Write DecisionDialog.jsx121 lines
+import { Banner } from '@astryxdesign/core/Banner'
+import { Button } from '@astryxdesign/core/Button'
+import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog'
+import { RadioList, RadioListItem } from '@astryxdesign/core/RadioList'
+import HandCoins from 'lucide-react/icons/hand-coins'
+import Hourglass from 'lucide-react/icons/hourglass'
+import ShoppingBag from 'lucide-react/icons/shopping-bag'
+import { useState } from 'react'
+import ItemThumb, { categoryLabels } from './ItemThumb.jsx'
+import { WAIT_OPTIONS, formatMoney, goalPercent, waitInfo } from './itemMath.js'
+
+// What passing on this item would do to goal progress. If the item is the goal itself,
+// the next-ranked item becomes the goal.
+function passOutcome(item, summary) {
+  const earned = summary.earnedCents + item.priceCents
+  const nextGoal = summary.considering.find((other) => other.id !== item.id) ?? null
+  const percent = goalPercent(earned, nextGoal)
+  if (percent === null) return `Adds ${formatMoney(item.priceCents)} to money earned.`
+  return `Adds ${formatMoney(item.priceCents)} to money earned. That puts you at ${percent}% of your goal.`
+}
+
+function Choice({ icon, title, description, isSelected, onClick, isDisabled }) {
+  return (
+    <button
+      type="button"
+      className="decision-choice"
+      aria-pressed={isSelected === undefined ? undefined : isSelected}
+      disabled={isDisabled}
+      onClick={onClick}
+    >
+      <span className="decision-choice-icon" aria-hidden="true">{icon}</span>
+      <span>
+        <span className="decision-choice-title">{title}</span>
+        <span className="decision-choice-description">{description}</span>
+      </span>
+    </button>
+  )
+}
+
+export default function DecisionDialog({ item, rank, summary, now, onClose, onDecide }) {
+  const [isWaiting, setIsWaiting] = useState(false)
+  const [days, setDays] = useState('7')
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState('')
+
+  const wait = waitInfo(item, now)
+  const price = formatMoney(item.priceCents)
+
+  async function decide(decision) {
+    if (pending) return
+    setPending(true)
+    setError('')
+    try {
+      await onDecide(item, decision, decision === 'wait' ? Number(days) : undefined)
+    } catch (error) {
+      setError(error.message)
+      setPending(false)
+    }
+  }
+
+  return (
+    <Dialog isOpen onOpenChange={(isOpen) => !isOpen && !pending && onClose()} width={460}>
+      <DialogHeader
+        title={wait.isReady ? `Your ${wait.totalDays}-day wait is up` : 'Deciding early'}
+        subtitle={
+          wait.isReady
+            ? 'Do you still want it? Pick what you did, or give yourself more time.'
+            : `${wait.daysLeft} ${wait.daysLeft === 1 ? 'day' : 'days'} left in your wait. You can still decide now.`
+        }
+        onOpenChange={(isOpen) => !isOpen && !pending && onClose()}
+      />
+
+      <div className="decision-item">
+        <ItemThumb item={item} />
+        <div>
+          <p className="item-meta">{categoryLabels[item.category]} · Rank #{rank}</p>
+          <p className="item-name">{item.name}</p>
+        </div>
+        <span className="item-price">{price}</span>
+      </div>
+
+      <div className="decision-choices">
+        <Choice
+          icon={<ShoppingBag size={18} />}
+          title="Yes, I bought it"
+          description={`Adds ${price} to your total spent.`}
+          isDisabled={pending}
+          onClick={() => decide('purchased')}
+        />
+        <Choice
+          icon={<HandCoins size={18} />}
+          title="No, I'll pass on it"
+          description={passOutcome(item, summary)}
+          isDisabled={pending}
+          onClick={() => decide('passed')}
+        />
+        <Choice
+          icon={<Hourglass size={18} />}
+          title="Not sure yet, wait longer"
+          description="Pick a new waiting period."
+          isSelected={isWaiting}
+          isDisabled={pending}
+          onClick={() => setIsWaiting((open) => !open)}
+        />
+      </div>
+
+      {isWaiting && (
+        <div className="decision-wait">
+          <RadioList label="New waiting period" value={days} onChange={setDays} orientation="horizontal">
+            {WAIT_OPTIONS.map((option) => (
+              <RadioListItem key={option} value={String(option)} label={`${option} days`} />
+            ))}
+          </RadioList>
+          <Button label="Start new wait" variant="primary" isLoading={pending} onClick={() => decide('wait')} />
+        </div>
+      )}
+
+      {error && <Banner status="error" title={error} role="alert" />}
+    </Dialog>
+  )
+}
+
+
+Bash Verify exports and lucide icons
+IN
+cd /Users/kailu03/Desktop/KailashCS/MCS/CS409/FinalProjectWork/savings-wishlist-main/frontend/node_modules && grep export @astryxdesign/core/dist/RadioList/index.d.ts @astryxdesign/core/dist/TabList/index.d.ts @astryxdesign/core/dist/Selector/index.d.ts | grep -v type; for i in headphones house shirt tag hand-coins hourglass shopping-bag bookmark plus clock; do ls lucide-react/dist/esm/icons/$i.js >/dev/null 2>&1 && echo ok $i || echo MISSING $i; done; grep -E "^\s{4}[a-zA-Z]+\??:" @astryxdesign/core/dist/Selector/Selector.d.ts | sed -n '1,60p' | tr -s ' ' | tr '\n' ' '
+OUT
+@astryxdesign/core/dist/Selector/index.d.ts:export { SelectorOption } from './SelectorOption.js';
+@astryxdesign/core/dist/Selector/index.d.ts:export { useCombobox, useSelectedItemOffset } from './hooks.js';
+@astryxdesign/core/dist/TabList/index.d.ts: * @position Component entry point; re-exported by /packages/core/src/index.ts
+@astryxdesign/core/dist/TabList/index.d.ts:export { TabList } from './TabList.js';
+@astryxdesign/core/dist/TabList/index.d.ts:export { Tab } from './Tab.js';
+@astryxdesign/core/dist/TabList/index.d.ts:export { TabMenu } from './TabMenu.js';
+@astryxdesign/core/dist/TabList/index.d.ts:export { useTabListContext } from './TabListContext.js';
+@astryxdesign/core/dist/RadioList/index.d.ts: * @position Component entry point; re-exported by /packages/core/src/index.ts
+@astryxdesign/core/dist/RadioList/index.d.ts:export { RadioList, RadioListContext } from './RadioList.js';
+@astryxdesign/core/dist/RadioList/index.d.ts:export { RadioListItem } from './RadioListItem.js';
+MISSING headphones
+MISSING house
+MISSING shirt
+MISSING tag
+MISSING hand-coins
+MISSING hourglass
+MISSING shopping-bag
+MISSING bookmark
+MISSING plus
+MISSING clock
+ type: SelectorStatusType;  message?: string;  label: string;  ref?: React.Ref<HTMLButtonElement>;  onClick?: React.MouseEventHandler<HTMLElement>;  onFocus?: React.FocusEventHandler<HTMLElement>;  onKeyDown?: React.KeyboardEventHandler<HTMLElement>;  isLabelHidden?: boolean;  description?: string;  isOptional?: boolean;  isRequired?: boolean;  isDisabled?: boolean;  isReadOnly?: boolean;  disabledMessage?: string;  options: T[];  isLoading?: boolean;  placeholder?: string;  size?: SelectorSize;  variant?: SelectorVariant;  status?: SelectorStatus;  statusVariant?: FieldStatusPlacement;  width?: SizeValue;  labelTooltip?: string;  startIcon?: ReactNode | IconType;  renderOption?: (option: SelectorOptionData) => ReactNode;  renderValue?: (option: SelectorOptionData) => ReactNode;  indicatorPosition?: IndicatorPosition;  hasSearch?: boolean;  searchPlaceholder?: string;  emptyText?: ReactNode;  emptySearchText?: ReactNode;  placement?: LayerPlacement;  presentation?: SelectorPresentation;  isDefaultOpen?: boolean;  htmlName?: string;  hasClear?: false;  value?: string;  onChange?: (value: string) => void;  changeAction?: (value: string) => void | Promise<void>;  hasClear: true;  value: string | null;  onChange?: (value: string | null) => void;  changeAction?: (value: string | null) => void | Promise<void>;
+Bash Find lucide icon file layout
+IN
+cd /Users/kailu03/Desktop/KailashCS/MCS/CS409/FinalProjectWork/savings-wishlist-main/frontend/node_modules/lucide-react && grep -o '"./icons/\*"[^}]*}' package.json | head -2; ls dist/esm/icons 2>/dev/null | head -3; find . -name "hand-coins*" | head
+OUT
+a-arrow-down.mjs
+a-arrow-down.mjs.map
+a-arrow-up.mjs
+./dist/esm/icons/hand-coins.mjs.map
+./dist/esm/icons/hand-coins.mjs
+Bash Verify lucide icon names
+IN
+cd /Users/kailu03/Desktop/KailashCS/MCS/CS409/FinalProjectWork/savings-wishlist-main/frontend/node_modules/lucide-react/dist/esm/icons && for i in headphones house shirt tag hand-coins hourglass shopping-bag bookmark plus clock; do ls i.mjs>/dev/null2>&1&&echo-n"ok"||echo-n"MISSING-i "; done
+OUT
+ok ok ok ok ok ok ok ok ok ok
+All icons exist. Now the minimal add-item dialog and the page that ties it together.
+Write AddItemDialog.jsx59 lines
+import { Banner } from '@astryxdesign/core/Banner'
+import { Button } from '@astryxdesign/core/Button'
+import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog'
+import { NumberInput } from '@astryxdesign/core/NumberInput'
+import { Selector } from '@astryxdesign/core/Selector'
+import { TextInput } from '@astryxdesign/core/TextInput'
+import { useState } from 'react'
+import { categoryLabels } from './ItemThumb.jsx'
+
+const categoryOptions = Object.entries(categoryLabels).map(([value, label]) => ({ value, label }))
+
+// Minimal add form so items can enter the waiting period. Editing and deleting belong to the wishlist feature.
+export default function AddItemDialog({ onClose, onAdd }) {
+  const [name, setName] = useState('')
+  const [price, setPrice] = useState(null)
+  const [category, setCategory] = useState('clothes')
+  const [link, setLink] = useState('')
+  const [imageUrl, setImageUrl] = useState('')
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState('')
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+    if (pending) return
+    if (!name.trim() || price === null || price < 0) {
+      setError('Add a name and a price of $0 or more.')
+      return
+    }
+
+    setPending(true)
+    setError('')
+    try {
+      await onAdd({ name, priceCents: Math.round(price * 100), category, link, imageUrl })
+      onClose()
+    } catch (error) {
+      setError(error.message)
+      setPending(false)
+    }
+  }
+
+  return (
+    <Dialog isOpen onOpenChange={(isOpen) => !isOpen && !pending && onClose()} width={460}>
+      <DialogHeader
+        title="Add an item"
+        subtitle="Every item waits 14 days before you decide."
+        onOpenChange={(isOpen) => !isOpen && !pending && onClose()}
+      />
+      <form className="add-item-form" onSubmit={handleSubmit}>
+        <TextInput label="Name" value={name} onChange={setName} maxLength={200} isRequired width="100%" />
+        <NumberInput label="Price" value={price} onChange={setPrice} min={0} step={0.01} units="USD" isRequired width="100%" />
+        <Selector label="Category" options={categoryOptions} value={category} onChange={setCategory} width="100%" />
+        <TextInput label="Link" type="url" value={link} onChange={setLink} isOptional width="100%" />
+        <TextInput label="Image URL" type="url" value={imageUrl} onChange={setImageUrl} isOptional width="100%" />
+        {error && <Banner status="error" title={error} role="alert" />}
+        <Button type="submit" label="Add to wishlist" variant="primary" isLoading={pending} />
+      </form>
+    </Dialog>
+  )
+}
+
+
+Write HomePage.jsx151 lines
+import { Banner } from '@astryxdesign/core/Banner'
+import { Button } from '@astryxdesign/core/Button'
+import { Spinner } from '@astryxdesign/core/Spinner'
+import { Tab, TabList } from '@astryxdesign/core/TabList'
+import { useToast } from '@astryxdesign/core/Toast'
+import Clock from 'lucide-react/icons/clock'
+import Plus from 'lucide-react/icons/plus'
+import { useState } from 'react'
+import AddItemDialog from '../wishlist/AddItemDialog.jsx'
+import ConsideringList from '../wishlist/ConsideringList.jsx'
+import DecidedList from '../wishlist/DecidedList.jsx'
+import DecisionDialog from '../wishlist/DecisionDialog.jsx'
+import WishlistSummary from '../wishlist/WishlistSummary.jsx'
+import { formatMoney, goalPercent, summarize } from '../wishlist/itemMath.js'
+import { useItems, useNow } from '../wishlist/useItems.js'
+import '../wishlist/wishlist.css'
+
+export default function HomePage() {
+  const { items, loadError, retry, add, decide, moveBack } = useItems()
+  const now = useNow()
+  const showToast = useToast()
+  const [tab, setTab] = useState('considering')
+  const [decidingId, setDecidingId] = useState(null)
+  const [isAdding, setIsAdding] = useState(false)
+
+  if (loadError) {
+    return (
+      <div className="session-error">
+        <Banner status="error" title={loadError} role="alert" />
+        <Button label="Try again" variant="primary" onClick={retry} />
+      </div>
+    )
+  }
+  if (!items) {
+    return <Spinner label="Loading your wishlist…" size="sm" />
+  }
+
+  const summary = summarize(items, now)
+  const deciding = summary.considering.find((item) => item.id === decidingId)
+  const readyCount = summary.ready.length
+
+  async function undo(item, dismiss) {
+    dismiss()
+    try {
+      await moveBack(item.id)
+    } catch (error) {
+      showToast({ body: error.message, type: 'error' })
+    }
+  }
+
+  async function handleDecide(item, decision, days) {
+    const updated = await decide(item.id, decision, days)
+    setDecidingId(null)
+
+    let body
+    if (decision === 'passed') {
+      const after = summarize(items.map((other) => (other.id === updated.id ? updated : other)), now)
+      const percent = goalPercent(after.earnedCents, after.topGoal)
+      body = `Girl math! You just earned ${formatMoney(updated.decidedPriceCents)}.`
+        + (percent === null ? '' : ` You're ${percent}% of the way to your goal.`)
+    } else if (decision === 'purchased') {
+      body = `${item.name} moved to Purchased. ${formatMoney(updated.decidedPriceCents)} added to your total spent.`
+    } else {
+      showToast({ body: `Okay, ${days} more days to think about ${item.name}.` })
+      return
+    }
+
+    const dismiss = showToast({
+      body,
+      autoHideDuration: 8000,
+      endContent: <Button label="Undo" variant="ghost" size="sm" onClick={() => undo(updated, dismiss)} />,
+    })
+  }
+
+  async function handleMoveBack(item) {
+    await moveBack(item.id)
+    showToast({ body: `${item.name} is back on your wishlist.` })
+  }
+
+  const tabs = [
+    { value: 'considering', label: `Considering (${summary.considering.length})` },
+    { value: 'purchased', label: `Purchased (${summary.purchased.length})` },
+    { value: 'passed', label: `Passed (${summary.passed.length})` },
+  ]
+
+  return (
+    <>
+      <header className="wishlist-header">
+        <div>
+          <h1 className="page-title wishlist-title">My <em>wishlist</em></h1>
+          <p className="wishlist-lede">Every item waits before you decide. Passing on one counts as money earned.</p>
+        </div>
+        <Button label="Add item" variant="primary" icon={<Plus size={16} aria-hidden="true" />} onClick={() => setIsAdding(true)} />
+      </header>
+
+      <WishlistSummary summary={summary} />
+
+      {readyCount > 0 && (
+        <div className="ready-banner" role="status">
+          <Clock size={18} aria-hidden="true" />
+          <p>
+            <strong>{readyCount === 1 ? '1 item is' : `${readyCount} items are`} ready for a decision.</strong>{' '}
+            {readyCount === 1 ? 'Its waiting period is over.' : 'Their waiting periods are over.'}
+          </p>
+          <Button
+            label="Review now"
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              setTab('considering')
+              setDecidingId(summary.ready[0].id)
+            }}
+          />
+        </div>
+      )}
+
+      <TabList value={tab} onChange={setTab} role="tablist" hasDivider>
+        {tabs.map(({ value, label }) => (
+          <Tab key={value} value={value} label={label} panelId={`wishlist-panel-${value}`} />
+        ))}
+      </TabList>
+
+      <div id={`wishlist-panel-${tab}`} role="tabpanel" aria-label={tabs.find((t) => t.value === tab).label} className="wishlist-panel">
+        {tab === 'considering' && (
+          <ConsideringList
+            items={summary.considering}
+            ready={summary.ready}
+            topGoal={summary.topGoal}
+            now={now}
+            onDecide={(item) => setDecidingId(item.id)}
+          />
+        )}
+        {tab === 'purchased' && <DecidedList kind="purchased" items={summary.purchased} now={now} onMoveBack={handleMoveBack} />}
+        {tab === 'passed' && <DecidedList kind="passed" items={summary.passed} now={now} onMoveBack={handleMoveBack} />}
+      </div>
+
+      {deciding && (
+        <DecisionDialog
+          key={deciding.id}
+          item={deciding}
+          rank={summary.considering.indexOf(deciding) + 1}
+          summary={summary}
+          now={now}
+          onClose={() => setDecidingId(null)}
+          onDecide={handleDecide}
+        />
+      )}
+      {isAdding && <AddItemDialog onClose={() => setIsAdding(false)} onAdd={add} />}
+    </>
+  )
+}
+
+
+Checking a couple of prop names I guessed (TextInput/NumberInput required/width).
+Bash Check input props
+IN
+cd /Users/kailu03/Desktop/KailashCS/MCS/CS409/FinalProjectWork/savings-wishlist-main/frontend/node_modules/@astryxdesign/core/dist && grep -rhoE "^\s{4}(isRequired|required|isOptional|width|units|step)\??:[^;]*" TextInput/TextInput.d.ts NumberInput/NumberInput.d.ts Field/*.d.ts 2>/dev/null | sort -u; grep -n "FieldInputBaseProps\b" -r --include=*.d.ts . | head -2
+OUT
+   isOptional?: boolean
+    isRequired?: boolean
+    step?: number | null
+    units?: string | null
+    width?: SizeValue
+(eval):1: no matches found: --include=*.d.ts
+Now the stylesheet, following the existing cream/butter/cobalt tokens in index.css.
+Write wishlist.css411 lines
+/* Wishlist + purchase decisions. Uses the tokens defined in src/index.css. */
+
+:root {
+  --color-earned: #1f6b3a;
+  --color-butter-soft: #fcf3cc;
+}
+
+/* Header */
+.wishlist-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-end: 1.75rem;
+}
+
+.wishlist-header .wishlist-title {
+  margin-block-end: 0.375rem;
+}
+
+.wishlist-lede {
+  color: var(--color-text-secondary);
+}
+
+/* Summary: a receipt-like strip of totals, then the goal. */
+.summary {
+  display: grid;
+  gap: 1.25rem;
+  margin-block-end: 1.75rem;
+  padding-block: 1.25rem 1rem;
+  border-block: 1px solid var(--color-accent);
+}
+
+.summary-totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.summary-total {
+  display: grid;
+  align-content: start;
+  gap: 0.125rem;
+  padding-inline: 1rem;
+  border-inline-start: 1px dashed var(--color-border);
+}
+
+.summary-total:first-child {
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+
+.summary-label {
+  color: var(--color-text-secondary);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.summary-value {
+  font-family: var(--font-family-heading);
+  font-size: clamp(1.625rem, 4vw, 2.125rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-total.is-earned .summary-value {
+  color: var(--color-earned);
+}
+
+.summary-note,
+.summary-fineprint,
+.goal-empty {
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.summary-fineprint {
+  font-size: 0.75rem;
+  font-style: italic;
+}
+
+.goal {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.875rem 1rem;
+  background: var(--color-butter-soft);
+}
+
+.goal-name {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.goal-price {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ready banner */
+.ready-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block-end: 1.25rem;
+  padding: 0.75rem 1rem;
+  border-inline-start: 3px solid var(--color-accent);
+  background: var(--color-butter);
+}
+
+.ready-banner svg {
+  flex: none;
+  color: var(--color-accent);
+}
+
+.ready-banner p {
+  flex: 1;
+}
+
+/* Tabs + panels */
+.wishlist-panel {
+  padding-block-start: 1rem;
+}
+
+.tab-note,
+.tab-empty {
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.tab-note {
+  margin-block-end: 0.75rem;
+}
+
+.tab-empty {
+  padding-block: 1rem;
+  border-block: 1px solid var(--color-border);
+}
+
+/* Item rows */
+.item-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--color-accent);
+}
+
+.item-row {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto 8.5rem;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 0.75rem;
+  border-block-end: 1px solid var(--color-border);
+}
+
+.item-row.is-decided {
+  grid-template-columns: auto minmax(0, 1fr) auto 8.5rem;
+}
+
+.item-row.is-ready {
+  background: var(--color-butter-soft);
+  box-shadow: inset 3px 0 var(--color-accent);
+}
+
+.item-rank {
+  color: var(--color-accent);
+  font-family: var(--font-family-heading);
+  font-size: 1.25rem;
+  font-style: italic;
+  font-variant-numeric: tabular-nums;
+}
+
+.item-thumb {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--radius-container);
+  background: var(--color-accent-muted);
+  color: var(--color-accent);
+}
+
+.item-thumb-md {
+  width: 3rem;
+  height: 3rem;
+}
+
+.item-thumb[data-category='clothes'] { background: #fbe7da; color: #8a3b12; }
+.item-thumb[data-category='home'] { background: #e1efe2; color: #24603a; }
+
+.item-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.item-main {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.item-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.item-name a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-emphasized);
+  text-underline-offset: 0.15em;
+}
+
+.item-name a:hover {
+  color: var(--color-text-accent);
+}
+
+.item-name a:focus-visible,
+.decision-choice:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.item-meta,
+.item-wait-label {
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+}
+
+.item-wait {
+  display: grid;
+  grid-template-columns: minmax(4rem, 14rem) auto;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block-start: 0.25rem;
+}
+
+.item-row.is-ready .item-wait-label {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.item-side {
+  display: grid;
+  justify-items: end;
+  gap: 0.25rem;
+}
+
+.item-price {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.item-action {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.item-error {
+  color: var(--color-text-error);
+  font-size: 0.8125rem;
+}
+
+/* Decision dialog */
+.decision-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block: 0.5rem 1rem;
+  padding-block: 0.75rem;
+  border-block: 1px dashed var(--color-border);
+}
+
+.decision-choices {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.decision-choice {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-container);
+  background: var(--color-background-surface);
+  color: var(--color-text-primary);
+  text-align: start;
+  cursor: pointer;
+  font: inherit;
+}
+
+.decision-choice:hover:not(:disabled),
+.decision-choice[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-muted);
+}
+
+.decision-choice:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.decision-choice-icon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--color-butter);
+  color: var(--color-accent);
+}
+
+.decision-choice-title {
+  display: block;
+  font-weight: 600;
+}
+
+.decision-choice-description {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.decision-wait {
+  display: grid;
+  gap: 0.75rem;
+  margin-block-start: 1rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.decision-wait button,
+.add-item-form button[type='submit'] {
+  justify-self: start;
+}
+
+.decision-choices + .astryx-banner,
+.decision-wait + [role='alert'],
+.decision-choices + [role='alert'] {
+  margin-block-start: 1rem;
+}
+
+/* Add item */
+.add-item-form {
+  display: grid;
+  gap: 1rem;
+}
+
+/* Small screens: stack the row into name/meta on top, price + action below. */
+@media (max-width: 40rem) {
+  .summary-totals {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .summary-total,
+  .summary-total:first-child {
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    padding: 0 0 0.75rem;
+    border-inline-start: 0;
+    border-block-end: 1px dashed var(--color-border);
+  }
+
+  .summary-total .summary-value {
+    grid-row: span 2;
+  }
+
+  .item-row,
+  .item-row.is-decided {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    padding-inline: 0.5rem;
+  }
+
+  .item-rank {
+    display: none;
+  }
+
+  .item-action {
+    grid-column: 1 / -1;
+    justify-content: stretch;
+  }
+
+  .item-action > * {
+    width: 100%;
+  }
+
+  .ready-banner {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .decision-choice {
+    transition: none;
+  }
+}
+
+
+Edit wishlist.cssRemoved 2 lines
+Edit wishlist.cssRemoved 6 lines
+Edit DecisionDialog.jsxAdded 4 lines
+Bash Lint, build frontend, load backend
+IN
+cd /Users/kailu03/Desktop/KailashCS/MCS/CS409/FinalProjectWork/savings-wishlist-main/frontend && npm run lint 2>&1 | tail -20 && npm run build 2>&1 | tail -8; cd ../backend && node -e "process.env.DATABASE_URL='postgres://x@127.0.0.1/x'; require('./src/app'); console.log('backend loads')"
+OUT
+> frontend@0.0.0 lint
+> eslint .
+
+
+/Users/kailu03/Desktop/KailashCS/MCS/CS409/FinalProjectWork/savings-wishlist-main/frontend/src/features/wishlist/ItemThumb.jsx
+  9:14  error  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+✖ 1 problem (1 error, 0 warnings)
+
+dist/assets/index-COFmWZQx.js                            948.33 kB │ gzip: 302.84 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.19s
+backend loads
+Build passes; one lint error. Moving categoryLabels into itemMath.js.
+Edit ItemThumb.jsxRemoved 2 lines
+Edit itemMath.jsAdded 2 lines
+Bash Update imports, re-lint and build
+IN
+cd /Users/kailu03/Desktop/KailashCS/MCS/CS409/FinalProjectWork/savings-wishlist-main/frontend/src/features && sed -i '' "s#import ItemThumb, { categoryLabels } from './ItemThumb.jsx'#import ItemThumb from './ItemThumb.jsx'#" wishlist/ConsideringList.jsx wishlist/DecidedList.jsx wishlist/DecisionDialog.jsx && sed -i '' "s#import { daysAgo, formatMoney, waitInfo } from './itemMath.js'#import { categoryLabels, daysAgo, formatMoney, waitInfo } from './itemMath.js'#; s#import { daysAgo, formatMoney } from './itemMath.js'#import { categoryLabels, daysAgo, formatMoney } from './itemMath.js'#; s#import { WAIT_OPTIONS, formatMoney, goalPercent, waitInfo } from './itemMath.js'#import { WAIT_OPTIONS, categoryLabels, formatMoney, goalPercent, waitInfo } from './itemMath.js'#" wishlist/*.jsx && sed -i '' "s#import { categoryLabels } from './ItemThumb.jsx'#import { categoryLabels } from './itemMath.js'#" wishlist/AddItemDialog.jsx && grep -n "categoryLabels }\|categoryLabels," wishlist/*.jsx && cd ../.. && npm run lint 2>&1 | tail -4 && npm run build 2>&1 | grep -E "built|error"
+OUT
+wishlist/AddItemDialog.jsx:8:import { categoryLabels } from './itemMath.js'
+wishlist/DecisionDialog.jsx:10:import { WAIT_OPTIONS, categoryLabels, formatMoney, goalPercent, waitInfo } from './itemMath.js'
+wishlist/DecidedList.jsx:5:import { categoryLabels, daysAgo, formatMoney } from './itemMath.js'
+wishlist/ConsideringList.jsx:6:import { categoryLabels, daysAgo, formatMoney, waitInfo } from './itemMath.js'
+
+> frontend@0.0.0 lint
+> eslint .
+
+[plugin builtin:vite-reporter] 
+✓ built in 582ms
+[This command modified 6 files you've previously read: src/features/wishlist/ItemThumb.jsx, src/features/wishlist/DecidedList.jsx, src/features/wishlist/ConsideringList.jsx, src/features/wishlist/WishlistSummary.jsx, src/features/wishlist/DecisionDialog.jsx and 1 more. Call Read before editing.]
+Lint and build are clean. For an end-to-end check I need Postgres; Docker isn't running. Let me see if Docker Desktop is installed.
+Bash Check for Docker or Postgres installs
+IN
+ls -d /Applications/Docker.app 2>&1; ls /opt/homebrew/bin | grep -iE "postgres|colima|docker"
+OUT
+/Applications/Docker.app
+ls: /opt/homebrew/bin: No such file or directory
+Bash Start Docker Desktop and wait for it
+IN
+open -a Docker && for i in $(seq 1 40); do docker info >/dev/null 2>&1 && break; sleep 3; done; docker info >/dev/null 2>&1 && echo docker up || echo "docker not ready"
+OUT
+docker up
+Bash Start Postgres and create tables
+IN
+cd /Users/kailu03/Desktop/KailashCS/MCS/CS409/FinalProjectWork/savings-wishlist-main && docker compose up -d db 2>&1 | tail -2 && for i in $(seq 1 30); do docker exec myapp-postgres pg_isready -U myapp -d myapp >/dev/null 2>&1 && break; sleep 2; done && printf 'DATABASE_URL=postgresql://myapp:1234@127.0.0.1:5432/myapp\n' > backend/.env && cd backend && npm run db:init:auth 2>&1 | tail -1 && npm run db:init:items 2>&1 | tail -1
+OUT
+Container myapp-postgres  Starting
+Container myapp-postgres  Started
+Authentication tables are ready.
+Items table is ready.
+Database is up. Starting the backend and exercising the API with a test account.
+Bash Run Express backend
+IN
+npm start
+OUT
+Command running in background with ID: bmgxq7g6t. Output is being written to: /private/tmp/claude-501/-Users-kailu03-Desktop-KailashCS-MCS-CS409-FinalProjectWork-savings-wishlist-main/4f5e7e35-6c6c-4b10-8593-cc14ac4fa11b/tasks/bmgxq7g6t.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+Bash Exercise items API end to end
+IN
+cd /private/tmp/claude-501/-Users-kailu03-Desktop-KailashCS-MCS-CS409-FinalProjectWork-savings-wishlist-main/4f5e7e35-6c6c-4b10-8593-cc14ac4fa11b/scratchpad && J='Content-Type: application/json'; B=http://127.0.0.1:3000/api; rm -f c.txt
+curl -s -c c.txt -H "$J" -d '{"email":"demo@example.com","password":"password123"}' $B/auth/register; echo
+cd /Users/kailu03/Desktop/KailashCS/MCS/CS409/FinalProjectWork/savings-wishlist-main/backend && npm run -s db:seed:demo -- demo@example.com; cd - >/dev/null
+echo "unauth:"; curl -s $B/items; echo
+curl -s -b c.txt B/items|node-e'constd=JSON.parse(require("fs").readFileSync(0));for(constiofd.items)console.log(i.id,i.rank,i.status,i.name,i.priceCents,i.waitUntil.slice(0,10))'echo"passjacket(3):";curl-s-bc.txt-H"J" -d '{"decision":"passed"}' B/items/3/decision;echoecho"decideagain:";curl-s-bc.txt-H"J" -d '{"decision":"purchased"}' B/items/3/decision;echoecho"moveback:";curl-s-bc.txt-H"J" -d '{}' B/items/3/move-back|head-c200;echoecho"waitbad:";curl-s-bc.txt-H"J" -d '{"decision":"wait","days":5}' B/items/5/decision;echoecho"wait7:";curl-s-bc.txt-H"J" -d '{"decision":"wait","days":7}' B/items/5/decision|head-c300;echoecho"add:";curl-s-bc.txt-H"J" -d '{"name":"Linen tote","priceCents":2450,"category":"clothes","link":"https://example.com/tote"}' B/items|head-c300;echoecho"addbad:";curl-s-bc.txt-H"J" -d '{"name":"x","priceCents":-1}' B/items;echoecho"badid:";curl-s-bc.txt-H"J" -d '{"decision":"passed"}' $B/items/abc/decision; echo
+OUT
+(eval):cd:1: no such file or directory: /private/tmp/claude-501/-Users-kailu03-Desktop-KailashCS-MCS-CS409-FinalProjectWork-savings-wishlist-main/4f5e7e35-6c6c-4b10-8593-cc14ac4fa11b/scratchpad
+{"error":"Send the request as JSON."}
+Could not seed sample items: No account found for demo@example.com. Sign up in the app first.
+unauth:
+{"error":"Sign in to continue."}
+[eval]:1
+const d=JSON.parse(require("fs").readFileSync(0));for(const i of d.items)console.log(i.id,i.rank,i.status,i.name,i.priceCents,i.waitUntil.slice(0,10))
+                                                                   ^
+
+TypeError: d.items is not iterable
+    at [eval]:1:68
+    at runScriptInThisContext (node:internal/vm:219:10)
+    at node:internal/process/execution:451:12
+    at [eval]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:449:60)
+    at evalFunction (node:internal/process/execution:283:30)
+    at evalTypeScript (node:internal/process/execution:295:3)
+    at node:internal/main/eval_string:71:3
+
+Node.js v24.22.2
+pass jacket(3):
+{"error":"Send the request as JSON."}
+decide again:
+{"error":"Send the request as JSON."}
+move back:
+{"error":"Send the request as JSON."}
+wait bad:
+{"error":"Send the request as JSON."}
+wait 7:
+{"error":"Send the request as JSON."}
+add:
+{"error":"Send the request as JSON."}
+add bad:
+{"error":"Send the request as JSON."}
+bad id:
+{"error":"Send the request as JSON."}
+The scratchpad folder didn't exist, so the header variable was never set. Rerunning.
+Bash Exercise items API end to end
+IN
+S=/private/tmp/claude-501/-Users-kailu03-Desktop-KailashCS-MCS-CS409-FinalProjectWork-savings-wishlist-main/4f5e7e35-6c6c-4b10-8593-cc14ac4fa11b/scratchpad; mkdir -p S;C=S/c.txt; J='Content-Type: application/json'; B=http://127.0.0.1:3000/api
+curl -s -c C-H"J" -d '{"email":"demo@example.com","password":"password123"}' $B/auth/register; echo
+(cd /Users/kailu03/Desktop/KailashCS/MCS/CS409/FinalProjectWork/savings-wishlist-main/backend && npm run -s db:seed:demo -- demo@example.com)
+curl -s -b $C $B/items | node -e 'const d=JSON.parse(require("fs").readFileSync(0));for(const i of d.items)console.log(i.id,i.rank,i.status,i.name,i.priceCents,i.waitUntil.slice(0,10))'
+echo "pass jacket(3):"; curl -s -b C-H"J" -d '{"decision":"passed"}' $B/items/3/decision | head -c 250; echo
+echo "decide again:"; curl -s -b C-H"J" -d '{"decision":"purchased"}' $B/items/3/decision; echo
+echo "move back:"; curl -s -b C-H"J" -d '{}' $B/items/3/move-back | head -c 150; echo
+echo "wait bad:"; curl -s -b C-H"J" -d '{"decision":"wait","days":5}' $B/items/5/decision; echo
+echo "wait 7:"; curl -s -b C-H"J" -d '{"decision":"wait","days":7}' $B/items/5/decision | head -c 300; echo
+echo "add:"; curl -s -b C-H"J" -d '{"name":"Linen tote","priceCents":2450,"category":"clothes","link":"https://example.com/tote"}' $B/items | head -c 200; echo
+echo "add bad:"; curl -s -b C-H"J" -d '{"name":"x","priceCents":-1}' $B/items; echo
+echo "bad id:"; curl -s -b C-H"J" -d '{"decision":"passed"}' $B/items/abc/decision; echo
+OUT
+{"user":{"id":1,"email":"demo@example.com"}}
+Could not seed sample items: inconsistent types deduced for parameter $3
+pass jacket(3):
+{"error":"That item is no longer on your wishlist."}
+decide again:
+{"error":"That item is no longer on your wishlist."}
+move back:
+{"error":"That item has already been moved back."}
+wait bad:
+{"error":"Choose a waiting period of 3, 7, 14, 30 days."}
+wait 7:
+{"error":"That item is no longer on your wishlist."}
+add:
+{"item":{"id":1,"name":"Linen tote","priceCents":2450,"link":"https://example.com/tote","imageUrl":null,"category":"clothes","rank":1,"status":"considering","createdAt":"2026-12-04T01:30:18.508Z","wai
+add bad:
+{"error":"Enter a price of $0 or more."}
+bad id:
+{"error":"Item not found."}
+The seed script had a parameter-typing bug. Fixing with explicit casts.
+Edit seed-demo-items.jsModified
+Bash Seed demo data and re-test flows
+IN
+S=/private/tmp/claude-501/-Users-kailu03-Desktop-KailashCS-MCS-CS409-FinalProjectWork-savings-wishlist-main/4f5e7e35-6c6c-4b10-8593-cc14ac4fa11b/scratchpad; C=$S/c.txt; J='Content-Type: application/json'; B=http://127.0.0.1:3000/api
+(cd /Users/kailu03/Desktop/KailashCS/MCS/CS409/FinalProjectWork/savings-wishlist-main/backend && npm run -s db:seed:demo -- demo@example.com)
+curl -s -b $C $B/items | node -e 'const d=JSON.parse(require("fs").readFileSync(0));for(const i of d.items)console.log(i.id,i.rank,i.status,i.name,i.priceCents,i.waitUntil.slice(0,10),i.decidedPriceCents)'
+echo "pass jacket(4):"; curl -s -b C-H"J" -d '{"decision":"passed"}' $B/items/4/decision | node -e 'const i=JSON.parse(require("fs").readFileSync(0)).item;console.log(i.status,i.decidedPriceCents,i.decidedAt)'
+echo "decide again:"; curl -s -b C-H"J" -d '{"decision":"purchased"}' $B/items/4/decision; echo
+echo "move back:"; curl -s -b C-H"J" -d '{}' $B/items/4/move-back | node -e 'const i=JSON.parse(require("fs").readFileSync(0)).item;console.log(i.status,i.rank,i.decidedAt)'
+echo "wait 7 on waffle(6):"; curl -s -b C-H"J" -d '{"decision":"wait","days":7}' $B/items/6/decision | node -e 'const i=JSON.parse(require("fs").readFileSync(0)).item;console.log(i.status,i.waitStartedAt,i.waitUntil)'
+echo "other user can't touch:"; curl -s -c S/c2.txt-H"J" -d '{"email":"other@example.com","password":"password123"}' $B/auth/register >/dev/null; curl -s -b S/c2.txt-H"J" -d '{"decision":"passed"}' $B/items/2/decision; echo; curl -s -b $S/c2.txt $B/items; echo
+OUT
+Added 9 sample items for demo@example.com.
+1 1 considering Linen tote 2450 2026-12-18 null
+2 1 considering Noise-cancelling headphones 34900 2026-12-10 null
+3 2 considering Platform sneakers 12000 2026-12-15 null
+4 3 considering Oversized denim jacket 8900 2026-12-04 null
+5 4 considering Desk lamp with phone charger 4500 2026-12-07 null
+6 5 considering Mini waffle maker 3500 2026-12-02 null
+7 6 purchased Insulated water bottle 3800 2026-11-18 3800
+8 7 passed Vintage graphic tee 2800 2026-11-23 2800
+9 8 passed Matcha whisk set 3200 2026-11-26 3200
+10 9 passed Phone grip 1500 2026-11-29 1500
+pass jacket(4):
+passed 8900 2026-12-04T01:30:31.318Z
+decide again:
+{"error":"That item is no longer on your wishlist."}
+move back:
+considering 3 null
+wait 7 on waffle(6):
+considering 2026-12-04T01:30:31.509Z 2026-12-11T01:30:31.509Z
+other user can't touch:
+{"error":"That item is no longer on your wishlist."}
+{"items":[]}
+All API flows behave correctly, including ownership checks. One demo-data issue: the seed ranks collide with existing items. Fixing that and resetting the demo account.
+Edit seed-demo-items.jsAdded 6 lines
+Edit seed-demo-items.jsModified
+Bash Reset test data and reseed demo account
+IN
+docker exec myapp-postgres psql -U myapp -d myapp -qc "DELETE FROM items; DELETE FROM users WHERE email='other@example.com';" && npm run -s db:seed:demo -- demo@example.com && docker exec myapp-postgres psql -U myapp -d myapp -c "SELECT rank,status,name FROM items ORDER BY rank"
+OUT
+Added 9 sample items for demo@example.com.
+ rank |   status    |             name             
+------+-------------+------------------------------
+    1 | considering | Noise-cancelling headphones
+    2 | considering | Platform sneakers
+    3 | considering | Oversized denim jacket
+    4 | considering | Desk lamp with phone charger
+    5 | considering | Mini waffle maker
+    6 | purchased   | Insulated water bottle
+    7 | passed      | Vintage graphic tee
+    8 | passed      | Matcha whisk set
+    9 | passed      | Phone grip
+(9 rows)
+Demo data now matches the Figma scenario (2 items ready, 3 still waiting, 1 purchased, 3 passed). Updating the README with the new setup steps.
+Edit README.mdAdded 9 lines
+Bash Check gitignore and Playwright availability
+IN
+cd /Users/kailu03/Desktop/KailashCS/MCS/CS409/FinalProjectWork/savings-wishlist-main && cat .gitignore | head; which npx >/dev/null && ls ~/Library/Caches/ms-playwright 2>/dev/null | head -3
+OUT
+# ==========================================
+# Dependencies (npm)
+# ==========================================
+node_modules/
+
+# ==========================================
+# Environment Variables & Secrets
+# ==========================================
+.env
+.env.*
+chromium-1243
+chromium_headless_shell-1243
+ffmpeg-1011
+Playwright browsers are cached locally, so I can do a visual check. Starting Vite.
+Bash Run Vite dev server
+IN
+cd /Users/kailu03/Desktop/KailashCS/MCS/CS409/FinalProjectWork/savings-wishlist-main/frontend && npm run dev -- --port 5173 --strictPort
+OUT
+Command running in background with ID: blmrxt3pb. Output is being written to: /private/tmp/claude-501/-Users-kailu03-Desktop-KailashCS-MCS-CS409-FinalProjectWork-savings-wishlist-main/4f5e7e35-6c6c-4b10-8593-cc14ac4fa11b/tasks/blmrxt3pb.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+Session cwd remains /Users/kailu03/Desktop/KailashCS/MCS/CS409/FinalProjectWork/savings-wishlist-main; directory changes made by the backgrounded command do not apply to subsequent commands.
+Bash Check for a Playwright library
+IN
+python3 -c "import playwright; print('py ok')" 2>&1; ls ~/.npm/_npx 2>/dev/null | head -2; npm ls -g 2>/dev/null | grep -i playwright
+OUT
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'playwright'
+1415fee72ff6294b
+19cefd86b05f8e3d
+Installing playwright-core into the scratchpad (not the project) to take screenshots.
+Bash Install playwright-core in scratchpad
+IN
+S=/private/tmp/claude-501/-Users-kailu03-Desktop-KailashCS-MCS-CS409-FinalProjectWork-savings-wishlist-main/4f5e7e35-6c6c-4b10-8593-cc14ac4fa11b/scratchpad; mkdir -p $S/pw && cd $S/pw && npm init -y >/dev/null && npm i playwright-core --silent 2>&1 | tail -2; ls ~/Library/Caches/ms-playwright/chromium-1243/; find ~/Library/Caches/ms-playwright/chromium_headless_shell-1243 -maxdepth 3 -name "chrome-headless-shell*" -type f -o -maxdepth 4 -name "chrome-headless-shell" -type f | head
+OUT
+DEPENDENCIES_VALIDATED
+INSTALLATION_COMPLETE
+chrome-mac-x64
+/Users/kailu03/Library/Caches/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-mac-x64/chrome-headless-shell
+Shell cwd was reset to /Users/kailu03/Desktop/KailashCS/MCS/CS409/FinalProjectWork/savings-wishlist-main
+Write shot.mjs44 lines
+import { chromium } from 'playwright-core'
+
+const out = process.argv[2]
+const browser = await chromium.launch({
+  executablePath: `${process.env.HOME}/Library/Caches/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-mac-x64/chrome-headless-shell`,
+})
+const errors = []
+async function run(width, height, prefix) {
+  const page = await browser.newPage({ viewport: { width, height } })
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto('http://127.0.0.1:5173/sign-in')
+  await page.getByLabel('Email').fill('demo@example.com')
+  await page.getByLabel('Password').fill('password123')
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByText('ready for a decision').waitFor()
+  await page.screenshot({ path: `${out}/${prefix}-1-considering.png`, fullPage: true })
+  if (prefix === 'mobile') return page.close()
+
+  await page.getByRole('button', { name: 'Review now' }).click()
+  await page.getByRole('dialog').waitFor()
+  await page.screenshot({ path: `${out}/${prefix}-2-dialog.png` })
+  await page.getByRole('button', { name: /pass on it/ }).click()
+  await page.getByText('Girl math!').waitFor()
+  await page.screenshot({ path: `${out}/${prefix}-3-after-pass.png`, fullPage: true })
+
+  await page.getByRole('button', { name: 'Decide early' }).first().click()
+  await page.getByRole('button', { name: /wait longer/ }).click()
+  await page.screenshot({ path: `${out}/${prefix}-4-wait.png` })
+  await page.keyboard.press('Escape')
+
+  await page.getByRole('tab', { name: /Passed/ }).click()
+  await page.screenshot({ path: `${out}/${prefix}-5-passed.png`, fullPage: true })
+  // Undo the pass via Move back on the jacket so the demo data is restored.
+  await page.getByRole('listitem').filter({ hasText: 'Oversized denim jacket' }).getByRole('button', { name: 'Move back' }).click()
+  await page.getByText('is back on your wishlist').waitFor()
+  await page.getByRole('tab', { name: /Considering/ }).click()
+  await page.screenshot({ path: `${out}/${prefix}-6-restored.png`, fullPage: true })
+  await page.close()
+}
+await run(1280, 900, 'desktop')
+await run(390, 844, 'mobile')
+await browser.close()
+console.log(errors.length ? `console errors:\n${errors.join('\n')}` : 'no console errors')
+
+
+Bash Drive the app and take screenshots
+IN
+S=/private/tmp/claude-501/-Users-kailu03-Desktop-KailashCS-MCS-CS409-FinalProjectWork-savings-wishlist-main/4f5e7e35-6c6c-4b10-8593-cc14ac4fa11b/scratchpad; mkdir -p $S/shots && node $S/pw/shot.mjs $S/shots 2>&1 | tail -15; ls $S/shots
+OUT
+   ^
+
+page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:5173/sign-in
+Call log:
+  - navigating to "http://127.0.0.1:5173/sign-in", waiting until "load"
+
+    at run (/private/tmp/claude-501/-Users-kailu03-Desktop-KailashCS-MCS-CS409-FinalProjectWork-savings-wishlist-main/4f5e7e35-6c6c-4b10-8593-cc14ac4fa11b/scratchpad/pw/shot.mjs:12:14)
+    at async file:///private/tmp/claude-501/-Users-kailu03-Desktop-KailashCS-MCS-CS409-FinalProjectWork-savings-wishlist-main/4f5e7e35-6c6c-4b10-8593-cc14ac4fa11b/scratchpad/pw/shot.mjs:41:1 {
+  log: [
+    '  - navigating to "http://127.0.0.1:5173/sign-in", waiting until "load"'
+  ],
+  name: 'Error'
+}
+
+Node.js v24.22.2
+Vite likely bound to localhost (IPv6) only. Switching the URL.
+Bash Retry screenshots via localhost
+IN
+S=/private/tmp/claude-501/-Users-kailu03-Desktop-KailashCS-MCS-CS409-FinalProjectWork-savings-wishlist-main/4f5e7e35-6c6c-4b10-8593-cc14ac4fa11b/scratchpad; sed -i '' 's#http://127.0.0.1:5173#http://localhost:5173#' $S/pw/shot.mjs && node $S/pw/shot.mjs $S/shots 2>&1 | tail -15; ls $S/shots
+OUT
+   ^
+
+locator.waitFor: Error: strict mode violation: getByText('Girl math!') resolved to 2 elements:
+    1) <div role="status" aria-live="polite" aria-atomic="true" data-astryx-live-region="polite">Girl math! You just earned $89. You're 46% of the…</div> aka getByRole('status').filter({ hasText: 'Girl math! You just earned $' })
+    2) <div class="x98rzlu xeuugli xj0a0fe x5ujdhh">Girl math! You just earned $89. You're 46% of the…</div> aka getByRole('region', { name: 'Notifications' }).getByText('Girl math! You just earned $')
+
+Call log:
+  - waiting for getByText('Girl math!') to be visible
+
+    at run (/private/tmp/claude-501/-Users-kailu03-Desktop-KailashCS-MCS-CS409-FinalProjectWork-savings-wishlist-main/4f5e7e35-6c6c-4b10-8593-cc14ac4fa11b/scratchpad/pw/shot.mjs:24:38)
+    at async file:///private/tmp/claude-501/-Users-kailu03-Desktop-KailashCS-MCS-CS409-FinalProjectWork-savings-wishlist-main/4f5e7e35-6c6c-4b10-8593-cc14ac4fa11b/scratchpad/pw/shot.mjs:41:1 {
+  log: [ "  - waiting for getByText('Girl math!') to be visible" ]
+}
+
+Node.js v24.22.2
+desktop-1-considering.png
+desktop-2-dialog.png
+[This command modified 1 file you've previously read: ../../../../../../../../private/tmp/claude-501/-Users-kailu03-Desktop-KailashCS-MCS-CS409-FinalProjectWork-savings-wishlist-main/4f5e7e35-6c6c-4b10-8593-cc14ac4fa11b/scratchpad/pw/shot.mjs. Call Read before editing.]
+The pass worked (toast fired); my script's selector was just too loose. Fixing it, resetting demo data, and rerunning.
+Bash Reset data and rerun screenshot script
+IN
+S=/private/tmp/claude-501/-Users-kailu03-Desktop-KailashCS-MCS-CS409-FinalProjectWork-savings-wishlist-main/4f5e7e35-6c6c-4b10-8593-cc14ac4fa11b/scratchpad; sed -i '' "s#getByText('Girl math!').waitFor()#getByText('Girl math!').first().waitFor()#; s#getByText('is back on your wishlist').waitFor()#getByText('is back on your wishlist').first().waitFor()#; s#getByText('ready for a decision').waitFor()#getByText('ready for a decision').first().waitFor()#" $S/pw/shot.mjs && docker exec myapp-postgres psql -U myapp -d myapp -qc "DELETE FROM items" && (cd backend && npm run -s db:seed:demo -- demo@example.com) && node $S/pw/shot.mjs $S/shots 2>&1 | tail -8; ls $S/shots
+OUT
+Added 9 sample items for demo@example.com.
+console errors:
+Failed to load resource: the server responded with a status of 401 (Unauthorized)
+Failed to load resource: the server responded with a status of 401 (Unauthorized)
+desktop-1-considering.png
+desktop-2-dialog.png
+desktop-3-after-pass.png
+desktop-4-wait.png
+desktop-5-passed.png
+desktop-6-restored.png
+mobile-1-considering.png
+[This command modified 1 file you've previously read: ../../../../../../../../private/tmp/claude-501/-Users-kailu03-Desktop-KailashCS-MCS-CS409-FinalProjectWork-savings-wishlist-main/4f5e7e35-6c6c-4b10-8593-cc14ac4fa11b/scratchpad/pw/shot.mjs. Call Read before editing.]
+The full flow ran; the two 401s are the expected "not signed in yet" check before login. Looking at the screenshots.
+Read desktop-1-considering.png
+Read desktop-2-dialog.png
+The main page looks right. The dialog shot caught its fade-in animation; I'll look at the rest, then re-shoot it.
+Read desktop-3-after-pass.png
+Read desktop-5-passed.png
+Read mobile-1-considering.png
+Two things to fix: "Passed on 5 days ago" reads wrong, and on mobile the rank disappears and "Wait is over" wraps. Fixing both, then re-shooting the dialog.
+Edit DecidedList.jsxModified
+Edit wishlist.cssAdded 12 lines
+Edit wishlist.cssAdded 4 lines
+Bash Re-run screenshots after fixes
+IN
+S=/private/tmp/claude-501/-Users-kailu03-Desktop-KailashCS-MCS-CS409-FinalProjectWork-savings-wishlist-main/4f5e7e35-6c6c-4b10-8593-cc14ac4fa11b/scratchpad; sed -i '' "s#await page.getByRole('dialog').waitFor()#await page.getByRole('dialog').waitFor(); await page.waitForTimeout(600)#; s#await page.getByRole('button', { name: /wait longer/ }).click()#await page.waitForTimeout(600); await page.getByRole('button', { name: /wait longer/ }).click()#" $S/pw/shot.mjs && cat >> $S/pw/shot.mjs <<'EOF'
+EOF
+node $S/pw/shot.mjs $S/shots 2>&1 | tail -3
+OUT
+console errors:
+Failed to load resource: the server responded with a status of 401 (Unauthorized)
+Failed to load resource: the server responded with a status of 401 (Unauthorized)
+[This command modified 1 file you've previously read: ../../../../../../../../private/tmp/claude-501/-Users-kailu03-Desktop-KailashCS-MCS-CS409-FinalProjectWork-savings-wishlist-main/4f5e7e35-6c6c-4b10-8593-cc14ac4fa11b/scratchpad/pw/shot.mjs. Call Read before editing.]
+Read desktop-2-dialog.png
+Read desktop-4-wait.png
+Read mobile-1-considering.png
+The dialog looks fine, but it exposed a logic bug: passing on the goal item itself makes the message say "427% of your goal," since the next item becomes the new goal. I'm rewording that case and the over-100% case next.
+Edit DecisionDialog.jsxAdded 6 lines
+Bash Show toast message code for passed
+IN
+cd /Users/kailu03/Desktop/KailashCS/MCS/CS409/FinalProjectWork/savings-wishlist-main/frontend && sed -n '/if (decision === .passed.)/,/} else if/p' src/features/home/HomePage.jsx
+OUT
+   if (decision === 'passed') {
+      const after = summarize(items.map((other) => (other.id === updated.id ? updated : other)), now)
+      const percent = goalPercent(after.earnedCents, after.topGoal)
+      body = `Girl math! You just earned ${formatMoney(updated.decidedPriceCents)}.`
+        + (percent === null ? '' : ` You're ${percent}% of the way to your goal.`)
+    } else if (decision === 'purchased') {
+The toast has the same edge case; aligning it with the dialog wording.
+Edit HomePage.jsxAdded 3 lines
+Bash Lint, build, check demo data state
+IN
+npm run lint 2>&1 | tail -3 && npm run build 2>&1 | grep -E "built|rror" ; docker exec myapp-postgres psql -U myapp -d myapp -c "SELECT rank,status,name,to_char(wait_until,'MM-DD') FROM items ORDER BY rank"
+OUT
+> frontend@0.0.0 lint
+> eslint .
+
+[plugin builtin:vite-reporter] 
+✓ built in 773ms
+ rank |   status    |             name             | to_char 
+------+-------------+------------------------------+---------
+    1 | considering | Noise-cancelling headphones  | 12-10
+    2 | considering | Platform sneakers            | 12-15
+    3 | considering | Oversized denim jacket       | 12-04
+    4 | considering | Desk lamp with phone charger | 12-07
+    5 | considering | Mini waffle maker            | 12-02
+    6 | purchased   | Insulated water bottle       | 11-18
+    7 | passed      | Vintage graphic tee          | 11-23
+    8 | passed      | Matcha whisk set             | 11-26
+    9 | passed      | Phone grip                   | 11-29
+(9 rows)
+Feature #2 (Track Purchase Decisions) is built and working end to end against a real Postgres database. Lint and build pass, and I clicked through the main flow in a headless browser at desktop and phone widths.
+What I found in the repo: it only had sign-in/sign-up and an empty home page. There was no table for wishlist items, so I had to add one before decisions could work.
+What it does now (matches the PDF and Figma):
+Waiting period: every new item waits 14 days. Each row has a progress bar showing days left, or "Wait is over".
+Ready items: when the wait ends, the row is highlighted and moves to the top. A banner says how many items are ready, and its "Review now" button opens the first one.
+The decision pop-up: it offers the three choices.
+"Yes, I bought it" adds the price to Spent.
+"No, I'll pass on it" adds the price to Money earned and says how close that gets you to your goal.
+"Not sure yet, wait longer" lets you pick 3, 7, 14 or 30 days.
+Items still waiting get a "Decide early" button that opens the same pop-up.
+After a decision: the item leaves Considering, and the tab counts, banner and top-goal label update. A short message pops up with an Undo button.
+Purchased and Passed tabs: each item shows its price, how long ago you decided, and a "Xspent"or"+X earned" label. "Move back" puts it back on the wishlist at its old rank.
+Totals: the page shows Money earned, Spent and Still considering, plus a progress bar comparing Money earned with the price of your #1 item. A note under them says money earned isn't real cash savings, which DESIGN.md asks for.
+Prices are locked in when you decide. Later edits to an item won't change past totals (another DESIGN.md rule).
+Things to tell your team:
+Overlap with teammates: I added the items table and a basic "Add item" form so the feature can be used. Editing, deleting and reordering items are still not built. Whoever has the "manage wishlist" feature should build on this table rather than make a second one. The totals and goal display may also overlap with someone else's feature; they're in their own file (WishlistSummary.jsx), so they're easy to swap out.
+Change to existing auth code: I moved the session-cookie check into session.js so the new item routes can reuse it. auth.routes.js now imports from there and behaves the same as before.
+Colors: I used the app's existing cream, butter yellow and blue instead of the Figma's purple, because DESIGN.md says to avoid purple.
+Bug I fixed: passing on the goal item itself used to say "427% of your goal", because the next item takes over as the goal. It now says which item becomes the new goal, and over 100% it says the goal's price has been reached.
+Not checked: I tested the "Add item" form through the API but never opened it in the browser. Keyboard-only use and screen readers weren't tested either.
+To run it: there are two new backend commands, npm run db:init:items to create the table and npm run db:seed:demo -- you@example.com to load sample items. The seed command fills an existing account with items in every state (two ready, three waiting, one bought, three passed), matching the Figma, so you don't have to wait 14 days. The README has the steps.
+What I left running on your machine: I started Docker Desktop and the Postgres container, created backend/.env (git ignores it), and left the backend on port 3000 and the app at http://localhost:5173. To try it right away, sign in as demo@example.com / password123.
+The new code is mostly in frontend/src/features/wishlist/ and backend/src/features/items/items.routes.js. The page itself is HomePage.jsx.
+
+
+Can you determine which files that have been changed should be staged for commit onto the track_purchase_decisions branch
+Bash Show changed files and gitignore
+IN
+git status --short; echo ---; git diff --stat; echo ---; cat .gitignore 2>/dev/null
+OUT
+M README.md
+ M backend/package.json
+ M backend/src/app.js
+ M backend/src/features/auth/auth.routes.js
+ M frontend/src/features/home/HomePage.jsx
+?? backend/c.txt
+?? backend/src/db/init-items.js
+?? backend/src/db/items.sql
+?? backend/src/db/seed-demo-items.js
+?? backend/src/features/auth/session.js
+?? backend/src/features/items/
+?? frontend/src/features/wishlist/
+---
+ README.md                                |  11 ++-
+ backend/package.json                     |   2 +
+ backend/src/app.js                       |   2 +
+ backend/src/features/auth/auth.routes.js |  23 +----
+ frontend/src/features/home/HomePage.jsx  | 151 ++++++++++++++++++++++++++++++-
+ 5 files changed, 164 insertions(+), 25 deletions(-)
+---
+# ==========================================
+# Dependencies (npm)
+# ==========================================
+node_modules/
+
+# ==========================================
+# Environment Variables & Secrets
+# ==========================================
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+*.pem
+*.key
+*.p12
+*.pfx
+
+# ==========================================
+# Build Outputs (Vite / Node.js)
+# ==========================================
+dist/
+build/
+out/
+.vite/
+.vite-temp/
+*.tsbuildinfo
+
+# ==========================================
+# Logs
+# ==========================================
+logs/
+*.log
+npm-debug.log*
+
+# ==========================================
+# Testing & Coverage
+# ==========================================
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+
+# ==========================================
+# Runtime & Temporary Files
+# ==========================================
+tmp/
+temp/
+.cache/
+*.tmp
+*.temp
+*.pid
+*.pid.lock
+
+# ==========================================
+# Local Database Files (if applicable)
+# ==========================================
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+
+# ==========================================
+# macOS
+# ==========================================
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+.Spotlight-V100
+.Trashes
+.fseventsd
+.TemporaryItems
+.VolumeIcon.icns
+
+# ==========================================
+# Windows
+# ==========================================
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# ==========================================
+# IDEs & Editors
+# ==========================================
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.iml
+*.suo
+*.swo
+*.swp
+*~
+
+# ==========================================
+# Miscellaneous
+# ==========================================
+*.bak
+*.backup
+*.orig
+Bash Inspect diffs and new files
+IN
+git diff; echo ===C; head -c 1500 backend/c.txt; echo; wc -c backend/c.txt; echo ===; find backend/src/features/items frontend/src/features/wishlist -type f; echo ===; cat backend/src/db/items.sql backend/src/db/init-items.js backend/src/db/seed-demo-items.js backend/src/features/auth/session.js
+OUT
+diff --git a/README.md b/README.md
+index 54cddac..359d565 100644
+--- a/README.md
++++ b/README.md
+@@ -10,14 +10,23 @@ Start PostgreSQL from the repo root with `docker compose up -d db`. Create
+ DATABASE_URL=postgresql://myapp:1234@127.0.0.1:5432/myapp
+ ```
+ 
+-From `backend`, install dependencies, create the auth tables, and start Express.
++From `backend`, install dependencies, create the tables, and start Express.
+ 
+ ```sh
+ npm install
+ npm run db:init:auth
++npm run db:init:items
+ npm start
+ ```
+ 
++To try the purchase-decision flow without waiting 14 days, sign up in the app,
++then fill that account with sample items in every state (waiting, ready,
++purchased, passed):
++
++```sh
++npm run db:seed:demo -- you@example.com
++```
++
+ In another terminal, run the frontend from `frontend`.
+ 
+ ```sh
+diff --git a/backend/package.json b/backend/package.json
+index 8595268..594acc9 100644
+--- a/backend/package.json
++++ b/backend/package.json
+@@ -7,6 +7,8 @@
+     "start": "node --env-file-if-exists=.env src/index.js",
+     "db:init": "node --env-file=.env src/db/init-test-table.js",
+     "db:init:auth": "node --env-file-if-exists=.env src/db/init-auth.js",
++    "db:init:items": "node --env-file-if-exists=.env src/db/init-items.js",
++    "db:seed:demo": "node --env-file-if-exists=.env src/db/seed-demo-items.js",
+     "test": "echo \"Error: no test specified\" && exit 1"
+   },
+   "keywords": [],
+diff --git a/backend/src/app.js b/backend/src/app.js
+index e68d404..c5e2efa 100644
+--- a/backend/src/app.js
++++ b/backend/src/app.js
+@@ -1,8 +1,10 @@
+ const express = require('express');
+ const authRoutes = require('./features/auth/auth.routes');
++const itemRoutes = require('./features/items/items.routes');
+ 
+ const app = express();
+ 
+ app.use('/api/auth', authRoutes);
++app.use('/api/items', itemRoutes);
+ 
+ module.exports = app;
+diff --git a/backend/src/features/auth/auth.routes.js b/backend/src/features/auth/auth.routes.js
+index 8666789..4bed2b6 100644
+--- a/backend/src/features/auth/auth.routes.js
++++ b/backend/src/features/auth/auth.routes.js
+@@ -1,7 +1,8 @@
+ const express = require('express');
+-const { createHash, randomBytes } = require('node:crypto');
++const { randomBytes } = require('node:crypto');
+ const pool = require('../../db/client');
+ const { hashPassword, matchesPassword } = require('./passwords');
++const { hashToken, readSessionHash, findSessionUser } = require('./session');
+ 
+ const router = express.Router();
+ const cookieName = 'savings_session';
+@@ -13,20 +14,11 @@ const cookieOptions = {
+   path: '/',
+ };
+ 
+-function hashToken(token) {
+-  return createHash('sha256').update(token).digest('hex');
+-}
+-
+ function newSession() {
+   const token = randomBytes(32).toString('hex');
+   return { token, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + sessionLifetime) };
+ }
+ 
+-function readSessionHash(req) {
+-  const match = req.headers.cookie?.match(/(?:^|;\s*)savings_session=([a-f0-9]{64})(?=;|$)/);
+-  return match ? hashToken(match[1]) : null;
+-}
+-
+ function readCredentials(body) {
+   const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
+   const password = typeof body?.password === 'string' ? body.password : '';
+@@ -99,15 +91,8 @@ router.post('/login', async (req, res) => {
+ });
+ 
+ router.get('/me', async (req, res) => {
+-  const tokenHash = readSessionHash(req);
+-  if (tokenHash) {
+-    const { rows: [user] } = await pool.query(`
+-      SELECT users.id, users.email
+-      FROM auth_sessions
+-      JOIN users ON users.id = auth_sessions.user_id
+-      WHERE token_hash = $1 AND expires_at > CURRENT_TIMESTAMP
+-    `, [tokenHash]);
+-
++  if (readSessionHash(req)) {
++    const user = await findSessionUser(req);
+     if (user) {
+       return res.json({ user });
+     }
+diff --git a/frontend/src/features/home/HomePage.jsx b/frontend/src/features/home/HomePage.jsx
+index b5844a5..6b99c24 100644
+--- a/frontend/src/features/home/HomePage.jsx
++++ b/frontend/src/features/home/HomePage.jsx
+@@ -1,13 +1,154 @@
+-import Bookmark from 'lucide-react/icons/bookmark'
++import { Banner } from '@astryxdesign/core/Banner'
++import { Button } from '@astryxdesign/core/Button'
++import { Spinner } from '@astryxdesign/core/Spinner'
++import { Tab, TabList } from '@astryxdesign/core/TabList'
++import { useToast } from '@astryxdesign/core/Toast'
++import Clock from 'lucide-react/icons/clock'
++import Plus from 'lucide-react/icons/plus'
++import { useState } from 'react'
++import AddItemDialog from '../wishlist/AddItemDialog.jsx'
++import ConsideringList from '../wishlist/ConsideringList.jsx'
++import DecidedList from '../wishlist/DecidedList.jsx'
++import DecisionDialog from '../wishlist/DecisionDialog.jsx'
++import WishlistSummary from '../wishlist/WishlistSummary.jsx'
++import { formatMoney, goalPercent, summarize } from '../wishlist/itemMath.js'
++import { useItems, useNow } from '../wishlist/useItems.js'
++import '../wishlist/wishlist.css'
+ 
+ export default function HomePage() {
++  const { items, loadError, retry, add, decide, moveBack } = useItems()
++  const now = useNow()
++  const showToast = useToast()
++  const [tab, setTab] = useState('considering')
++  const [decidingId, setDecidingId] = useState(null)
++  const [isAdding, setIsAdding] = useState(false)
++
++  if (loadError) {
++    return (
++      <div className="session-error">
++        <Banner status="error" title={loadError} role="alert" />
++        <Button label="Try again" variant="primary" onClick={retry} />
++      </div>
++    )
++  }
++  if (!items) {
++    return <Spinner label="Loading your wishlist…" size="sm" />
++  }
++
++  const summary = summarize(items, now)
++  const deciding = summary.considering.find((item) => item.id === decidingId)
++  const readyCount = summary.ready.length
++
++  async function undo(item, dismiss) {
++    dismiss()
++    try {
++      await moveBack(item.id)
++    } catch (error) {
++      showToast({ body: error.message, type: 'error' })
++    }
++  }
++
++  async function handleDecide(item, decision, days) {
++    const updated = await decide(item.id, decision, days)
++    setDecidingId(null)
++
++    let body
++    if (decision === 'passed') {
++      const after = summarize(items.map((other) => (other.id === updated.id ? updated : other)), now)
++      const percent = goalPercent(after.earnedCents, after.topGoal)
++      let goalNote = ''
++      if (item.id === summary.topGoal?.id && after.topGoal) goalNote = ` ${after.topGoal.name} is your new goal.`
++      else if (percent !== null && percent >= 100) goalNote = ' That reaches your goal item’s price.'
++      else if (percent !== null) goalNote = ` You're ${percent}% of the way to your goal.`
++      body = `Girl math! You just earned formatMoney(updated.decidedPriceCents).{goalNote}`
++    } else if (decision === 'purchased') {
++      body = `${item.name} moved to Purchased. ${formatMoney(updated.decidedPriceCents)} added to your total spent.`
++    } else {
++      showToast({ body: `Okay, ${days} more days to think about ${item.name}.` })
++      return
++    }
++
++    const dismiss = showToast({
++      body,
++      autoHideDuration: 8000,
++      endContent: <Button label="Undo" variant="ghost" size="sm" onClick={() => undo(updated, dismiss)} />,
++    })
++  }
++
++  async function handleMoveBack(item) {
++    await moveBack(item.id)
++    showToast({ body: `${item.name} is back on your wishlist.` })
++  }
++
++  const tabs = [
++    { value: 'considering', label: `Considering (${summary.considering.length})` },
++    { value: 'purchased', label: `Purchased (${summary.purchased.length})` },
++    { value: 'passed', label: `Passed (${summary.passed.length})` },
++  ]
++
+   return (
+     <>
+-      <h1 className="page-title wishlist-title">My <em>wishlist</em></h1>
+-      <div className="wishlist-empty">
+-        <Bookmark size={19} strokeWidth={1.7} aria-hidden="true" />
+-        <p>No saved items yet.</p>
++      <header className="wishlist-header">
++        <div>
++          <h1 className="page-title wishlist-title">My <em>wishlist</em></h1>
++          <p className="wishlist-lede">Every item waits before you decide. Passing on one counts as money earned.</p>
++        </div>
++        <Button label="Add item" variant="primary" icon={<Plus size={16} aria-hidden="true" />} onClick={() => setIsAdding(true)} />
++      </header>
++
++      <WishlistSummary summary={summary} />
++
++      {readyCount > 0 && (
++        <div className="ready-banner" role="status">
++          <Clock size={18} aria-hidden="true" />
++          <p>
++            <strong>{readyCount === 1 ? '1 item is' : `${readyCount} items are`} ready for a decision.</strong>{' '}
++            {readyCount === 1 ? 'Its waiting period is over.' : 'Their waiting periods are over.'}
++          </p>
++          <Button
++            label="Review now"
++            variant="secondary"
++            size="sm"
++            onClick={() => {
++              setTab('considering')
++              setDecidingId(summary.ready[0].id)
++            }}
++          />
++        </div>
++      )}
++
++      <TabList value={tab} onChange={setTab} role="tablist" hasDivider>
++        {tabs.map(({ value, label }) => (
++          <Tab key={value} value={value} label={label} panelId={`wishlist-panel-${value}`} />
++        ))}
++      </TabList>
++
++      <div id={`wishlist-panel-${tab}`} role="tabpanel" aria-label={tabs.find((t) => t.value === tab).label} className="wishlist-panel">
++        {tab === 'considering' && (
++          <ConsideringList
++            items={summary.considering}
++            ready={summary.ready}
++            topGoal={summary.topGoal}
++            now={now}
++            onDecide={(item) => setDecidingId(item.id)}
++          />
++        )}
++        {tab === 'purchased' && <DecidedList kind="purchased" items={summary.purchased} now={now} onMoveBack={handleMoveBack} />}
++        {tab === 'passed' && <DecidedList kind="passed" items={summary.passed} now={now} onMoveBack={handleMoveBack} />}
+       </div>
++
++      {deciding && (
++        <DecisionDialog
++          key={deciding.id}
++          item={deciding}
++          rank={summary.considering.indexOf(deciding) + 1}
++          summary={summary}
++          now={now}
++          onClose={() => setDecidingId(null)}
++          onDecide={handleDecide}
++        />
++      )}
++      {isAdding && <AddItemDialog onClose={() => setIsAdding(false)} onAdd={add} />}
+     </>
+   )
+ }
+===C
+# Netscape HTTP Cookie File
+# https://curl.se/docs/http-cookies.html
+# This file was generated by libcurl! Edit at your own risk.
+
+
+     131 backend/c.txt
+===
+backend/src/features/items/items.routes.js
+frontend/src/features/wishlist/DecisionDialog.jsx
+frontend/src/features/wishlist/wishlist.css
+frontend/src/features/wishlist/ConsideringList.jsx
+frontend/src/features/wishlist/WishlistSummary.jsx
+frontend/src/features/wishlist/ItemThumb.jsx
+frontend/src/features/wishlist/AddItemDialog.jsx
+frontend/src/features/wishlist/itemsApi.js
+frontend/src/features/wishlist/DecidedList.jsx
+frontend/src/features/wishlist/itemMath.js
+frontend/src/features/wishlist/useItems.js
+===
+-- Wishlist items. Requires auth.sql (users table) to run first.
+CREATE TABLE IF NOT EXISTS items (
+  id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  user_id integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 200),
+  price_cents integer NOT NULL CHECK (price_cents >= 0),
+  link text,
+  image_url text,
+  category text NOT NULL DEFAULT 'other',
+  -- Lower rank = wanted more. The considering item with the lowest rank is the user's top goal.
+  rank integer NOT NULL,
+  status text NOT NULL DEFAULT 'considering' CHECK (status IN ('considering', 'purchased', 'passed')),
+  created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  -- Waiting period. Starts at 14 days and restarts when the user chooses to wait longer.
+  wait_started_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  wait_until timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP + interval '14 days',
+  -- Set when the user buys or passes. decided_price_cents snapshots the price so later edits
+  -- to the item don't silently change totals spent or earned.
+  decided_at timestamptz,
+  decided_price_cents integer
+);
+
+CREATE INDEX IF NOT EXISTS items_user_id_idx ON items (user_id);
+const { readFile } = require('node:fs/promises');
+const path = require('node:path');
+const pool = require('./client');
+
+async function initItems() {
+  try {
+    const sql = await readFile(path.join(__dirname, 'items.sql'), 'utf8');
+    await pool.query(sql);
+    console.log('Items table is ready.');
+  } finally {
+    await pool.end();
+  }
+}
+
+initItems().catch((error) => {
+  console.error('Could not initialize the items table:', error.message);
+  process.exitCode = 1;
+});
+// Dev helper: fills an existing account with sample items in different waiting/decision states,
+// so the decision flow can be tried without waiting 14 real days.
+// Usage: npm run db:seed:demo -- you@example.com
+const pool = require('./client');
+
+// [name, price in dollars, category, rank, days since added, status, days since decided]
+const sampleItems = [
+  ['Noise-cancelling headphones', 349, 'tech', 1, 8, 'considering'],
+  ['Platform sneakers', 120, 'clothes', 2, 3, 'considering'],
+  ['Oversized denim jacket', 89, 'clothes', 3, 14, 'considering'],
+  ['Desk lamp with phone charger', 45, 'home', 4, 11, 'considering'],
+  ['Mini waffle maker', 35, 'home', 5, 16, 'considering'],
+  ['Insulated water bottle', 38, 'home', 6, 30, 'purchased', 16],
+  ['Vintage graphic tee', 28, 'clothes', 7, 25, 'passed', 11],
+  ['Matcha whisk set', 32, 'home', 8, 22, 'passed', 8],
+  ['Phone grip', 15, 'tech', 9, 19, 'passed', 5],
+];
+
+async function seed(email) {
+  const { rows: [user] } = await pool.query('SELECT id FROM users WHERE email = $1', [email.trim().toLowerCase()]);
+  if (!user) throw new Error(`No account found for ${email}. Sign up in the app first.`);
+
+  // Rank sample items after anything already on the list.
+  const { rows: [{ maxRank }] } = await pool.query(
+    'SELECT COALESCE(MAX(rank), 0) AS "maxRank" FROM items WHERE user_id = $1',
+    [user.id],
+  );
+
+  for (const [name, price, category, rank, addedDaysAgo, status, decidedDaysAgo] of sampleItems) {
+    await pool.query(`
+      INSERT INTO items (user_id, name, price_cents, category, rank, status,
+                         created_at, wait_started_at, wait_until, decided_at, decided_price_cents)
+      VALUES ($1, $2, $3::integer, $4, $5, $6::text,
+              now() - make_interval(days => $7::integer),
+              now() - make_interval(days => $7::integer),
+              now() - make_interval(days => $7::integer) + interval '14 days',
+              CASE WHEN $6::text = 'considering' THEN NULL ELSE now() - make_interval(days => $8::integer) END,
+              CASE WHEN $6::text = 'considering' THEN NULL ELSE $3::integer END)
+    `, [user.id, name, price * 100, category, maxRank + rank, status, addedDaysAgo, decidedDaysAgo ?? 0]);
+  }
+  console.log(`Added ${sampleItems.length} sample items for ${email}.`);
+}
+
+const email = process.argv[2];
+if (!email) {
+  console.error('Usage: npm run db:seed:demo -- you@example.com');
+  process.exitCode = 1;
+} else {
+  seed(email)
+    .catch((error) => {
+      console.error('Could not seed sample items:', error.message);
+      process.exitCode = 1;
+    })
+    .finally(() => pool.end());
+}
+const { createHash } = require('node:crypto');
+const pool = require('../../db/client');
+
+function hashToken(token) {
+  return createHash('sha256').update(token).digest('hex');
+}
+
+function readSessionHash(req) {
+  const match = req.headers.cookie?.match(/(?:^|;\s*)savings_session=([a-f0-9]{64})(?=;|$)/);
+  return match ? hashToken(match[1]) : null;
+}
+
+async function findSessionUser(req) {
+  const tokenHash = readSessionHash(req);
+  if (!tokenHash) return null;
+
+  const { rows: [user] } = await pool.query(`
+    SELECT users.id, users.email
+    FROM auth_sessions
+    JOIN users ON users.id = auth_sessions.user_id
+    WHERE token_hash = $1 AND expires_at > CURRENT_TIMESTAMP
+  `, [tokenHash]);
+  return user ?? null;
+}
+
+// Express middleware for routes that need a signed-in user. Sets req.user.
+async function requireUser(req, res, next) {
+  const user = await findSessionUser(req);
+  if (!user) {
+    return res.status(401).json({ error: 'Sign in to continue.' });
+  }
+  req.user = user;
+  next();
+}
+
+module.exports = { hashToken, readSessionHash, findSessionUser, requireUser };
+I'd stage everything except backend/c.txt. All the other changes belong to the purchase-decision feature. I haven't staged anything yet.
+Stage these (they are the feature):
+File
+What it does
+backend/src/db/items.sql
+New items table: waiting period, status, and the price saved at decision time
+backend/src/db/init-items.js
+Script that creates the table
+backend/src/db/seed-demo-items.js
+Dev script that adds sample items so you can test without waiting 14 days
+backend/package.json
+Adds the db:init:items and db:seed:demo commands
+backend/src/features/items/
+The items API routes
+backend/src/app.js
+Connects the routes at /api/items
+backend/src/features/auth/session.js
+Session helpers moved out of the auth routes, plus a requireUser check that items routes can use
+backend/src/features/auth/auth.routes.js
+Now uses session.js. This file is needed because session.js and the auth routes depend on each other.
+frontend/src/features/wishlist/
+Wishlist components, data fetching, calculations and CSS
+frontend/src/features/home/HomePage.jsx
+Replaces the empty home page with the wishlist
+README.md
+Documents the new setup and seed commands
+
+Don't stage:
+backend/c.txt is a cookie file that curl wrote, probably left over from testing the API by hand. It holds no cookies right now, but it would if it were reused. Delete it, or add c.txt (or *cookies*.txt) to .gitignore.
+To stage it all in one go:
+git add README.md backend/package.json backend/src/app.js backend/src/features/auth backend/src/features/items backend/src/db/items.sql backend/src/db/init-items.js backend/src/db/seed-demo-items.js frontend/src/features/home/HomePage.jsx frontend/src/features/wishlist
+Want me to stage and commit these?
+auth.routes.js
+What has been modified for auth.routes.js? Why have those hash logic lines been deleted
+Bash Find where session helpers are used
+IN
+grep -n "hashToken\|readSessionHash\|findSessionUser\|requireUser" backend/src/features/auth/auth.routes.js backend/src/features/items/items.routes.js
+OUT
+backend/src/features/auth/auth.routes.js:5:const { hashToken, readSessionHash, findSessionUser } = require('./session');
+backend/src/features/auth/auth.routes.js:19:  return { token, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + sessionLifetime) };
+backend/src/features/auth/auth.routes.js:94:  if (readSessionHash(req)) {
+backend/src/features/auth/auth.routes.js:95:    const user = await findSessionUser(req);
+backend/src/features/auth/auth.routes.js:107:  const tokenHash = readSessionHash(req);
+backend/src/features/items/items.routes.js:3:const { requireUser } = require('../auth/session');
+backend/src/features/items/items.routes.js:35:router.use(requireUser);
+Read auth.routes.js (lines 93-112)
+The hashing code wasn't deleted. It was moved into a new file, session.js, so the new items routes can use the same session check as the auth routes.
+What changed in auth.routes.js:
+hashToken() and readSessionHash() were moved to session.js. The code is identical, and auth.routes.js now imports them on line 5.
+The import changed from { createHash, randomBytes } to { randomBytes }. createHash is only needed by hashToken, which now lives in session.js.
+The /me route got shorter. It used to look up the session with its own SQL query. That query is now a function, findSessionUser(), in session.js, and /me calls it.
+Login, signup, logout and the cookie settings still behave the same.
+Why it was moved: The new items routes only work for a signed-in user, so they need the same check: read the cookie, hash the token and look up the session. Rather than copy that code into a second file, it was put in session.js with a new requireUser middleware. The items routes use it with one line, router.use(requireUser), and auth.routes.js imports the same helpers. This follows the "keep your code modular" rule in AGENTS.md.
+One small inefficiency: In /me, the session cookie is now read and hashed twice: once by readSessionHash(req) on line 94 and again inside findSessionUser(req). It still works correctly. The first check is there so the route only clears the cookie when one was actually sent. Hashing is cheap, so this is fine for a class project, but I can tidy it up if you'd like.
+
+
+So what did you add on from the exisitng wishlist-item branch? Did you reuse content from track_purchase_decision branch and transfer some content and merge it from wishlist-item?
+I didn't run a git merge or cherry-pick. purchase-decisions starts from wishlist-items, so all of your groupmate's work is there unchanged. I then copied your decision logic over from track_purchase_decisions by hand, rewriting it to fit their code. A real merge would have conflicted in almost every file, because both branches built their own items table, items API and home page.
+Reused from your branch (rewritten to fit)
+Your branch
+Where it is now
+What changed
+Decision columns in items.sql (status, wait start/end, decided date, saved price)
+Same columns, added at the end of their items.sql
+Written so existing databases update in place. Your rank column and lowercase categories dropped in favour of their position and category list.
+POST /:id/decision
+items.routes.js
+Almost the same logic, on their session check and id handling
+POST /:id/move-back
+Same file
+Rewritten so the item returns to its old rank if it's free, otherwise the bottom
+seed-demo-items.js
+seed-demo-items.js
+Same sample data, with their categories and position
+itemMath.js
+decisions.js
+Kept waitInfo, WAIT_OPTIONS, goalPercent and the totals. Dropped things their code already had (money formatting, category names).
+useNow
+useNow.js
+Copied almost as it was
+DecisionDialog.jsx
+DecisionDialog.jsx
+Same three choices and "what passing does to your goal" logic. Restyled like their dialogs, with new wording.
+Goal progress in WishlistSummary.jsx
+GoalProgress.jsx, on their goal card
+Shown only on the goal card, using "passed-on value"
+Totals and DecidedList.jsx
+HistoryPage.jsx
+Moved to their own page, with filters
+Ready banner and the toast logic in your HomePage
+Ready note and decision toasts in their HomePage.jsx
+Undo now follows their "one Undo at a time" rule
+Dialog and summary styles in wishlist.css
+Added to their index.css
+Adjusted to their colours and spacing
+
+Not used from your branch
+AddItemDialog, ItemThumb, ConsideringList, useItems, your itemsApi.js, wishlist.css. Their add form, image placeholder, cards and API already cover these.
+Your session helper (requireUser) and your change to auth.routes.js. They have the same thing as requireAuth.
+Your Considering / Purchased / Passed tabs on the home page. These became the History page instead.
+New, in neither branch
+A GET /api/items/decided route, plus the History page with its route and navbar link.
+The wait row on each card ("9 days left · Decide" / "Ready to decide").
+The "No goal yet" message, and the total listed value in the header.
+formatAmount in itemFormat.js: shows "$0" for totals, because their formatPrice turns 0 into "Free".
+The fix that caps days left at the wait's length.
+PLAN-decisions.md, and the README updates.
+Changes to your groupmate's existing code
+I kept these to the minimum the feature needs:
+Items API: their list, add and save-ranking routes now only count items still on the wishlist. Their edit route rejects decided items.
+ItemCard: new wait row and goal progress. Cards now use 6 grid rows instead of 5.
+HomePage: also loads decided items, and adds the decision dialog, ready note and toasts. Their ranking, delete and Undo logic is unchanged.
+App.jsx and Navbar: the History route and link.
+track_purchase_decisions is untouched, so you can still compare against the original. Running git diff wishlist-items on this branch shows everything I added or changed on top of their work.

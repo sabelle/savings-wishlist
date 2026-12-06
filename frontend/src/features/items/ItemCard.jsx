@@ -8,7 +8,7 @@ import Star from 'lucide-react/icons/star'
 import Trash2 from 'lucide-react/icons/trash-2'
 import { useEffect, useRef, useState } from 'react'
 import { categoryLabel } from '../categories/categoryLabel.js'
-import GoalProgress from './GoalProgress.jsx'
+import PriceProgress from './PriceProgress.jsx'
 import { daysLeftText, waitInfo } from './decisions.js'
 import { formatAddedDate, formatPrice } from './itemFormat.js'
 
@@ -38,8 +38,8 @@ export function ItemImage({ src, name, onError, children }) {
 
 // The star next to rank 1, on the card's rank tab and in the ranking dialog.
 // Screen readers skip it; they hear "Rank 1 of N" in the heading.
-export function GoalStar() {
-  return <Star className="goal-star" strokeWidth={1.75} aria-hidden="true" />
+export function TopStar() {
+  return <Star className="top-star" strokeWidth={1.75} aria-hidden="true" />
 }
 
 // The waiting period and the Decide button. Before the wait ends it shows the days left.
@@ -67,8 +67,8 @@ function WaitRow({ item, now, onDecide }) {
   )
 }
 
-// isFeatured: show the goal as the big card at the top. now: the current time.
-// passedCents: the passed-on value, for goal progress.
+// isFeatured: show the top item as the big card. now: the current time.
+// passedCents: the passed-on value, for the progress bar.
 export default function ItemCard({
   item,
   rank,
@@ -85,7 +85,7 @@ export default function ItemCard({
   const [failedImageUrl, setFailedImageUrl] = useState(null)
   const hostname = item.link && getHostname(item.link)
   const cardRef = useRef(null)
-  const isGoal = rank === 1
+  const isTop = rank === 1
   const className = ['item-card', isFeatured && 'is-featured', isHighlighted && 'is-highlighted']
     .filter(Boolean)
     .join(' ')
@@ -112,7 +112,7 @@ export default function ItemCard({
       >
         {/* Screen readers get the rank from the heading instead. */}
         <span className="item-rank" aria-hidden="true">
-          {isGoal && <GoalStar />}
+          {isTop && <TopStar />}
           {rank}
         </span>
       </ItemImage>
@@ -126,7 +126,7 @@ export default function ItemCard({
         <span className="item-meta-date"> · Added {formatAddedDate(item.createdAt)}</span>
       </p>
       <WaitRow item={item} now={now} onDecide={onDecide} />
-      {isFeatured && <GoalProgress goal={item} passedCents={passedCents} />}
+      {isFeatured && <PriceProgress item={item} passedCents={passedCents} />}
 
       <div className="item-actions">
         {hostname && (

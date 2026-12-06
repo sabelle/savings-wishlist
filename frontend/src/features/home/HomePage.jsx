@@ -16,7 +16,7 @@ import ItemForm from '../items/ItemForm.jsx'
 import ItemToolbar from '../items/ItemToolbar.jsx'
 import RankDialog from '../items/RankDialog.jsx'
 import { categoryLabel } from '../categories/categoryLabel.js'
-import { decisionTotals, goalPercent, waitInfo, wishlistValue } from '../items/decisions.js'
+import { decisionTotals, priceProgressText, waitInfo, wishlistValue } from '../items/decisions.js'
 import { formatAmount } from '../items/itemFormat.js'
 import { byRank, restoreRankedItem } from '../items/itemRank.js'
 import {
@@ -53,6 +53,11 @@ function itemsWord(count) {
 
 // The first button or link in the card next to the given element's card, for moving focus
 // before that card disappears. null when there is no other card.
+// The toast line when an item moves up to rank 1.
+function newTopText(item) {
+  return `${item.name} is now your top item.`
+}
+
 function neighborCardControl(element) {
   const card = element?.closest('li')
   const neighbor = card?.nextElementSibling ?? card?.previousElementSibling
@@ -70,7 +75,7 @@ function countByCategory(items) {
 }
 
 export default function HomePage() {
-  // Always in rank order, so items[0] is the goal and rank = index + 1.
+  // Always in rank order, so items[0] is the top item and rank = index + 1.
   // (The server sends them in order, new items go last, and putItemBack re-sorts.)
   const itemResource = useSessionResource('items')
   const { data: cachedItems, update: setItems } = itemResource
@@ -138,7 +143,7 @@ export default function HomePage() {
   }
 
   useEffect(() => {
-    // preventScroll keeps the page on the goal card, which scrolls into view when it changes.
+    // preventScroll keeps the page on the top card, which scrolls into view when it changes.
     if (!isRankOpen) rankOpenerRef.current?.focus({ preventScroll: true })
   }, [isRankOpen])
 
@@ -174,28 +179,25 @@ export default function HomePage() {
     }
 
     // Bought or passed: the item leaves the wishlist and the ranking.
-    const [goal] = items
+    const [top] = items
     const remaining = items.filter((other) => other.id !== item.id)
-    const goalAfter = remaining[0]
-    const isNewGoal = goal.id === item.id && goalAfter
+    const topAfter = remaining[0]
+    const isNewTop = top.id === item.id && topAfter
 
     decisionFocusFallbackRef.current = neighborCardControl(decisionOpenerRef.current)
     removeFromList(item)
     setDecided((current) => [saved, ...current.filter((other) => other.id !== saved.id)])
     setDecisionItem(null)
-    if (isNewGoal) setHighlightedId(goalAfter.id)
+    if (isNewTop) setHighlightedId(topAfter.id)
 
     const amount = formatAmount(saved.decidedPriceCents)
-    let message
-    if (decision === 'passed') {
-      message = `Passed on “${item.name}”. ${amount} added to your passed-on value.`
-      const percent = goalPercent(passedCents + saved.decidedPriceCents, goalAfter)
-      if (isNewGoal) message += ` Your new goal is ${goalAfter.name}.`
-      else if (percent !== null) message += percent >= 100 ? ' That reaches your goal’s price.' : ` That’s ${percent}% of your goal.`
-    } else {
-      message = `Marked “${item.name}” as bought. ${amount} added to your spending.`
-      if (isNewGoal) message += ` Your new goal is ${goalAfter.name}.`
-    }
+    const isPassed = decision === 'passed'
+    const parts = [isPassed
+      ? `Passed on “${item.name}”. ${amount} added to your passed-on value.`
+      : `Marked “${item.name}” as bought. ${amount} added to your spending.`]
+    if (isNewTop) parts.push(newTopText(topAfter))
+    else if (isPassed) parts.push(priceProgressText(passedCents + saved.decidedPriceCents, topAfter))
+    const message = parts.filter(Boolean).join(' ')
 
     showLatestUndo(message, () => undoDecision(saved))
   }
@@ -225,23 +227,23 @@ export default function HomePage() {
     setItems(saved)
     setIsRankOpen(false)
 
-    const newGoal = saved[0]
-    const isNewGoal = newGoal.id !== previousIds[0]
-    if (isNewGoal) setHighlightedId(newGoal.id)
+    const newTop = saved[0]
+    const isNewTop = newTop.id !== previousIds[0]
+    if (isNewTop) setHighlightedId(newTop.id)
 
     showLatestUndo(
-      isNewGoal ? `Ranking saved. Your new goal is ${newGoal.name}.` : 'Ranking saved.',
-      () => undoRanking(previousIds, newGoal.id),
+      isNewTop ? `Ranking saved. ${newTopText(newTop)}` : 'Ranking saved.',
+      () => undoRanking(previousIds, newTop.id),
     )
   }
 
-  // Puts the ranking back the way it was before the last save. savedGoalId is the goal
-  // that save set, so the goal card glows if Undo changes it back.
-  function undoRanking(previousIds, savedGoalId) {
+  // Puts the ranking back the way it was before the last save. savedTopId is the top item
+  // that save set, so the top card glows if Undo changes it back.
+  function undoRanking(previousIds, savedTopId) {
     saveOrder(previousIds).then(
       (restored) => {
         setItems(restored)
-        if (restored[0].id !== savedGoalId) setHighlightedId(restored[0].id)
+        if (restored[0].id !== savedTopId) setHighlightedId(restored[0].id)
         showToast({ body: 'Ranking restored.', autoHideDuration: TOAST_DURATION_MS })
       },
       () => showToast({ body: "Couldn't undo that. Try again.", type: 'error' }),
@@ -278,10 +280,10 @@ export default function HomePage() {
     const nextFocus = neighbor?.querySelector('a, button') ?? addButtonRef.current
     nextFocus?.focus()
 
-    // Deleting the goal makes the next item the goal, so say which one.
-    const [goal, nextGoal] = items
-    const message = goal.id === item.id && nextGoal
-      ? `Deleted “${item.name}”. Your new goal is ${nextGoal.name}.`
+    // Deleting the top item moves the next one up, so say which one.
+    const [top, nextTop] = items
+    const message = top.id === item.id && nextTop
+      ? `Deleted “${item.name}”. ${newTopText(nextTop)}`
       : `Deleted “${item.name}”.`
 
     removeFromList(item)
@@ -341,7 +343,7 @@ export default function HomePage() {
     : ALL_CATEGORIES
   // Each item's overall rank (1 is the top). Cards show it even when filtered or sorted another way.
   const rankById = useMemo(() => new Map(items.map((item, index) => [item.id, index + 1])), [items])
-  // The goal (rank 1) gets the big full-width card, but only in the full ranking view.
+  // The top item (rank 1) gets the big full-width card, but only in the full ranking view.
   // Under a filter or another sort it is a normal card that keeps its "★ 1" rank tab.
   const isRankingView = sortOrder === 'rank' && activeCategory === ALL_CATEGORIES
   const { compare } = SORT_OPTIONS.find((option) => option.value === sortOrder)
@@ -369,20 +371,20 @@ export default function HomePage() {
       </div>
     )
   } else if (items.length === 0) {
-    // With only decided items left there is no goal, but the decisions are kept in History.
+    // With only decided items left the wishlist is empty, but the decisions are kept in History.
     content = (
       <div className="wishlist-empty">
         <Bookmark size={19} strokeWidth={1.7} aria-hidden="true" />
         {decided.length === 0 ? (
           <div>
             <p className="wishlist-empty-title">Nothing here yet.</p>
-            <p>Add your first item to set a goal.</p>
+            <p>Add your first item to start your wishlist.</p>
           </div>
         ) : (
           <div>
-            <p className="wishlist-empty-title">No goal yet.</p>
+            <p className="wishlist-empty-title">Your wishlist is empty.</p>
             <p>
-              Add something you want to work toward. Your decisions are in{' '}
+              Add something you’re thinking about buying. Your decisions are in{' '}
               <Link to="/history" className="text-link">History</Link>.
             </p>
           </div>

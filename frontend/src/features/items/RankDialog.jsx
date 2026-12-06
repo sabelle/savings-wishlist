@@ -9,7 +9,7 @@ import { List, ListItem } from '@astryxdesign/core/List'
 import { useTooltip } from '@astryxdesign/core/Tooltip'
 import ArrowUpToLine from 'lucide-react/icons/arrow-up-to-line'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { GoalStar, ItemImage } from './ItemCard.jsx'
+import { ItemImage, TopStar } from './ItemCard.jsx'
 import { formatPrice } from './itemFormat.js'
 
 // Returns ids with id moved to index `to`.
@@ -77,7 +77,7 @@ export default function RankDialog({ items, onSave, onReload, onClose }) {
   function moveToTop(item) {
     focusAfterMoveRef.current = item.id
     setOrder((current) => moveId(current, item.id, 0))
-    announce(`${item.name} moved to the top. It's your goal now.`)
+    announce(`${item.name} moved to the top.`)
   }
 
   async function save() {
@@ -122,7 +122,7 @@ export default function RankDialog({ items, onSave, onReload, onClose }) {
     >
       <DialogHeader
         title={<>My <em>ranking</em></>}
-        subtitle="Your top item is your goal."
+        subtitle="Put the items you want most at the top."
         onOpenChange={handleOpenChange}
       />
 
@@ -134,14 +134,14 @@ export default function RankDialog({ items, onSave, onReload, onClose }) {
           <List reorderable={reorderable} hasDividers edge="flush" className="rank-list">
             {order.map((id, index) => {
               const item = itemById.get(id)
-              const isGoal = index === 0
+              const isTop = index === 0
               const price = formatPrice(item.priceCents)
               return (
                 <ListItem
                   key={id}
                   itemKey={id}
-                  // The top row is the goal, so it gets the goal card's blue panel.
-                  className={isGoal ? 'rank-row-goal' : undefined}
+                  // The top row gets the top card's blue panel.
+                  className={isTop ? 'rank-row-top' : undefined}
                   ref={(row) => {
                     if (row) rowsRef.current.set(id, row)
                     else rowsRef.current.delete(id)
@@ -151,7 +151,7 @@ export default function RankDialog({ items, onSave, onReload, onClose }) {
                   startContent={(
                     <div className="rank-row-start">
                       <span className="rank-row-number" aria-hidden="true">
-                        {isGoal && <GoalStar />}
+                        {isTop && <TopStar />}
                         {index + 1}
                       </span>
                       <ItemImage
@@ -163,7 +163,7 @@ export default function RankDialog({ items, onSave, onReload, onClose }) {
                   )}
                   endContent={(
                     <>
-                      {!isGoal && (
+                      {!isTop && (
                         <IconButton
                           label={`Move ${item.name} to top`}
                           tooltip="Move to top"

@@ -3,13 +3,13 @@ import { ProgressBar } from '@astryxdesign/core/ProgressBar'
 import { useTooltip } from '@astryxdesign/core/Tooltip'
 import Info from 'lucide-react/icons/info'
 import { useCallback, useState } from 'react'
-import { goalPercent } from './decisions.js'
+import { pricePercent } from './decisions.js'
 import { formatAmount } from './itemFormat.js'
 
-// Goal progress: the passed-on value compared with the goal's price.
+// The passed-on value compared with the top item's price.
 // It's a playful number, not real money, so the ⓘ says so.
-export default function GoalProgress({ goal, passedCents }) {
-  const percent = goalPercent(passedCents, goal)
+export default function PriceProgress({ item, passedCents }) {
+  const percent = pricePercent(passedCents, item)
   const isReached = percent >= 100
   // At 100% or more, show "Reached" instead of a number like 197%.
   const valueText = isReached ? 'Reached' : `${percent}%`
@@ -26,18 +26,18 @@ export default function GoalProgress({ goal, passedCents }) {
 
   if (percent === null) {
     return (
-      <div className="goal-progress">
-        <p className="goal-progress-text">This item is free, so there&apos;s nothing to track.</p>
+      <div className="price-progress">
+        <p className="price-progress-text">This item is free, so there&apos;s nothing to track.</p>
       </div>
     )
   }
 
   return (
-    <div className="goal-progress">
+    <div className="price-progress">
       {/* The percent above the end of the bar. Screen readers get it from the bar. */}
-      <p className="goal-progress-value" aria-hidden="true">{valueText}</p>
+      <p className="price-progress-value" aria-hidden="true">{valueText}</p>
       <ProgressBar
-        label="Passed-on value compared with your goal's price"
+        label="Passed-on value compared with this item's price"
         isLabelHidden
         formatValueLabel={() => valueText}
         value={Math.min(percent, 100)}
@@ -45,7 +45,7 @@ export default function GoalProgress({ goal, passedCents }) {
         variant={isReached ? 'success' : 'accent'}
       />
       {/* A div, not a p, because the tooltip adds a div inside it. */}
-      <div className="goal-progress-text">
+      <div className="price-progress-text">
         <strong>{formatAmount(passedCents)}</strong> passed on
         {isReached && '. Your passed-on value has reached this item’s price.'}
         <IconButton
@@ -54,7 +54,7 @@ export default function GoalProgress({ goal, passedCents }) {
           icon={<Info size={16} aria-hidden="true" />}
           variant="ghost"
           size="sm"
-          className="goal-progress-info"
+          className="price-progress-info"
           aria-describedby={describedBy}
           aria-expanded={isTipShown}
           onClick={() => (isTipShown ? hide() : show())}

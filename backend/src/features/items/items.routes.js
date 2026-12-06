@@ -123,7 +123,7 @@ router.post('/', async (req, res) => {
   const { rows: [created] } = await pool.query(`
     INSERT INTO items (user_id, name, price_cents, link, image_url, category, position)
     VALUES ($1, $2, $3, $4, $5, $6, (
-      -- New items go to the bottom of the ranking, so adding never changes the goal.
+      -- New items go to the bottom of the ranking, so adding never changes the top item.
       SELECT COALESCE(MAX(position), 0) + 1 FROM items WHERE user_id = $1 AND ${ACTIVE}
     ))
     RETURNING ${ITEM_COLUMNS}

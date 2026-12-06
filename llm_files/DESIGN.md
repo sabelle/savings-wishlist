@@ -103,7 +103,7 @@ A useful test: if the interface could be rebranded as an unrelated application b
 
 Develop a recognizable visual identity from the application's actual purpose. Explore motifs associated with curated shopping collections, personal journals, shopping receipts, editorial rankings, the passage of time, and personal milestones.
 
-These motifs might appear as numbered wishlist priorities, receipt-inspired decision summaries, understated journal annotations, or a visually prominent current goal. Use such ideas selectively and only where they improve communication or reinforce the brand.
+These motifs might appear as numbered wishlist priorities, receipt-inspired decision summaries, understated journal annotations, or a visually prominent top-ranked item. Use such ideas selectively and only where they improve communication or reinforce the brand.
 
 The contrast between wanting something and deciding whether it is worth purchasing should be central to the experience.
 
@@ -128,7 +128,7 @@ The following describes the intended experience of the major features, not manda
 
 ### Overview
 
-The overview should communicate the user's progress toward intentional spending. Emphasize the cumulative listed value of passed-on items, the current wishlist goal, and items ready for reconsideration.
+The overview should communicate the user's progress toward intentional spending. Emphasize the cumulative listed value of passed-on items, the top-ranked wishlist item, and items ready for reconsideration.
 
 Present active wishlist value, purchased spending, and the number of passed-on items in a clear and appropriately prioritized manner. The overview should feel like the opening of a personal journal, not a financial analytics dashboard. Avoid charts and additional metrics that do not improve understanding.
 
@@ -136,7 +136,7 @@ Present active wishlist value, purchased spending, and the number of passed-on i
 
 The wishlist should feel like a personally curated collection rather than a database table. Users must be able to add, edit, delete, browse, compare, rank, and filter items by category.
 
-Make item images, names, prices, priority rankings, and waiting-period information easy to understand together. Support both casual browsing and efficient management. Make the highest-ranked active item recognizable as the current goal without exaggerated visual treatments.
+Make item images, names, prices, priority rankings, and waiting-period information easy to understand together. Support both casual browsing and efficient management. Make the highest-ranked active item recognizable as the user's top priority without exaggerated visual treatments.
 
 When alternative sorting or filtering is available, distinguish the displayed order from the user's stored priority ranking. Provide an accessible alternative to any drag-and-drop ranking interaction.
 
@@ -162,11 +162,11 @@ Purchased and passed-on items should form a meaningful personal record. Make eac
 
 The history can draw on journal or receipt conventions without becoming an administrative interface. Use restrained, satisfying feedback to acknowledge decisions rather than excessive gamification.
 
-### Goal Tracking
+### Top Item Progress
 
 Connect the cumulative listed value of passed-on items to the highest-ranked active wishlist item. Show the relationship between that value and the item's price through a clear progress representation.
 
-Make progress motivating without implying that the user has accumulated actual cash. Handle changed priorities, resolved goals, missing goals, zero-priced items, and progress exceeding the goal price gracefully.
+Make progress motivating without implying that the user has accumulated actual cash. Handle changed priorities, a top item that is bought or passed on, an empty wishlist, zero-priced items, and progress exceeding the item's price gracefully.
 
 ### Authentication and Account Management
 
@@ -222,7 +222,7 @@ Maintain clear distinctions between:
 - **Active wishlist value:** the combined listed prices of items still under consideration.
 - **Purchased spending:** the combined recorded monetary amounts of purchased items.
 - **Passed-on value:** the combined recorded listed prices of items the user decided not to purchase.
-- **Goal progress:** the relationship between the cumulative passed-on value and the current goal item's price.
+- **Top item progress:** the relationship between the cumulative passed-on value and the top-ranked item's price.
 
 Use concise explanatory language near relevant summaries, such as “Based on the listed prices of items you decided not to buy. This is not actual cash savings.”
 
@@ -279,7 +279,7 @@ Before considering any interface complete, verify:
 - [ ] Realistic content, empty states, loading states, and errors are accommodated.
 - [ ] The interface works across mobile and desktop screen sizes.
 - [ ] Accessibility requirements have been addressed and verified where possible.
-- [ ] Financial summaries and goal progress are accurate and appropriately contextualized.
+- [ ] Financial summaries and top item progress are accurate and appropriately contextualized.
 - [ ] The experience encourages thoughtful consumption without judgment or manipulation.
 - [ ] The result does not resemble a generic AI-generated dashboard or an unmodified component-library template.
 

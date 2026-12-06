@@ -47,9 +47,16 @@ export function wishlistValue(items) {
   return sumPrices(items, 'priceCents')
 }
 
-// Whole-number percent of the goal's price covered by passed-on value.
-// null when there is nothing to measure (no goal, or a free goal).
-export function goalPercent(passedCents, goal) {
-  if (!goal || goal.priceCents <= 0) return null
-  return Math.floor((passedCents / goal.priceCents) * 100)
+// Whole-number percent of the item's price covered by passed-on value.
+// null when there is nothing to measure (no item, or a free item).
+export function pricePercent(passedCents, item) {
+  if (!item || item.priceCents <= 0) return null
+  return Math.floor((passedCents / item.priceCents) * 100)
+}
+
+// How far passed-on value goes toward the top item's price, or '' if there is nothing to measure.
+export function priceProgressText(passedCents, topItem) {
+  const percent = pricePercent(passedCents, topItem)
+  if (percent === null) return ''
+  return percent >= 100 ? 'That reaches your top item’s price.' : `That’s ${percent}% of your top item’s price.`
 }

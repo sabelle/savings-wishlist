@@ -9,23 +9,20 @@ import ShoppingBag from 'lucide-react/icons/shopping-bag'
 import { useState } from 'react'
 import { categoryLabel } from '../categories/categoryLabel.js'
 import { ItemImage } from './ItemCard.jsx'
-import { WAIT_OPTIONS, daysLeftText, goalPercent, waitInfo } from './decisions.js'
+import { WAIT_OPTIONS, daysLeftText, priceProgressText, waitInfo } from './decisions.js'
 import { formatPrice } from './itemFormat.js'
 
-// What passing on this item would do to goal progress. Passing on the goal itself makes the
-// next item the goal. items is the wishlist in rank order.
+// What passing on this item would add toward the top item's price. Passing on the top item
+// itself moves the next one up. items is the wishlist in rank order.
 function passOutcome(item, items, passedCents) {
   const added = `Adds ${formatPrice(item.priceCents)} to your passed-on value.`
-  const goalAfter = items.find((other) => other.id !== item.id)
+  const topAfter = items.find((other) => other.id !== item.id)
 
   if (item.id === items[0]?.id) {
-    return goalAfter ? `${added} ${goalAfter.name} becomes your goal.` : added
+    return topAfter ? `${added} ${topAfter.name} becomes your top item.` : added
   }
 
-  const percent = goalPercent(passedCents + item.priceCents, goalAfter)
-  if (percent === null) return added
-  if (percent >= 100) return `${added} That reaches your goal's price.`
-  return `${added} That's ${percent}% of your goal.`
+  return [added, priceProgressText(passedCents + item.priceCents, topAfter)].filter(Boolean).join(' ')
 }
 
 function Choice({ icon, title, description, isPressed, isDisabled, onClick }) {

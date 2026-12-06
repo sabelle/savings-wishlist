@@ -1,12 +1,12 @@
 # Plan: Ranking
 
 Users rank their wishlist items by how much they want them. The top-ranked item
-is their goal. They can change the order at any time. Later, the passed-on value
-will show progress toward this goal, so the goal must stand out.
+is the one they want most. They can change the order at any time. Later, the passed-on value
+will be compared with this item's price, so the top item must stand out.
 
 ## Decisions
 
-- New items go to the **bottom**. Adding an item never changes the goal by surprise.
+- New items go to the **bottom**. Adding an item never changes the top item by surprise.
 - Only **active** items are ranked. When the decision feature adds "purchased" and
   "passed on", those items leave the ranking and the rest close the gap.
 - **"Your ranking"** becomes the default sort. It replaces "Newest first".
@@ -18,34 +18,34 @@ will show progress toward this goal, so the goal must stand out.
 - Deleting an item closes the gap. Undo puts it back in the same place.
 - Editing an item (even its category) does not change its rank.
 
-## Ranking and goal rules
+## Ranking and top item rules
 
 1. **Every item always has a rank.** There is no "unranked" state. New items go to the
    bottom. Users who never reorder still have a working order (the order they added
    items). Ranking is never a required step.
-2. **The top-ranked item is the goal.** There is no separate "set goal" step.
-   Reordering is how the goal changes.
-3. **The goal can change, and the app says so.** The Rank items button sits right under the
-   goal card, and the dialog's subtitle says "Your top item is your goal." The goal card has no
+2. **The top-ranked item is the one the user wants most.** There is no separate step to
+   pick it. Reordering is how it changes.
+3. **The top item can change, and the app says so.** The Rank items button sits right under the
+   top card, and the dialog's subtitle says "Put the items you want most at the top." The top card has no
    heading or hint of its own: its place at the top, its larger panel and the ★ 1 tab already
-   make it the goal, so a heading repeated them (aesthetic and minimalist design).
+   mark it, so a heading repeated them (aesthetic and minimalist design).
 4. **Edge cases**
-   - No items: "Nothing here yet." / "Add your first item to set a goal."
-   - Deleting the goal: the next item becomes the goal, and the toast says
-     "Deleted “Linen shirt”. Your new goal is AirPods." Undo brings the old goal back.
-   - Saving a new ranking that changes the goal: "Ranking saved. Your new goal is AirPods."
-   - **Later (needs purchase and pass-on decisions, not built yet):**
-     - The goal is bought or passed on: the next item becomes the goal, with the toast
-       "Your new goal is AirPods."
-     - Only decided items left: "No goal yet. Add something you want to work toward."
+   - No items: "Nothing here yet." / "Add your first item to start your wishlist."
+   - Deleting the top item: the next item moves up, and the toast says
+     "Deleted “Linen shirt”. AirPods is now your top item." Undo brings the old top item back.
+   - Saving a new ranking that changes the top item: "Ranking saved. AirPods is now your top item."
+   - **Later (needs purchase and pass-on decisions, built in PLAN-decisions.md):**
+     - The top item is bought or passed on: the next item moves up, with the toast
+       "AirPods is now your top item."
+     - Only decided items left: "Your wishlist is empty. Add something you're thinking about buying."
        Still show the passed-on total. (Not "save toward" or "earned": DESIGN.md §11 says
        not to suggest real savings.)
 
 **Why**
-- The goal and progress bar always have something to show, so the core feature always works.
+- The top card and progress bar always have something to show, so the core feature always works.
 - Fewer states to design, build, and test before Dec 8.
 - Heuristics:
-  - Visibility of system status: there is always a goal to track, and toasts say when it changes.
+  - Visibility of system status: there is always a top item to compare with, and toasts say when it changes.
   - User control and freedom: users can reorder anytime, and Undo works after a delete or a save.
   - Flexibility and efficiency of use: ranking helps users who want it, but nobody has to do it.
 
@@ -59,7 +59,7 @@ data has these. Everyone else gets the order they added items.
 2. The brief says money "earned" from "skipped" items. DESIGN.md §11 says to call
    it **passed-on value** and never present it as cash. This plan uses DESIGN.md's words.
    No progress bar is built now.
-3. **Move-to-top button on cards: changed.** You picked a "Make this my goal" button
+3. **Move-to-top button on cards: changed.** You picked a "Make this my top item" button
    on each card. At 375px a card is about 154px wide. It already holds three 44px
    buttons (store link, edit, delete), and a fourth won't fit at 44px. So
    "Move to top" goes on each row of the ranking dialog instead, where there is room.
@@ -90,10 +90,10 @@ one new component.
   list in a magazine. No border or chip (DESIGN.md §4), and it reads on photos and placeholders.
   Denim (`--color-denim`, new) is for labels that aren't clickable, because cobalt marks
   buttons and links.
-- In ranking order, item No. 1 shows as a **goal card**: its own block at the top, on a flat
+- In ranking order, item No. 1 shows as a **top card**: its own block at the top, on a flat
   pale-cobalt panel, with a larger image and the ★ 1 tab. The rest of the list follows in
   rank order, with no label: their rank tabs say it.
-  The space under its price is where goal progress will go later. Nothing is built there now.
+  The space under its price is where the progress bar will go later. Nothing is built there now.
 - With another sort or a category filter on, No. 1 is a normal card. Its rank tab
   says "★ 1". The rank numbers then appear out of order, which shows
   that this is not the ranking order.
@@ -108,9 +108,9 @@ one new component.
    - **Keyboard:** Tab to a handle, press Space, use ↑/↓, then Space or Esc to finish.
    - **Tap only:** tap a handle. ↑, ↓, and Done buttons appear next to it.
    - **Move to top:** one tap sends that item to No. 1.
-4. Rank numbers update as items move. Row No. 1 says "Your goal".
+4. Rank numbers update as items move. Row No. 1 shows ★ 1 on a pale-cobalt panel.
 5. Tap **Save ranking**. The dialog closes and the toast says "Ranking saved."
-   If the goal changed, it says "Ranking saved. Your new goal is Linen shirt." The goal card glows.
+   If the top item changed, it says "Ranking saved. Linen shirt is now your top item." The top card glows.
 
 ### Undo and recovery
 - **Cancel** with no changes closes the dialog. With changes, it asks
@@ -128,11 +128,11 @@ one new component.
 - **Session ended (401):** same as today. The app goes back to sign-in.
 
 ### Empty and small lists
-- **0 items:** "Nothing here yet." / "Add your first item to set a goal." No goal card, no Rank items button.
-- **1 item:** it is the goal card. The Rank items button is hidden, since there is nothing to reorder.
+- **0 items:** "Nothing here yet." / "Add your first item to start your wishlist." No top card, no Rank items button.
+- **1 item:** it is the top card. The Rank items button is hidden, since there is nothing to reorder.
 - **2+ items:** everything shows.
-- **Goal deleted:** No. 2 becomes the goal right away. The toast says "Deleted “Name”.
-  Your new goal is Name." Undo brings the old goal back.
+- **Top item deleted:** No. 2 moves up right away. The toast says "Deleted “Name”.
+  Name is now your top item." Undo brings the old top item back.
 
 ### Copy
 
@@ -141,17 +141,17 @@ one new component.
 | Sort option | Ranking (default) |
 | Toolbar button | Rank items |
 | Card rank | 3 |
-| Goal rank tab | ★ 1 |
+| Top item rank tab | ★ 1 |
 | Dialog top row | ★ 1 · $68 |
 | Dialog title | My *ranking* |
-| Dialog subtitle | Your top item is your goal. |
+| Dialog subtitle | Put the items you want most at the top. |
 | Dialog hint | Drag the handles, or tap one to move it with arrows. |
 | Row button | Move to top (screen reader: "Move Linen shirt to top") |
 | Handle (≡) tooltip | Drag to reorder (mouse hover only; focus and taps open Astryx's move hint) |
 | Buttons | Cancel · Save ranking |
 | Discard | "Discard your new order?" · "Your ranking will stay as it was." · Keep arranging / Discard |
-| Toasts | "Ranking saved." · "Ranking saved. Your new goal is Name." [Undo] · "Ranking restored." · "Deleted “Name”. Your new goal is Name." [Undo] |
-| Empty state | Nothing here yet. / Add your first item to set a goal. |
+| Toasts | "Ranking saved." · "Ranking saved. Name is now your top item." [Undo] · "Ranking restored." · "Deleted “Name”. Name is now your top item." [Undo] |
+| Empty state | Nothing here yet. / Add your first item to start your wishlist. |
 | Errors | "Couldn't save your ranking. Check your connection and try again." · "Your wishlist changed since you opened this. Here's the latest order." · "Couldn't undo that. Try again." |
 
 ## 3. Layout
@@ -163,8 +163,8 @@ My wishlist                                   [+ Add item]
 ───────────────────────────────────────── (cobalt rule)
 All 8  Clothes 3  Tech 2 …      [Your ranking ▾] [Rank items]
 
-┌───────────────┐  No. 1 · Your goal
-│  goal image   │  Linen shirt                   (serif, larger)
+┌───────────────┐  ★ 1
+│  top image    │  Linen shirt                   (serif, larger)
 │  (~16rem)     │  $68
 │               │  Clothes · Added Dec 3
 └───────────────┘  zara.com ↗   ✎   🗑
@@ -183,7 +183,7 @@ My wishlist
 All 8  Clothes 3  Tech 2 →   (scrolls sideways)
 [Your ranking ▾]  [Rank items]
 
-[goal img ] No. 1 · Your goal
+[top img  ] ★ 1
 [ 7rem    ] Linen shirt
             $68
             ↗  ✎  🗑
@@ -196,7 +196,7 @@ Ranking dialog: full screen on phones. On desktop it is about 560px wide, with r
 about 64px tall.
 
 ### Hierarchy (what users notice first)
-1. The goal card (largest image, first in the grid, "Your goal" label).
+1. The top card (largest image, first in the grid, ★ 1 tab).
 2. Other item images with their rank numbers.
 3. Name and price.
 4. Add item.
@@ -210,7 +210,7 @@ about 64px tall.
   This saves us from building drag, touch, keyboard, and announcements ourselves.
   Alone, those would be the biggest risk before Dec 8.
 - New Lucide icons: `ListOrdered` (Rank items button), `ArrowUpToLine` (Move to top).
-- New CSS: `.item-rank` (rank tab), `.item-card.is-goal` (full-width goal layout),
+- New CSS: `.item-rank` (rank tab), `.item-card.is-featured` (full-width top card layout),
   `.rank-list` rows. They use existing tokens plus one new color, `--color-denim`
   (#5571b8), for the rank tab. White on denim is 4.7:1.
 - Why a dialog for arranging: it matches the add/edit form, it is full screen on phones,
@@ -222,31 +222,31 @@ about 64px tall.
   Space/Enter, ↑/↓, and Esc (built into Astryx). Check that Esc ends reorder mode
   first and does not close the dialog.
 - **Screen readers:**
-  - Each card's heading starts with hidden text "Rank 3 of 8:" (the goal: "Rank 1 of 8:").
-    The visible "No. 3" tab is `aria-hidden` so it isn't read twice.
+  - Each card's heading starts with hidden text "Rank 3 of 8:" (the top item: "Rank 1 of 8:").
+    The visible "3" tab is `aria-hidden` so it isn't read twice.
   - Astryx announces each move, e.g. "Linen shirt, position 2 of 8, after Tote, before Lamp".
-  - Move to top is announced through our own polite live region: "Linen shirt moved to the top. It's your goal now."
+  - Move to top is announced through our own polite live region: "Linen shirt moved to the top."
   - The save toast is announced (already true for toasts).
 - **Focus:** opening goes to the dialog title (Astryx default). Closing returns to the
   Rank items button. After Move to top, focus goes to the moved row's handle.
 - **Tap targets:** Move to top is 44px (reuse `.item-action-button` sizing). Check the
   Astryx handle size and enlarge it to 44px with CSS if needed.
-- **Not color alone:** the goal is marked by a text label and its size, not only color.
-- **Contrast:** check ink on cream for the rank tab, and cobalt on cream for the goal label (both AA).
-- **Reduced motion:** Astryx turns off row motion. Our goal glow already respects it.
+- **Not color alone:** the top item is marked by its ★ 1 tab, place and size, not only color.
+- **Contrast:** check ink on cream for the rank tab, and ink on the pale-cobalt top panel (both AA).
+- **Reduced motion:** Astryx turns off row motion. Our top card glow already respects it.
 
 ## 4. Heuristics
 
 | Design choice | Heuristic | Why |
 |---|---|---|
-| Live rank numbers in the dialog, "Saving…" button, "Ranking saved" toast, goal glow | 1. Visibility of system status | Users see each move and know when the new order is saved. |
-| "No. 3", "Your goal", "Move to top" | 2. Match with the real world | Plain words for a numbered favorites list, not database terms like "priority index". |
+| Live rank numbers in the dialog, "Saving…" button, "Ranking saved" toast, top card glow | 1. Visibility of system status | Users see each move and know when the new order is saved. |
+| "3", "★ 1", "Move to top" | 2. Match with the real world | Plain words for a numbered favorites list, not database terms like "priority index". |
 | Cancel, discard prompt, Undo toast, save only on Save | 3. User control and freedom | Every wrong move can be undone before or after saving. |
 | Same Dialog, toast, and banner patterns as add/edit/delete; standard drag handle | 4. Consistency and standards | Users already know how these pieces behave. |
-| The ranking dialog always shows all items; new items go to the bottom | 5. Error prevention | Hidden items can't move by accident, and adding never replaces the goal. |
+| The ranking dialog always shows all items; new items go to the bottom | 5. Error prevention | Hidden items can't move by accident, and adding never replaces the top item. |
 | Rank shown on every card, even when filtered or sorted | 6. Recognition rather than recall | Users don't need to remember where an item ranks. |
 | Drag, long-press, arrow keys, tap arrows, and Move to top | 7. Flexibility and efficiency | Fast for mouse users, and fine for touch, keyboard, and screen reader users. |
-| One goal card, small rank tabs, no extra buttons on cards | 8. Aesthetic and minimalist design | The goal stands out and the cards stay clean. |
+| One top card, small rank tabs, no extra buttons on cards | 8. Aesthetic and minimalist design | The top item stands out and the cards stay clean. |
 | Failed save keeps the new order with a plain message; 409 reloads with an explanation | 9. Help users recover from errors | Nothing is lost and the next step is clear. |
 | One-line hint in the dialog; Astryx's built-in handle instructions for screen readers | 10. Help and documentation | Help sits where reordering happens. |
 
@@ -307,11 +307,11 @@ CREATE INDEX IF NOT EXISTS items_user_position_idx ON items (user_id, position);
 | File | Change |
 |---|---|
 | `features/items/itemsApi.js` | Add `saveOrder(ids)` → `PUT /order`, returns items. |
-| `features/home/HomePage.jsx` | Add a `byRank` compare (`position`, then `id`). Add a "Your ranking" sort, now the default. Keep `items` in rank order: new items go to the end, and `putItemBack` sorts `byRank`. Compute `rank` and `total` for each card. Open and close the ranking dialog. Save, Undo toast, goal glow. |
-| `features/items/ItemCard.jsx` | New props `rank`, `total`, `isGoal`, `isFeatured`. Rank tab on the image, hidden "Rank X of Y" in the heading. |
+| `features/home/HomePage.jsx` | Add a `byRank` compare (`position`, then `id`). Add a "Your ranking" sort, now the default. Keep `items` in rank order: new items go to the end, and `putItemBack` sorts `byRank`. Compute `rank` and `total` for each card. Open and close the ranking dialog. Save, Undo toast, top card glow. |
+| `features/items/ItemCard.jsx` | New props `rank`, `rankTotal`, `isFeatured`. Rank tab on the image, hidden "Rank X of Y" in the heading. |
 | `features/items/ItemToolbar.jsx` | Add the **Rank items** button (shown when there are 2+ items). |
 | `features/items/RankDialog.jsx` (new) | Dialog with `List` + `createReorderable`. Local `order` state (copy of ids), Move to top, live region, Save/Cancel, discard prompt, save error banner, 409 reload. |
-| `index.css` | `.item-rank`, goal card layout (desktop and 375px), rank list rows, 44px handle check. |
+| `index.css` | `.item-rank`, top card layout (desktop and 375px), rank list rows, 44px handle check. |
 
 - State: `HomePage` owns `items` (the source of truth) and `isRankOpen`. `RankDialog`
   owns only the order being edited, until Save.
@@ -328,9 +328,9 @@ CREATE INDEX IF NOT EXISTS items_user_position_idx ON items (user_id, position);
 | 3 | `PUT /api/items/order` | curl: a valid order returns 200 in the new order. Duplicates, `"abc"`, or a missing `ids` return 400. Missing an id, an extra id, a deleted id, or another user's id return 409. No cookie returns 401. `PUT /api/items/5` still edits. |
 | 4 | `saveOrder` in `itemsApi.js`; `byRank`; "Your ranking" sort as default; new items at the end; `putItemBack` by rank | Add an item and it shows last. Delete then Undo returns it to the same spot. The other sorts still work. |
 | 5 | Rank tab and hidden rank text on cards | 375px and desktop. Long names, placeholder image, a white product photo. The rank stays right under a category filter and under price sort. VoiceOver reads "Rank 2 of 5: Name". |
-| 6 | Goal card | 1 item, 2 items, 9 items. Filter on: no full-width card, but the label stays. Delete the goal, see No. 2 take over, then Undo. No horizontal scroll at 375px. |
+| 6 | Top card | 1 item, 2 items, 9 items. Filter on: no full-width card, but the ★ 1 tab stays. Delete the top item, see No. 2 take over, then Undo. No horizontal scroll at 375px. |
 | 7 | `RankDialog` without saving: list, drag, keyboard, tap arrows, Move to top, Cancel, discard prompt | Mouse drag. Keyboard only. Tap only (DevTools touch mode, and a real phone if possible). Esc in reorder mode doesn't close the dialog. Cancel after moves asks first. |
-| 8 | Save, toast with new goal, glow, Undo, error banner, 409 | Save and refresh: the order stays. Undo and refresh: the old order. Stop the backend and save: the banner shows and the order is kept. Add an item in another tab, then save: you see the 409 message. |
+| 8 | Save, toast with new top item, glow, Undo, error banner, 409 | Save and refresh: the order stays. Undo and refresh: the old order. Stop the backend and save: the banner shows and the order is kept. Add an item in another tab, then save: you see the 409 message. |
 | 9 | Accessibility and polish: focus return, 44px targets, contrast, reduced motion, lint, build | Tab through the page and dialog. Check contrast. `npm run lint` and `npm run build`. Add a "Plan changes" log to this file. |
 
 ### Things that could break
@@ -339,9 +339,9 @@ CREATE INDEX IF NOT EXISTS items_user_position_idx ON items (user_id, position);
 - **Newest-first assumptions:** `saveItem` adds to the front, and `putItemBack` sorts
   by date. Both must switch to rank order, or new and restored items show in the wrong place.
 - **Default sort changes:** existing screenshots and any demo script that expects "Newest first" will change.
-- **Grid layout:** cards use a 5-row subgrid. The full-width goal card needs its own
+- **Grid layout:** cards use a 5-row subgrid. The full-width top card needs its own
   layout so it doesn't stretch the rows of the cards below.
-- **Delete focus:** focus moves to the next `li`. It must still work when the next card is the goal card.
+- **Delete focus:** focus moves to the next `li`. It must still work when the next card is the top card.
 - **Migration:** run `db:init:items` on every dev database before the new backend
   code, or inserts fail (`position` is NOT NULL).
 - **Later decision feature:** when statuses are added, `GET /` and `PUT /order` must
@@ -350,7 +350,7 @@ CREATE INDEX IF NOT EXISTS items_user_position_idx ON items (user_id, position);
 
 ## Not in scope
 
-- Goal progress bar and passed-on value (next feature).
+- Progress bar and passed-on value (next feature).
 - Purchased / passed-on statuses.
 - Reordering by dragging directly in the grid.
 - Typing a rank number.
@@ -365,14 +365,14 @@ CREATE INDEX IF NOT EXISTS items_user_position_idx ON items (user_id, position);
 - Step 4: Cards get a 4rem bottom scroll margin, so the scrolled-to card's edit and
   delete buttons aren't hidden under the toast.
 - Step 5: The rank tab shows just the number ("3"), not "No. 3".
-- Step 6: The goal label is "1 · Your goal", inside the rank tab, to match the numbers-only tabs.
-  It sits in the same place on the big goal card and on a normal card.
-- Step 6: The goal's name stays in the body font (larger), not the serif. The items plan
+- Step 6: The top item's label sits inside the rank tab, to match the numbers-only tabs.
+  It sits in the same place on the big top card and on a normal card.
+- Step 6: The top item's name stays in the body font (larger), not the serif. The items plan
   already moved names off the serif because two serif lines competed with the price.
-- Step 6: The tan rule under the goal card is hidden when the goal is the only item.
+- Step 6: The tan rule under the top card is hidden when it is the only item.
 - Step 7: The reorder handle button is set to 44×44px with CSS. Astryx draws it at 28px and
   only widens its touch area on touch screens, and beside Move to top that area stayed under 44px.
-- Step 7: Move to top is announced as "Name moved to the top. It's your goal now."
+- Step 7: Move to top is announced as "Name moved to the top."
 - Step 7: Save ranking only closes the dialog for now. Step 8 saves the order.
 - Step 7: Only the list scrolls in the ranking dialog, so Cancel and Save stay in view with a
   long list. Before, the dialog clipped its content and the buttons were cut off.
@@ -381,46 +381,52 @@ CREATE INDEX IF NOT EXISTS items_user_position_idx ON items (user_id, position);
 - Undo: only the latest change can be undone. Adding an item, deleting one, or saving a
   ranking closes the previous Undo toast, so there is at most one Undo on screen. Before,
   undoing an older change after a newer one went wrong: undoing a delete after a ranking
-  save could put the deleted item back as the goal (its old position tied with the new #1),
+  save could put the deleted item back at #1 (its old position tied with the new #1),
   and undoing a ranking save after a delete or add always failed with "Couldn't undo that".
   Trade-off: after two quick deletes, only the second can be undone.
 - Step 8: Errors from the items API carry the HTTP status, so the dialog can tell a 409 apart.
-- Goal card: made it clearer that one item is the goal. It now has its own pale-cobalt panel,
-  a "Your *goal*" heading with "What you're working toward.", and an "Up next" label above
-  the rest. The goal's rank tab shows just "1" there, since the heading says "Your goal".
+- Top card: made the top item stand out more. It now has its own pale-cobalt panel,
+  a heading and a short line under it, and a label above the rest (later removed, see
+  "Minimal top card"). Its rank tab shows just "1" there.
   Text on the panel: ink 13.1:1, grey 6.3:1, cobalt 7.6:1.
 - The sort option is labelled "Ranking (default)" (was "Your ranking").
-- Goal rules (see "Ranking and goal rules"): added the goal hint, the empty state text,
-  and the "Your new goal is …" toast when deleting the goal. The save toast now uses the
+- Top item rules (see "Ranking and top item rules"): added the hint, the empty state text,
+  and the "… is now your top item." toast when deleting the top item. The save toast now uses the
   same words. The rules for purchased and passed-on items wait for the decision feature.
-- Goal card layout: edit and delete sit next to the store link (they were pushed to the far
-  edge of the wide panel). The goal image scales with the panel (about a third, 9–16rem)
+- Top card layout: edit and delete sit next to the store link (they were pushed to the far
+  edge of the wide panel). The top image scales with the panel (about a third, 9–16rem)
   instead of a fixed 16rem, so at tablet widths (about 520–760px) the name and hint don't
   wrap onto extra lines.
-- Goal card: the hint replaced "What you're working toward." under the "Your *goal*" heading,
+- Top card: the hint replaced the line under the heading,
   so the panel says it once, near the top. The separate hint line at the bottom is gone.
-- Ranking dialog: the top row is styled as the goal, with the same pale-cobalt panel as the
-  goal card, a cobalt "1", "Your goal" first in its description, and a small gap below it.
+- Ranking dialog: the top row is styled like the top card, with the same pale-cobalt panel,
+  a cobalt "1", and a small gap below it.
   It follows whichever item is on top while moving.
-- Goal star: a pastel Lucide star (butter fill, deeper butter outline `--color-butter-deep`)
+- Top star: a pastel Lucide star (butter fill, deeper butter outline `--color-butter-deep`)
   sits with the rank number 1: "★ 1" on the card's rank tab and in the dialog's number
-  column. One rule everywhere: star = rank 1 = goal, in the spot people scan for rank, in any
+  column. One rule everywhere: star = rank 1, in the spot people scan for rank, in any
   view. The star is hidden from screen readers, which hear "Rank 1 of 8" in the item's
   heading
   (DESIGN.md §4: no meaningless icons).
-- Rank tab: removed "· Your goal" from the goal's rank tab, so every tab is just the rank
-  ("★ 1" for the goal). In the full ranking view the goal panel's place and size mark it
-  too. Under a filter or another sort, the star and the 1 mark the goal.
+- Rank tab: removed the extra label from the top item's rank tab, so every tab is just the rank
+  ("★ 1" for the top item). In the full ranking view the top panel's place and size mark it
+  too. Under a filter or another sort, the star and the 1 mark it.
 - Voice: headings and labels use "My", matching "My *wishlist*", so they read as one voice
-  (consistency and standards): "My *ranking*" (dialog title). There is no "My goal" label:
-  rank 1 already says it, marked by the ★, the top spot and the goal panel (aesthetic and
+  (consistency and standards): "My *ranking*" (dialog title). Rank 1 has no
+  label of its own: the ★, the top spot and the top panel already mark it (aesthetic and
   minimalist design). Messages
-  where the app talks to the user keep "your": toasts ("Your new goal is AirPods."), the dialog subtitle
-  ("Your top item is your goal."), errors and prompts.
-- Minimal goal card (Dec 6): removed the "My *goal*" heading and its ⓘ hint, the "Up next"
-  label, and the "My goal" note in the dialog's top row and the screen reader text. Rank 1
-  already says it (★ 1, top spot, goal panel), so the labels repeated it (aesthetic and
-  minimalist design). A 2rem gap under the goal card replaces the space "Up next" took.
+  where the app talks to the user keep "your": toasts ("AirPods is now your top item."), the dialog subtitle
+  ("Put the items you want most at the top."), errors and prompts.
+- Minimal top card (Dec 6): removed the top card's heading and its ⓘ hint, the label above
+  the other cards, and the note in the dialog's top row and the screen reader text. Rank 1
+  already says it (★ 1, top spot, top panel), so the labels repeated it (aesthetic and
+  minimalist design). A 2rem gap under the top card replaces the space the label took.
+- Top item wording (Dec 6): the app no longer gives rank 1 a special name beyond "top item",
+  the one the user wants most. Toasts say "… is now your top item.", the dialog subtitle says
+  "Put the items you want most at the top.", and the empty states say "Add your first item
+  to start your wishlist." / "Your wishlist is empty." In the code, the progress component,
+  its percent helper, the star and their classes became `PriceProgress`, `pricePercent`,
+  `TopStar` and `price-progress-*` / `top-star` / `rank-row-top`.
 - Handle tooltip: hovering a ≡ handle shows "Drag to reorder". Astryx draws the handle without
   one, so a small component attaches Astryx's `useTooltip` to it (the row's last button).
 
@@ -438,8 +444,8 @@ Checked with Playwright in headless Chrome, with axe-core 4.14 (WCAG 2.0–2.2 A
   the dialog's ✕, Cancel and Save ranking look 32–36px tall, but Astryx grows their tap
   area to 44px on touch screens.
 - **Contrast** (needs 4.5:1 for text, 3:1 for the heading and focus ring): rank tab number
-  4.7:1, goal name and price 13.1:1, dialog numbers 14.5:1, dialog hint 7.2:1, focus ring
-  on the goal panel 7.6:1. All pass.
+  4.7:1, top item name and price 13.1:1, dialog numbers 14.5:1, dialog hint 7.2:1, focus ring
+  on the top panel 7.6:1. All pass.
 - **Reduced motion:** the save glow doesn't animate, a new card jumps into view instead of
   scrolling smoothly, and Astryx turns off row motion in the dialog.
 - `npm run lint` and `npm run build` pass.
@@ -477,7 +483,7 @@ Fixed after the second review:
 - A glow set for a card the category tab hid could play much later and scroll the page when
   switching tabs. Switching tabs now clears any pending glow.
 - Closing the ranking dialog returned focus to Rank items with a scroll that could interrupt
-  the goal card scrolling into view. It now uses `preventScroll`, like the add/edit form.
+  the top card scrolling into view. It now uses `preventScroll`, like the add/edit form.
 
 ## Status
 

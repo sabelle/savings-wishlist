@@ -139,7 +139,7 @@ export default function HistoryPage() {
               <dd className="history-total-note">{purchased.length} {itemsWord(purchased.length)} bought</dd>
             </div>
           </dl>
-          <p className="goal-progress-note">
+          <p className="history-note">
             Passed-on value is based on the listed prices of items you decided not to buy.
             It isn&apos;t actual savings.
           </p>

@@ -11,7 +11,8 @@ the `track_purchase_decisions` branch onto that code.
 
 - **Wording: "passed-on value", not "money earned".** It matches PLAN-ranking.md and
   DESIGN.md §11. Every passed-on total has a note nearby: "Based on the listed prices of
-  items you decided not to buy. It isn't actual savings."
+  items you decided not to buy. It isn't actual savings." On the goal card it is an info tip
+  (the ⓘ after the total) to keep the card minimal; on History it stays as visible text.
 - **Bought and passed items move to a new History page** (`/history`, "History" in the navbar).
   The wishlist page only shows items still being considered, so the ranking code keeps
   working as before: `items[0]` is still the goal.
@@ -65,7 +66,7 @@ the `track_purchase_decisions` branch onto that code.
 | `items/decisions.js` | `waitInfo`, `WAIT_OPTIONS`, totals, `goalPercent` |
 | `items/useNow.js` | The current time, refreshed every minute |
 | `items/ItemCard.jsx` | Wait row with Decide or Ready to decide. Goal card shows `GoalProgress`. |
-| `items/GoalProgress.jsx` | Passed-on value compared with the goal's price, plus the note |
+| `items/GoalProgress.jsx` | Passed-on value compared with the goal's price, plus the "not actual savings" info tip |
 | `items/DecisionDialog.jsx` | "Worth the wait?": I bought it / I'll pass on it / Not sure yet |
 | `home/HomePage.jsx` | Loads decided items too. Ready note. Decision toasts with Undo. "No goal yet". Total listed value in the header. |
 | `history/HistoryPage.jsx` | Passed-on value and spent totals, filter (All, Passed on, Bought), Move back |
@@ -83,7 +84,7 @@ the `track_purchase_decisions` branch onto that code.
 | "Start with the top one" in the ready note, filters in History | 7. Flexibility and efficiency | Quick path for ready items, filters for browsing. |
 | History has two totals and one line per decision, no charts | 8. Minimalist design | DESIGN.md: a journal, not a dashboard. |
 | Errors stay in the dialog with the choice still available | 9. Recover from errors | Nothing is lost when a save fails. |
-| "Not actual savings" note beside every passed-on total | 10. Help and documentation | Explains the playful number where it appears. |
+| "Not actual savings" note beside every passed-on total (an info tip on the goal card) | 10. Help and documentation; 8. Aesthetic and minimalist design | Explains the playful number where it appears, without crowding the goal card. |
 
 ## Plan changes
 

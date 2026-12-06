@@ -413,22 +413,20 @@ body {
   margin-inline-end: 0.5rem;
 }
 
+/* "My goal" and its ⓘ, on one line. */
 .goal-intro {
   grid-area: intro;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   margin-block-end: 1.25rem;
 }
 
-/* Same type as "My wishlist": cobalt serif with an italic, butter-underlined word. */
 /* Uses .page-title (cobalt serif, like "My wishlist"), a size smaller. */
 .goal-intro-title {
   margin: 0;
   font-size: clamp(1.75rem, 4vw, 2.25rem);
   line-height: 1.1;
-}
-
-.goal-intro-text {
-  margin-block-start: 0.25rem;
-  color: var(--color-text-secondary);
 }
 
 .up-next-label {
@@ -910,10 +908,15 @@ body {
   font-size: 0.9375rem;
 }
 
+/* The same note as visible text, on History. */
 .goal-progress-note {
   color: var(--color-text-secondary);
   font-size: 0.8125rem;
   font-style: italic;
+}
+
+.goal-progress-info {
+  margin-inline-start: 0.25rem;
 }
 
 /* "2 items are ready for a decision." A butter note with a cobalt edge, above the toolbar. */

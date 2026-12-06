@@ -1,5 +1,6 @@
 import { Button } from '@astryxdesign/core/Button'
 import { IconButton } from '@astryxdesign/core/IconButton'
+import { InfoTip } from '@astryxdesign/core/InfoTip'
 import { VisuallyHidden } from '@astryxdesign/core/VisuallyHidden'
 import ExternalLink from 'lucide-react/icons/external-link'
 import Hourglass from 'lucide-react/icons/hourglass'
@@ -122,11 +123,11 @@ export default function ItemCard({
         <div className="goal-intro">
           {/* Screen readers already hear "my goal" in the item's heading. */}
           <p className="page-title goal-intro-title" aria-hidden="true">My <em>goal</em></p>
-          {/* Tells people the goal isn't fixed. The Rank items button only shows with 2+ items. */}
-          <p className="goal-intro-text">
-            Your #1 item is your goal.{' '}
-            {rankTotal > 1 ? 'Use Rank items to change it.' : 'Add more items to rank them.'}
-          </p>
+          {/* Tells new users the goal isn't fixed. The Rank items button only shows with 2+ items. */}
+          <InfoTip
+            label="About my goal"
+            content={`Your #1 item is your goal. ${rankTotal > 1 ? 'Use Rank items to change it.' : 'Add more items to rank them.'}`}
+          />
         </div>
       )}
       <h2 className="item-name">

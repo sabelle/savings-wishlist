@@ -25,10 +25,12 @@ will show progress toward this goal, so the goal must stand out.
    items). Ranking is never a required step.
 2. **The top-ranked item is the goal.** There is no separate "set goal" step.
    Reordering is how the goal changes.
-3. **The goal can change, and the app says so.** Under its "My *goal*" heading, the goal card says
-   "Your #1 item is your goal. Use Rank items to change it." (With one item:
-   "Add more items to rank them.") It names the Rank items button, because reordering
-   happens in that dialog, not by dragging cards.
+3. **The goal can change, and the app says so.** The Rank items button sits right under the
+   goal card, and the dialog's subtitle says "Your top item is your goal." On the goal card the
+   hint "Your #1 item is your goal. Use Rank items to change it." (1 item: "Add more items to
+   rank them.") sits in an ⓘ next to "My *goal*", not as a visible line: the heading and the ★
+   already say it, so new users can find it without it crowding the card (aesthetic and
+   minimalist design; help and documentation).
 4. **Edge cases**
    - No items: "Nothing here yet." / "Add your first item to set a goal."
    - Deleting the goal: the next item becomes the goal, and the toast says
@@ -92,7 +94,7 @@ one new component.
   buttons and links.
 - In ranking order, item No. 1 shows as a **goal card**: its own block at the top, on a flat
   pale-cobalt panel, with a larger image and a **"My *goal*"** heading (styled like
-  "My *wishlist*") and the hint "Your #1 item is your goal. Use Rank items to change it." The rest of the list sits under an
+  "My *wishlist*"). The rest of the list sits under an
   **"Up next"** label.
   The space under its price is where goal progress will go later. Nothing is built there now.
 - With another sort or a category filter on, No. 1 is a normal card. Its rank tab
@@ -154,7 +156,7 @@ one new component.
 | Buttons | Cancel · Save ranking |
 | Discard | "Discard your new order?" · "Your ranking will stay as it was." · Keep arranging / Discard |
 | Toasts | "Ranking saved." · "Ranking saved. Your new goal is Name." [Undo] · "Ranking restored." · "Deleted “Name”. Your new goal is Name." [Undo] |
-| Goal hint (under the heading) | Your #1 item is your goal. Use Rank items to change it. (1 item: Add more items to rank them.) |
+| Goal ⓘ (next to "My goal") | Your #1 item is your goal. Use Rank items to change it. (1 item: Add more items to rank them.) |
 | Empty state | Nothing here yet. / Add your first item to set a goal. |
 | Errors | "Couldn't save your ranking. Check your connection and try again." · "Your wishlist changed since you opened this. Here's the latest order." · "Couldn't undo that. Try again." |
 
@@ -413,15 +415,13 @@ CREATE INDEX IF NOT EXISTS items_user_position_idx ON items (user_id, position);
   screen readers, which hear "Rank 1 of 8, my goal" in the item's heading
   (DESIGN.md §4: no meaningless icons).
 - Rank tab: removed "· Your goal" from the goal's rank tab, so every tab is just the rank
-  ("★ 1" for the goal). In the full ranking view the goal panel's heading and hint say it in
+  ("★ 1" for the goal). In the full ranking view the goal panel's heading says it in
   words. Under a filter or another sort, the star and the 1 mark the goal.
 - Voice: headings and labels use "My", matching "My *wishlist*", so they read as one voice
   (consistency and standards): "My *goal*" (goal heading), "My *ranking*" (dialog title),
   "My goal" (dialog top row and the screen reader label "Rank 1 of 8, my goal"). Messages
-  where the app talks to the user keep "your": toasts ("Your new goal is AirPods."), hints
-  ("Your #1 item is your goal. Use Rank items to change it."), errors and prompts. The hint
-  keeps "Use Rank items" rather than "Drag to reorder", because cards can't be dragged on
-  the page; dragging happens only inside the Rank items dialog.
+  where the app talks to the user keep "your": toasts ("Your new goal is AirPods."), the dialog subtitle
+  ("Your top item is your goal."), errors and prompts.
 
 ## Step 9 results (accessibility and polish)
 
@@ -437,7 +437,7 @@ Checked with Playwright in headless Chrome, with axe-core 4.14 (WCAG 2.0–2.2 A
   the dialog's ✕, Cancel and Save ranking look 32–36px tall, but Astryx grows their tap
   area to 44px on touch screens.
 - **Contrast** (needs 4.5:1 for text, 3:1 for the heading and focus ring): rank tab number
-  4.7:1, "My goal" heading 7.6:1, goal hint 6.3:1, goal name and price 13.1:1, dialog
+  4.7:1, "My goal" heading 7.6:1, goal name and price 13.1:1, dialog
   "My goal" note 7.6:1, dialog numbers and "Up next" 14.5:1, dialog hint 7.2:1, focus ring
   on the goal panel 7.6:1. All pass.
 - **Reduced motion:** the save glow doesn't animate, a new card jumps into view instead of

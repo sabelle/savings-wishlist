@@ -6,6 +6,7 @@ import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog'
 import { useAnnounce, useMediaQuery } from '@astryxdesign/core/hooks'
 import { IconButton } from '@astryxdesign/core/IconButton'
 import { List, ListItem } from '@astryxdesign/core/List'
+import { useTooltip } from '@astryxdesign/core/Tooltip'
 import ArrowUpToLine from 'lucide-react/icons/arrow-up-to-line'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { GoalStar, ItemImage } from './ItemCard.jsx'
@@ -18,15 +19,32 @@ function moveId(ids, id, to) {
   return rest
 }
 
+// The row's drag handle (≡). Astryx makes it the last button in the row.
+function findHandle(row) {
+  const buttons = row?.querySelectorAll('button')
+  return buttons?.[buttons.length - 1]
+}
+
+// Shows "Drag to reorder" when the mouse is over a row's handle.
+// Not on focus or tap, because those open Astryx's own move hint.
+function HandleTooltip({ rowsRef, id }) {
+  const { ref, renderTooltip } = useTooltip({ focusTrigger: 'never', touchTrigger: 'none' })
+  // Runs after render, once the handle exists.
+  useEffect(() => {
+    ref(findHandle(rowsRef.current.get(id)) ?? null)
+    return () => ref(null)
+  }, [ref, rowsRef, id])
+  return renderTooltip('Drag to reorder')
+}
+
 const SAVE_ERROR = "Couldn't save your ranking. Check your connection and try again."
 const CHANGED_ERROR = "Your wishlist changed since you opened this. Here's the latest order."
 
-// The ranking dialog, opened by the Rank items button. items are every item, in rank order.
-// Moves stay in this dialog until Save. onSave(ids) saves the new order and closes the dialog,
-// or throws. onReload() loads the latest items, for when the wishlist changed elsewhere.
+// The Rank items dialog. Changes stay here until Save. items are in rank order.
+// onSave(ids) saves and closes (or throws). onReload() gets the latest items.
 export default function RankDialog({ items, onSave, onReload, onClose }) {
-  // The dialog's own copy of the items, in the order it started from (or was reloaded to).
-  // order is the user's arrangement of the same ids.
+  // The items as they were when the dialog opened (or reloaded).
+  // order is the user's new arrangement of their ids.
   const [startItems, setStartItems] = useState(items)
   const [order, setOrder] = useState(() => items.map((item) => item.id))
   const [isSaving, setIsSaving] = useState(false)
@@ -35,7 +53,7 @@ export default function RankDialog({ items, onSave, onReload, onClose }) {
   const [failedImageIds, setFailedImageIds] = useState(() => new Set())
   const announce = useAnnounce()
   const isPhone = useMediaQuery('(max-width: 32rem)')
-  // Row elements by item id, and the row whose handle should get focus after Move to top.
+  // Each row's element by item id, and the row to focus after Move to top.
   const rowsRef = useRef(new Map())
   const focusAfterMoveRef = useRef(null)
 
@@ -48,14 +66,12 @@ export default function RankDialog({ items, onSave, onReload, onClose }) {
     [],
   )
 
-  // After Move to top, keep keyboard focus on the moved item, on its reorder handle.
+  // After Move to top, put keyboard focus on the moved row's handle.
   useEffect(() => {
     const id = focusAfterMoveRef.current
     if (id === null) return
     focusAfterMoveRef.current = null
-    // The handle is the last button in the row (Astryx puts it at the end).
-    const buttons = rowsRef.current.get(id)?.querySelectorAll('button')
-    buttons?.[buttons.length - 1]?.focus()
+    findHandle(rowsRef.current.get(id))?.focus()
   }, [order])
 
   function moveToTop(item) {
@@ -124,16 +140,14 @@ export default function RankDialog({ items, onSave, onReload, onClose }) {
                 <ListItem
                   key={id}
                   itemKey={id}
-                  // The top row is the goal: it gets the same pale-cobalt panel as the goal card.
+                  // The top row is the goal, so it gets the goal card's blue panel.
                   className={isGoal ? 'rank-row-goal' : undefined}
                   ref={(row) => {
                     if (row) rowsRef.current.set(id, row)
                     else rowsRef.current.delete(id)
                   }}
                   label={item.name}
-                  description={isGoal
-                    ? <><strong className="rank-goal-note">My goal</strong> · {price}</>
-                    : price}
+                  description={price}
                   startContent={(
                     <div className="rank-row-start">
                       <span className="rank-row-number" aria-hidden="true">
@@ -147,15 +161,20 @@ export default function RankDialog({ items, onSave, onReload, onClose }) {
                       />
                     </div>
                   )}
-                  endContent={!isGoal && (
-                    <IconButton
-                      label={`Move ${item.name} to top`}
-                      tooltip="Move to top"
-                      icon={<ArrowUpToLine size={16} aria-hidden="true" />}
-                      variant="ghost"
-                      className="item-action-button"
-                      onClick={() => moveToTop(item)}
-                    />
+                  endContent={(
+                    <>
+                      {!isGoal && (
+                        <IconButton
+                          label={`Move ${item.name} to top`}
+                          tooltip="Move to top"
+                          icon={<ArrowUpToLine size={16} aria-hidden="true" />}
+                          variant="ghost"
+                          className="item-action-button"
+                          onClick={() => moveToTop(item)}
+                        />
+                      )}
+                      <HandleTooltip rowsRef={rowsRef} id={id} />
+                    </>
                   )}
                 />
               )

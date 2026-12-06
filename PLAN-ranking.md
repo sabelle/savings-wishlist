@@ -26,11 +26,9 @@ will show progress toward this goal, so the goal must stand out.
 2. **The top-ranked item is the goal.** There is no separate "set goal" step.
    Reordering is how the goal changes.
 3. **The goal can change, and the app says so.** The Rank items button sits right under the
-   goal card, and the dialog's subtitle says "Your top item is your goal." On the goal card the
-   hint "Your #1 item is your goal. Use Rank items to change it." (1 item: "Add more items to
-   rank them.") sits in an ⓘ next to "My *goal*", not as a visible line: the heading and the ★
-   already say it, so new users can find it without it crowding the card (aesthetic and
-   minimalist design; help and documentation).
+   goal card, and the dialog's subtitle says "Your top item is your goal." The goal card has no
+   heading or hint of its own: its place at the top, its larger panel and the ★ 1 tab already
+   make it the goal, so a heading repeated them (aesthetic and minimalist design).
 4. **Edge cases**
    - No items: "Nothing here yet." / "Add your first item to set a goal."
    - Deleting the goal: the next item becomes the goal, and the toast says
@@ -93,9 +91,8 @@ one new component.
   Denim (`--color-denim`, new) is for labels that aren't clickable, because cobalt marks
   buttons and links.
 - In ranking order, item No. 1 shows as a **goal card**: its own block at the top, on a flat
-  pale-cobalt panel, with a larger image and a **"My *goal*"** heading (styled like
-  "My *wishlist*"). The rest of the list sits under an
-  **"Up next"** label.
+  pale-cobalt panel, with a larger image and the ★ 1 tab. The rest of the list follows in
+  rank order, with no label: their rank tabs say it.
   The space under its price is where goal progress will go later. Nothing is built there now.
 - With another sort or a category filter on, No. 1 is a normal card. Its rank tab
   says "★ 1". The rank numbers then appear out of order, which shows
@@ -144,19 +141,16 @@ one new component.
 | Sort option | Ranking (default) |
 | Toolbar button | Rank items |
 | Card rank | 3 |
-| Goal heading | My *goal* |
 | Goal rank tab | ★ 1 |
-| Dialog top row | ★ 1 · My goal · $68 |
-| Rest of the list | Up next |
+| Dialog top row | ★ 1 · $68 |
 | Dialog title | My *ranking* |
 | Dialog subtitle | Your top item is your goal. |
 | Dialog hint | Drag the handles, or tap one to move it with arrows. |
 | Row button | Move to top (screen reader: "Move Linen shirt to top") |
-| Row 1 note | My goal |
+| Handle (≡) tooltip | Drag to reorder (mouse hover only; focus and taps open Astryx's move hint) |
 | Buttons | Cancel · Save ranking |
 | Discard | "Discard your new order?" · "Your ranking will stay as it was." · Keep arranging / Discard |
 | Toasts | "Ranking saved." · "Ranking saved. Your new goal is Name." [Undo] · "Ranking restored." · "Deleted “Name”. Your new goal is Name." [Undo] |
-| Goal ⓘ (next to "My goal") | Your #1 item is your goal. Use Rank items to change it. (1 item: Add more items to rank them.) |
 | Empty state | Nothing here yet. / Add your first item to set a goal. |
 | Errors | "Couldn't save your ranking. Check your connection and try again." · "Your wishlist changed since you opened this. Here's the latest order." · "Couldn't undo that. Try again." |
 
@@ -228,8 +222,8 @@ about 64px tall.
   Space/Enter, ↑/↓, and Esc (built into Astryx). Check that Esc ends reorder mode
   first and does not close the dialog.
 - **Screen readers:**
-  - Each card's heading starts with hidden text "Rank 3 of 8:". For the goal:
-    "Rank 1 of 8, your goal:". The visible "No. 3" tab is `aria-hidden` so it isn't read twice.
+  - Each card's heading starts with hidden text "Rank 3 of 8:" (the goal: "Rank 1 of 8:").
+    The visible "No. 3" tab is `aria-hidden` so it isn't read twice.
   - Astryx announces each move, e.g. "Linen shirt, position 2 of 8, after Tote, before Lamp".
   - Move to top is announced through our own polite live region: "Linen shirt moved to the top. It's your goal now."
   - The save toast is announced (already true for toasts).
@@ -314,7 +308,7 @@ CREATE INDEX IF NOT EXISTS items_user_position_idx ON items (user_id, position);
 |---|---|
 | `features/items/itemsApi.js` | Add `saveOrder(ids)` → `PUT /order`, returns items. |
 | `features/home/HomePage.jsx` | Add a `byRank` compare (`position`, then `id`). Add a "Your ranking" sort, now the default. Keep `items` in rank order: new items go to the end, and `putItemBack` sorts `byRank`. Compute `rank` and `total` for each card. Open and close the ranking dialog. Save, Undo toast, goal glow. |
-| `features/items/ItemCard.jsx` | New props `rank`, `total`, `isGoal`, `isFeatured`. Rank tab on the image, hidden "Rank X of Y" in the heading, goal label. |
+| `features/items/ItemCard.jsx` | New props `rank`, `total`, `isGoal`, `isFeatured`. Rank tab on the image, hidden "Rank X of Y" in the heading. |
 | `features/items/ItemToolbar.jsx` | Add the **Rank items** button (shown when there are 2+ items). |
 | `features/items/RankDialog.jsx` (new) | Dialog with `List` + `createReorderable`. Local `order` state (copy of ids), Move to top, live region, Save/Cancel, discard prompt, save error banner, 409 reload. |
 | `index.css` | `.item-rank`, goal card layout (desktop and 375px), rank list rows, 44px handle check. |
@@ -411,17 +405,24 @@ CREATE INDEX IF NOT EXISTS items_user_position_idx ON items (user_id, position);
 - Goal star: a pastel Lucide star (butter fill, deeper butter outline `--color-butter-deep`)
   sits with the rank number 1: "★ 1" on the card's rank tab and in the dialog's number
   column. One rule everywhere: star = rank 1 = goal, in the spot people scan for rank, in any
-  view. The "My goal" heading stays plain text, like "My wishlist". The star is hidden from
-  screen readers, which hear "Rank 1 of 8, my goal" in the item's heading
+  view. The star is hidden from screen readers, which hear "Rank 1 of 8" in the item's
+  heading
   (DESIGN.md §4: no meaningless icons).
 - Rank tab: removed "· Your goal" from the goal's rank tab, so every tab is just the rank
-  ("★ 1" for the goal). In the full ranking view the goal panel's heading says it in
-  words. Under a filter or another sort, the star and the 1 mark the goal.
+  ("★ 1" for the goal). In the full ranking view the goal panel's place and size mark it
+  too. Under a filter or another sort, the star and the 1 mark the goal.
 - Voice: headings and labels use "My", matching "My *wishlist*", so they read as one voice
-  (consistency and standards): "My *goal*" (goal heading), "My *ranking*" (dialog title),
-  "My goal" (dialog top row and the screen reader label "Rank 1 of 8, my goal"). Messages
+  (consistency and standards): "My *ranking*" (dialog title). There is no "My goal" label:
+  rank 1 already says it, marked by the ★, the top spot and the goal panel (aesthetic and
+  minimalist design). Messages
   where the app talks to the user keep "your": toasts ("Your new goal is AirPods."), the dialog subtitle
   ("Your top item is your goal."), errors and prompts.
+- Minimal goal card (Dec 6): removed the "My *goal*" heading and its ⓘ hint, the "Up next"
+  label, and the "My goal" note in the dialog's top row and the screen reader text. Rank 1
+  already says it (★ 1, top spot, goal panel), so the labels repeated it (aesthetic and
+  minimalist design). A 2rem gap under the goal card replaces the space "Up next" took.
+- Handle tooltip: hovering a ≡ handle shows "Drag to reorder". Astryx draws the handle without
+  one, so a small component attaches Astryx's `useTooltip` to it (the row's last button).
 
 ## Step 9 results (accessibility and polish)
 
@@ -437,8 +438,7 @@ Checked with Playwright in headless Chrome, with axe-core 4.14 (WCAG 2.0–2.2 A
   the dialog's ✕, Cancel and Save ranking look 32–36px tall, but Astryx grows their tap
   area to 44px on touch screens.
 - **Contrast** (needs 4.5:1 for text, 3:1 for the heading and focus ring): rank tab number
-  4.7:1, "My goal" heading 7.6:1, goal name and price 13.1:1, dialog
-  "My goal" note 7.6:1, dialog numbers and "Up next" 14.5:1, dialog hint 7.2:1, focus ring
+  4.7:1, goal name and price 13.1:1, dialog numbers 14.5:1, dialog hint 7.2:1, focus ring
   on the goal panel 7.6:1. All pass.
 - **Reduced motion:** the save glow doesn't animate, a new card jumps into view instead of
   scrolling smoothly, and Astryx turns off row motion in the dialog.

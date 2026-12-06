@@ -188,7 +188,6 @@ body {
 }
 
 .wishlist-title em,
-.goal-intro-title em,
 .astryx-dialog-header-title-block em {
   padding-inline-end: 0.08em;
   box-shadow: inset 0 -0.22em var(--color-butter);
@@ -337,23 +336,21 @@ body {
   stroke: var(--color-butter-deep);
 }
 
-/* The goal card: in the full ranking view the goal is its own feature block above the
-   grid, on a flat pale-cobalt panel, with a "My goal" heading styled like the page title.
-   "Up next" below it labels the rest. It leaves the 5-row subgrid, so the cards below keep
-   their own row heights. */
+/* The goal card: a full-width blue panel above the other cards.
+   It sits outside the cards' shared rows, so it doesn't stretch them. */
 .item-grid > li.is-featured {
   display: block;
   grid-column: 1 / -1;
   grid-row: auto;
+  margin-block-end: 2rem;
 }
 
 .item-card.is-featured {
   /* The image scales with the panel (a third of it, 9–16rem), so the details keep room
      at tablet widths instead of wrapping every line. */
   grid-template-columns: clamp(9rem, 34%, 16rem) minmax(0, 1fr);
-  grid-template-rows: auto auto auto auto auto auto 1fr;
+  grid-template-rows: auto auto auto auto auto 1fr;
   grid-template-areas:
-    'image intro'
     'image name'
     'image price'
     'image meta'
@@ -413,32 +410,7 @@ body {
   margin-inline-end: 0.5rem;
 }
 
-/* "My goal" and its ⓘ, on one line. */
-.goal-intro {
-  grid-area: intro;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-block-end: 1.25rem;
-}
-
-/* Uses .page-title (cobalt serif, like "My wishlist"), a size smaller. */
-.goal-intro-title {
-  margin: 0;
-  font-size: clamp(1.75rem, 4vw, 2.25rem);
-  line-height: 1.1;
-}
-
-.up-next-label {
-  margin-block: 2.25rem 1rem;
-  font-family: var(--font-family-heading);
-  font-size: 1.5rem;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-}
-
-/* Ranking dialog (Rank items): hint on top, the list scrolls in the middle, buttons stay at the bottom.
-   The dialog's own column is a height-capped flex box that clips, so this fills it. */
+/* Rank items dialog: hint on top, the list scrolls, the buttons stay at the bottom. */
 .rank-dialog {
   display: grid;
   flex: 1;
@@ -471,13 +443,8 @@ body {
   background: var(--color-accent-muted);
 }
 
-.rank-row-goal .rank-row-number,
-.rank-goal-note {
+.rank-row-goal .rank-row-number {
   color: var(--color-accent);
-}
-
-.rank-goal-note {
-  font-weight: 600;
 }
 
 /* The same italic serif numeral as the cards' rank tabs. */
@@ -908,6 +875,13 @@ body {
   font-size: 0.9375rem;
 }
 
+/* The percent (or "Reached") above the end of the bar. */
+.goal-progress-value {
+  margin-block-end: -0.125rem;
+  color: var(--color-text-secondary);
+  text-align: end;
+}
+
 /* The same note as visible text, on History. */
 .goal-progress-note {
   color: var(--color-text-secondary);
@@ -915,8 +889,10 @@ body {
   font-style: italic;
 }
 
+/* Pull the ⓘ closer, so the gap after the text is about a space. */
 .goal-progress-info {
-  margin-inline-start: 0.25rem;
+  margin-inline-start: -0.125rem;
+  vertical-align: middle;
 }
 
 /* "2 items are ready for a decision." A butter note with a cobalt edge, above the toolbar. */
@@ -1195,13 +1171,11 @@ body {
     padding-block-end: 1.75rem;
   }
 
-  /* Phone goal card: the heading across the top, the image beside name, price and category,
-     then the actions in their own row. */
+  /* Phone goal card: the image beside the name, price and category; the rest below. */
   .item-card.is-featured {
     grid-template-columns: 7rem minmax(0, 1fr);
-    grid-template-rows: auto auto auto 1fr auto auto auto;
+    grid-template-rows: auto auto 1fr auto auto auto;
     grid-template-areas:
-      'intro intro'
       'image name'
       'image price'
       'image meta'
@@ -1216,10 +1190,6 @@ body {
     align-self: start;
   }
 
-  .goal-intro {
-    margin-block-end: 0.875rem;
-  }
-
   .item-card.is-featured > .item-name {
     font-size: 1.125rem;
   }
@@ -1230,11 +1200,6 @@ body {
 
   .item-card.is-featured .item-image-placeholder {
     font-size: 3rem;
-  }
-
-  .up-next-label {
-    margin-block: 1.75rem 0.875rem;
-    font-size: 1.25rem;
   }
 
   .item-meta-date,

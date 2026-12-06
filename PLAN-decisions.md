@@ -37,8 +37,10 @@ the `track_purchase_decisions` branch onto that code.
   decisions are in History."
 - Passing on a non-goal item: the toast says how far that brings the goal ("That's 48% of
   your goal." or "That reaches your goal's price.").
-- Goal progress: past 100% the bar stays full and says the passed-on value has reached
-  the price. It never says the user can afford the item. A free goal says there is nothing to track.
+- Goal progress: at 100% and over the bar stays full and green, and its label says "Reached"
+  instead of a percent like 197%, which reads like a bug on a full bar. "$134 passed on" below
+  still shows how far past it is, followed by "Your passed-on value has reached this item's
+  price." It never says the user can afford the item. A free goal says there is nothing to track.
 
 ## Build
 

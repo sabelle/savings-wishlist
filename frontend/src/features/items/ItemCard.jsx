@@ -1,6 +1,5 @@
 import { Button } from '@astryxdesign/core/Button'
 import { IconButton } from '@astryxdesign/core/IconButton'
-import { InfoTip } from '@astryxdesign/core/InfoTip'
 import { VisuallyHidden } from '@astryxdesign/core/VisuallyHidden'
 import ExternalLink from 'lucide-react/icons/external-link'
 import Hourglass from 'lucide-react/icons/hourglass'
@@ -17,8 +16,8 @@ function getHostname(link) {
   return new URL(link).hostname.replace(/^www\./, '')
 }
 
-// The square product image, or the name's first letter when there is no image.
-// Shared by the card and the form's live preview. children sit on top (the card's rank).
+// The item's image, or the first letter of its name if there's no image.
+// Used by the card and the form preview. children go on top (the rank tab).
 export function ItemImage({ src, name, onError, children }) {
   if (!src) {
     return (
@@ -37,16 +36,14 @@ export function ItemImage({ src, name, onError, children }) {
   )
 }
 
-// The star that marks the goal. It sits with the rank number 1, on the card's rank tab and
-// in the ranking dialog. Hidden from screen readers, which hear "my goal" in the item's heading.
-// Its size and colors come from CSS (.goal-star).
+// The star next to rank 1, on the card's rank tab and in the ranking dialog.
+// Screen readers skip it; they hear "Rank 1 of N" in the heading.
 export function GoalStar() {
   return <Star className="goal-star" strokeWidth={1.75} aria-hidden="true" />
 }
 
-// The waiting period and the way into the decision dialog. Before the wait is over it says
-// how long is left and still lets the user decide early. After, it invites a decision.
-// The button stays the same element in both states, so focus stays on it after "wait longer".
+// The waiting period and the Decide button. Before the wait ends it shows the days left.
+// It's the same button in both states, so focus stays on it after "wait longer".
 function WaitRow({ item, now, onDecide }) {
   const wait = waitInfo(item, now)
 
@@ -70,8 +67,8 @@ function WaitRow({ item, now, onDecide }) {
   )
 }
 
-// isFeatured: show the goal as the big full-width card at the top of the ranking, with its progress.
-// now: the current time, for the waiting period. passedCents: passed-on value, for goal progress.
+// isFeatured: show the goal as the big card at the top. now: the current time.
+// passedCents: the passed-on value, for goal progress.
 export default function ItemCard({
   item,
   rank,
@@ -93,8 +90,8 @@ export default function ItemCard({
     .filter(Boolean)
     .join(' ')
 
-  // A saved item can land off screen (new items go to the bottom), so bring it into view.
-  // "nearest" does nothing when the card is already visible.
+  // Scroll a just-saved card into view (new items go to the bottom).
+  // "nearest" does nothing if it's already visible.
   useEffect(() => {
     if (!isHighlighted) return
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -105,7 +102,7 @@ export default function ItemCard({
     <article
       ref={cardRef}
       className={className}
-      // Only the save glow ends the highlight. Tooltip and button animations bubble up here too.
+      // Only the save glow ends the highlight; other animations also reach this handler.
       onAnimationEnd={(event) => event.animationName === 'item-saved' && onHighlightEnd()}
     >
       <ItemImage
@@ -119,19 +116,8 @@ export default function ItemCard({
           {rank}
         </span>
       </ItemImage>
-      {isFeatured && (
-        <div className="goal-intro">
-          {/* Screen readers already hear "my goal" in the item's heading. */}
-          <p className="page-title goal-intro-title" aria-hidden="true">My <em>goal</em></p>
-          {/* Tells new users the goal isn't fixed. The Rank items button only shows with 2+ items. */}
-          <InfoTip
-            label="About my goal"
-            content={`Your #1 item is your goal. ${rankTotal > 1 ? 'Use Rank items to change it.' : 'Add more items to rank them.'}`}
-          />
-        </div>
-      )}
       <h2 className="item-name">
-        <VisuallyHidden>Rank {rank} of {rankTotal}{isGoal && ', my goal'}: </VisuallyHidden>
+        <VisuallyHidden>Rank {rank} of {rankTotal}: </VisuallyHidden>
         {item.name}
       </h2>
       <p className="item-price">{formatPrice(item.priceCents)}</p>

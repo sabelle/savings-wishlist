@@ -46,8 +46,7 @@ function Choice({ icon, title, description, isPressed, isDisabled, onClick }) {
   )
 }
 
-// Asks "Worth the wait?": bought it, passed on it, or wait longer. Deciding before the
-// wait is over is allowed (DESIGN.md: users can record early purchases).
+// The "Worth the wait?" dialog: bought it, passed on it, or wait longer (early is fine).
 // onDecide(item, decision, days) saves it; if it throws, the error shows here.
 export default function DecisionDialog({ item, items, passedCents, now, onDecide, onClose }) {
   const [isChoosingWait, setIsChoosingWait] = useState(false)
@@ -98,7 +97,7 @@ export default function DecisionDialog({ item, items, passedCents, now, onDecide
           <ItemImage src={item.imageUrl} name={item.name} />
           <div>
             <p className="decision-item-name">{item.name}</p>
-            <p className="item-meta">{categoryLabel(item.category)} · Rank {rank}{rank === 1 && ', my goal'}</p>
+            <p className="item-meta">{categoryLabel(item.category)} · Rank {rank}</p>
           </div>
           <p className="item-price">{price}</p>
         </div>

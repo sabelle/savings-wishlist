@@ -70,8 +70,8 @@ function countByCategory(items) {
 }
 
 export default function HomePage() {
-  // Always in rank order: the server sends items by position, new items go at the end,
-  // and putItemBack sorts by rank. So items[0] is the goal and an item's rank is its index + 1.
+  // Always in rank order, so items[0] is the goal and rank = index + 1.
+  // (The server sends them in order, new items go last, and putItemBack re-sorts.)
   const itemResource = useSessionResource('items')
   const { data: cachedItems, update: setItems } = itemResource
   const items = cachedItems ?? EMPTY_ITEMS
@@ -98,9 +98,8 @@ export default function HomePage() {
   // The Rank items button, so focus can go back to it when the dialog closes.
   const rankOpenerRef = useRef(null)
   const addButtonRef = useRef(null)
-  // Closes the one open Undo toast. Only the latest change can be undone: adding an item,
-  // deleting one, deciding on one, or saving a ranking closes the previous Undo toast, because undoing an
-  // older change after a newer one would undo the wrong thing.
+  // Closes the open Undo toast. Only the latest change can be undone, so any new change
+  // (add, delete, decide, save ranking) closes the old toast.
   const closeUndoToastRef = useRef(null)
   const showToast = useToast()
 
@@ -249,7 +248,7 @@ export default function HomePage() {
     )
   }
 
-  // Loads the latest items, for when the ranking changed somewhere else (a 409 on save).
+  // Loads the latest items, for when the ranking changed in another tab.
   async function reloadItems() {
     const fresh = await listItems()
     setItems(fresh)
@@ -445,10 +444,6 @@ export default function HomePage() {
                   onDelete={deleteWithUndo}
                   onDecide={openDecision}
                 />
-                {/* Labels the rest of the list. Hidden from screen readers, which hear each rank. */}
-                {isFeatured && visibleItems.length > 1 && (
-                  <p className="up-next-label" aria-hidden="true">Up next</p>
-                )}
               </li>
             )
           })}
